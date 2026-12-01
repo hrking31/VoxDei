@@ -28,17 +28,21 @@ import {
 import { useAppContext } from "../Context/AppContext";
 import { useAuth } from "../../Components/Context/AuthContext";
 import { normalizar } from "../Canciones/UtilesCanciones";
+import BarraDeVista from "../PantallaGuia/BarraDeVista.jsx";
+import { useEnGuia } from "../PantallaGuia/AccionesGuia.js";
 
 // Cuántas favoritas se muestran: las mismas en ambos casos, pero en el celular
 // van en una columna y en el computador en dos, más grandes.
 const TOPE_FAVORITAS = 20;
 
-// Catálogo de canciones y lista del día. Esta pantalla solo gestiona: no toca
-// la proyección. Para eso está `ControlCancionProyectar`, en su propia ruta.
+// Catálogo de canciones y lista del día. Esta pantalla gestiona: las láminas se
+// proyectan desde `ControlCancionProyectar`, en su propia ruta. En el computador
+// lleva en la columna derecha los botones de qué se ve en el templo (30-11-2026).
 export default function ControlCanciones() {
   const navigate = useNavigate();
   const { userData } = useAuth();
   const { showNotif, confirmAction, isDesktop } = useAppContext();
+  const enGuia = useEnGuia();
 
   // Catálogo común a todas las iglesias
   const [canciones, setCanciones] = useState([]);
@@ -281,30 +285,34 @@ export default function ControlCanciones() {
       ))
     );
 
+  const botonNuevaCancion = (
+    <button
+      onClick={() => navigate("/ViewCancionEditar")}
+      className="shrink-0 px-3 py-1.5 text-xs sm:text-sm font-bold text-app-main rounded inset-shadow-sm inset-shadow-app-main hover:bg-app-main hover:text-app-dark transition flex items-center gap-1"
+    >
+      <PlusIcon className="w-4 h-4" />
+      Canciones
+    </button>
+  );
+
   // La pantalla mide lo que la ventana y no se desplaza: cada bloque se
   // desplaza por dentro.
   return (
     <div className="h-pantalla flex flex-col overflow-hidden bg-linear-to-b from-app-dark/50 to-app-light/50">
-      {/* ENCABEZADO */}
-      <div className="shrink-0 border-b border-app-main bg-app-light px-2">
-        <div className="flex items-center justify-between gap-2 py-1">
-          <h1 className="font-bold text-app-main hidden lg:flex items-center gap-1 truncate">
-            <MusicalNoteIcon className="w-5 h-5 shrink-0" />
-            <span className="truncate">Canciones</span>
-          </h1>
+      {/* ENCABEZADO. Con la columna derecha (computador) no va: «+ Canciones»
+          pasa junto al buscador. */}
+      {!enGuia && (
+        <div className="shrink-0 border-b border-app-main bg-app-light px-2">
+          <div className="flex items-center justify-between gap-2 py-1">
+            <h1 className="font-bold text-app-main hidden lg:flex items-center gap-1 truncate">
+              <MusicalNoteIcon className="w-5 h-5 shrink-0" />
+              <span className="truncate">Canciones</span>
+            </h1>
 
-          <div className="flex items-center gap-2 shrink-0 ml-auto">
-            <button
-              onClick={() => navigate("/ViewCancionEditar")}
-              className="px-3 py-1.5 text-xs sm:text-sm font-bold text-app-main rounded inset-shadow-sm inset-shadow-app-main hover:bg-app-main hover:text-app-dark transition flex items-center gap-1"
-            >
-              <PlusIcon className="w-4 h-4" />
-              Canciones
-            </button>
-
+            <div className="flex items-center gap-2 shrink-0 ml-auto">{botonNuevaCancion}</div>
           </div>
         </div>
-      </div>
+      )}
 
       <div className="flex-1 min-h-0 flex flex-col gap-2 p-2 sm:p-4">
         {/* Velo que apaga el resto de la pantalla mientras se busca, para que
@@ -405,6 +413,8 @@ export default function ControlCanciones() {
                 canciones de {canciones.length}
               </span>
             )}
+
+            {enGuia && botonNuevaCancion}
           </div>
 
           {/* En el celular la lista ocupa el hueco entero y los recuadros se
@@ -541,6 +551,8 @@ export default function ControlCanciones() {
           )}
         </div>
       </div>
+
+      {enGuia && <BarraDeVista />}
     </div>
   );
 }

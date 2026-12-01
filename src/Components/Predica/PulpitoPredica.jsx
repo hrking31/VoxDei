@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AdjustmentsHorizontalIcon, ArrowLeftIcon, BookOpenIcon, BookmarkIcon, ChatBubbleLeftRightIcon, CheckIcon, ChevronLeftIcon, BeakerIcon, ChevronRightIcon, EyeIcon, EyeSlashIcon, LinkIcon, NumberedListIcon, ScissorsIcon, TagIcon, TvIcon, XMarkIcon } from "@heroicons/react/24/solid";
+import { AdjustmentsHorizontalIcon, ArrowLeftIcon, BookOpenIcon, BookmarkIcon, ChatBubbleLeftRightIcon, CheckIcon, ChevronLeftIcon, BeakerIcon, ChevronRightIcon, EyeIcon, EyeSlashIcon, LinkIcon, NumberedListIcon, PhotoIcon, ScissorsIcon, TagIcon, TvIcon, XMarkIcon } from "@heroicons/react/24/solid";
 import { useAuth } from "../Context/AuthContext";
 import { useAppContext } from "../Context/AppContext";
 import { useTurno } from "../Hooks/useTurno.js";
@@ -17,7 +17,8 @@ import { ESTILOS_POR_DEFECTO } from "../Estilos/EstilosProyeccion.js";
 import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 // TEMPORAL DHH (12-11-2026): el botón RVR1960 / DHH también al predicar.
 import SelectorBiblia from "../Biblia/SelectorBiblia.jsx";
-import { apagarImagen, cambiarVisible, encenderImagen, proyectarPieza } from "./accionesPredica.js";
+import { cambiarVisible, proyectarPieza } from "./accionesPredica.js";
+import { fondoDePieza } from "./utilesFondosPredica.js";
 import { ALINEACION_RESUMEN, cuantosItems, nivelDe, numerosDePuntos, puntosDelBosquejo, relojDesde, textoDePieza, textoDePunto } from "./utilesPredica.js";
 import { cortesValidos, gruposPorCantidad, lineasConNumeracion, rotuloDeRango, tonoDeLlenado } from "./utilesPuntos.js";
 
@@ -26,9 +27,9 @@ const COLOR_LLENADO = { bien: "bg-app-success", justo: "bg-app-main", error: "bg
 
 // Lo que el púlpito escribe en el templo. En el modo de prueba (18-11-2026, pedido
 // del usuario) no se escribe nada: lo que se ve vive solo en este púlpito.
-const ACCIONES = { apagarImagen, cambiarVisible, encenderImagen, proyectarPieza };
+const ACCIONES = { cambiarVisible, proyectarPieza };
 const nada = () => Promise.resolve();
-const ACCIONES_DE_PRUEBA = { apagarImagen: nada, cambiarVisible: nada, encenderImagen: nada, proyectarPieza: nada };
+const ACCIONES_DE_PRUEBA = { cambiarVisible: nada, proyectarPieza: nada };
 const SIN_TURNO = () => true;
 
 const esCampo = (el) => el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
@@ -138,10 +139,10 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
   // Envía una pieza; una imagen se enciende y, si estaba encendida, cualquier
   // otra pieza la apaga (si no, taparía el texto en el templo).
   const enviar = useCallback(
-    (pieza, { tituloArriba = null } = {}) => {
+    (pieza, { tituloArriba = null, fondo = null } = {}) => {
       const esImagen = pieza.tipo === "imagen";
       if (prueba && tituloArriba !== null) setTituloDePrueba(tituloArriba);
-      acc.proyectarPieza(groupId, pieza, { imagenEncendida: Boolean(visibleImagen), tituloArriba }).catch((error) => {
+      acc.proyectarPieza(groupId, pieza, { imagenEncendida: Boolean(visibleImagen), tituloArriba, fondo }).catch((error) => {
         console.error("No se pudo proyectar:", error);
         showNotif("error", "No se pudo enviar a la pantalla. Revisa la conexión.");
       });
@@ -165,9 +166,10 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
           acc.cambiarVisible(groupId, "titulo", true);
         }
       }
-      enviar(comoSeEnvia(pieza), { tituloArriba: subir ? predica.titulo : null });
+      // La imagen que la prédica puso detrás de esta pantalla (Preparar → Fondos), si la hay.
+      enviar(comoSeEnvia(pieza), { tituloArriba: subir ? predica.titulo : null, fondo: fondoDePieza(predica.fondos, pieza.id) });
     },
-    [acc, piezas, exigirTurno, enviar, comoSeEnvia, predica.titulo, visibleTitulo, setVisibleTitulo, groupId]
+    [acc, piezas, exigirTurno, enviar, comoSeEnvia, predica.titulo, predica.fondos, visibleTitulo, setVisibleTitulo, groupId]
   );
 
   // El nombre se muestra solo como mensaje: si el Título estaba encendido se
@@ -212,9 +214,10 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
   const visibles = [
     { clave: "titulo", nombre: "Título", valor: visibleTitulo, poner: setVisibleTitulo, icono: BookmarkIcon, encendido: "border-app-accent bg-app-accent/10 text-app-accent" },
     { clave: "texto", nombre: "Texto", valor: visibleTexto, poner: setVisibleTexto, icono: ChatBubbleLeftRightIcon, encendido: "border-app-main bg-app-main/10 text-app-main" },
+    { clave: "imagen", nombre: "Imagen", valor: visibleImagen, poner: (valor) => setVisibleImagen?.(valor), icono: PhotoIcon, encendido: "border-app-azul bg-app-azul/10 text-app-azul" },
     { clave: "ticker", nombre: "Anuncio", valor: visibleTicker, poner: setVisibleTicker, icono: TagIcon, encendido: "border-app-success bg-app-success/10 text-app-success" },
   ];
-  const enNegro = visibles.every((v) => !v.valor) && !visibleImagen;
+  const enNegro = visibles.every((v) => !v.valor);
 
   const cambiar = (v) => {
     if (!exigirTurno()) return;
@@ -226,18 +229,16 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
   // negro», que solo apagaba). Ocultar apaga título, texto, anuncio e imagen y
   // recuerda qué estaba encendido; Mostrar lo vuelve a encender. Sin nada que
   // recordar (ya estaba todo apagado al entrar), enciende el texto.
-  const antesDeOcultar = useRef(null);
+  // El recuerdo es el mismo de las demás vistas (contexto); en Pruebas, propio.
+  const recuerdoLocal = useRef(null);
+  const antesDeOcultar = (!prueba && contexto.antesDeOcultar) || recuerdoLocal;
   const alternarOculto = () => {
     if (!exigirTurno()) return;
     if (!enNegro) {
-      antesDeOcultar.current = { titulo: visibleTitulo, texto: visibleTexto, ticker: visibleTicker, imagen: visibleImagen };
+      antesDeOcultar.current = Object.fromEntries(visibles.map((v) => [v.clave, v.valor]));
       for (const v of visibles) {
         v.poner(false);
         acc.cambiarVisible(groupId, v.clave, false);
-      }
-      if (visibleImagen) {
-        setVisibleImagen?.(false);
-        acc.apagarImagen(groupId);
       }
       return;
     }
@@ -247,10 +248,6 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
       if (!antes[v.clave]) continue;
       v.poner(true);
       acc.cambiarVisible(groupId, v.clave, true);
-    }
-    if (antes.imagen) {
-      setVisibleImagen?.(true);
-      acc.encenderImagen(groupId);
     }
   };
 
@@ -476,12 +473,12 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
 
   // ---------- Las piezas del púlpito, que cada pantalla ordena a su modo ----------
 
-  // Título, Texto, Anuncio y Ocultar/Mostrar. En el celular, una fila de 4
+  // Título, Texto, Imagen, Anuncio y Ocultar/Mostrar. En el celular, una fila de 5
   // botones con el ícono encima (más fáciles de tocar); en las demás, en línea.
   // `soloIcono` (iPad mini acostado, 20-11-2026, pedido del usuario: «si no caben, solo íconos»): sin el nombre, en
   // botones cuadrados; el nombre queda en aria-label y title.
   const interruptoresDe = (cuadricula, soloIcono = false) => (
-    <div role="group" aria-label="Qué se ve en el templo" className={cuadricula ? "grid grid-cols-4 gap-1.5" : "flex gap-1.5"}>
+    <div role="group" aria-label="Qué se ve en el templo" className={cuadricula ? "grid grid-cols-5 gap-1.5" : "flex gap-1.5"}>
       {visibles.map((v) => (
         <button
           key={v.clave}
@@ -524,11 +521,15 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
 
   // La guía del predicador (12-11-2026, pedido del usuario): si no se ve en el
   // templo, la mini pantalla lo dice; y copia el título y el anuncio.
+  // El fondo que la prédica puso a la pantalla que se ve (Preparar → Fondos): también en Pruebas.
+  const fondoDeLaPantalla = enPantalla && enPantalla.tipo !== "imagen" ? fondoDePieza(predica.fondos, enPantalla.id) : null;
   const pantalla = (
     <PantallaPrevia
       estilos={estilosTemplo}
       medidas={medidasTemplo}
       ajustarAlto={formato === "escritorio"}
+      imagenFondo={fondoDeLaPantalla?.url ?? null}
+      oscuro={fondoDeLaPantalla?.oscuro ?? 0}
       pieza={enPantalla}
       grande={formato !== "celular"}
       etiqueta="En el templo ahora"

@@ -2,17 +2,15 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ref, set, update } from "firebase/database";
 import { doc, onSnapshot } from "firebase/firestore";
-import {
-  ChatBubbleLeftRightIcon,
-  TagIcon,
-  TvIcon,
-  MusicalNoteIcon,
-} from "@heroicons/react/24/solid";
+import { MusicalNoteIcon } from "@heroicons/react/24/solid";
 import { database, db } from "../Firebase/Firebase";
 import { CANCIONES } from "../Firebase/RutasIglesia";
 import { useAppContext } from "../Context/AppContext";
 import { useAuth } from "../../Components/Context/AuthContext";
 import ModalVisibilidad from "../ModalVisibilidad/ModalVisibilidad.jsx";
+import BarraDeVista from "../PantallaGuia/BarraDeVista.jsx";
+import { useEnGuia } from "../PantallaGuia/AccionesGuia.js";
+import { useVisibleImagen } from "../Hooks/useVisibleImagen.js";
 import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 import { useTurno } from "../Hooks/useTurno.js";
 
@@ -34,6 +32,8 @@ export default function ControlCancionProyectar() {
 
   // Solo quien tiene el turno del cronograma (o un pastor) envía a la pantalla
   const { puedoProyectar, exigirTurno } = useTurno();
+  const { toggleVisibleImagen } = useVisibleImagen(exigirTurno);
+  const enGuia = useEnGuia();
 
   const [cancion, setCancion] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -210,7 +210,8 @@ export default function ControlCancionProyectar() {
 
   return (
     <div className="min-h-pantalla bg-linear-to-b from-app-dark/50 to-app-light/50">
-      {/* ENCABEZADO */}
+      {/* ENCABEZADO (sin columna derecha) */}
+      {!enGuia && (
       <div className="sticky top-0 border-b border-app-main bg-app-light z-10 px-2">
         <div className="-mx-2">
           <FranjaTurno />
@@ -236,39 +237,19 @@ export default function ControlCancionProyectar() {
               Ver lista
             </button>
 
-            {isDesktop ? (
-              <div className="flex items-center gap-3">
-                <button onClick={toggleVisibleTicker}>
-                  <TagIcon
-                    className={`w-7 h-7 ${
-                      visibleTicker ? "text-app-success" : "text-app-muted"
-                    }`}
-                  />
-                </button>
-                <button onClick={toggleVisibleTexto}>
-                  <ChatBubbleLeftRightIcon
-                    className={`w-7 h-7 ${
-                      visibleTexto ? "text-app-main" : "text-app-muted"
-                    }`}
-                  />
-                </button>
-                <button onClick={setAllVisible}>
-                  <TvIcon className="w-7 h-7 text-app-success" />
-                </button>
-              </div>
-            ) : (
-              <div className="w-20 h-8">
-                <ModalVisibilidad
-                  toggleVisibleTicker={toggleVisibleTicker}
-                  toggleVisibleTexto={toggleVisibleTexto}
-                  setAllVisible={setAllVisible}
-                  colorClass={"text-app-success"}
-                />
-              </div>
-            )}
+            <div className="w-20 h-8">
+              <ModalVisibilidad
+                toggleVisibleTicker={toggleVisibleTicker}
+                toggleVisibleTexto={toggleVisibleTexto}
+                toggleVisibleImagen={toggleVisibleImagen}
+                setAllVisible={setAllVisible}
+                colorClass={"text-app-success"}
+              />
+            </div>
           </div>
         </div>
       </div>
+      )}
 
       {/* LÁMINAS */}
       <div className="p-2 sm:p-4">
@@ -300,6 +281,18 @@ export default function ControlCancionProyectar() {
           ))}
         </div>
       </div>
+
+      {enGuia && (
+        <BarraDeVista>
+          <button
+            type="button"
+            onClick={() => navigate("/ViewCanciones")}
+            className="h-10 shrink-0 rounded-xl border border-app-border text-xs font-semibold text-app-muted transition hover:border-app-main hover:text-app-main"
+          >
+            Ver lista
+          </button>
+        </BarraDeVista>
+      )}
     </div>
   );
 }

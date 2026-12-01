@@ -11,7 +11,6 @@ export const TAMANOS_PANTALLA = {
     verseCite: "clamp(1.4rem,2.5vw,1.8rem)",
     tickerText: "clamp(1.8rem,3vw,2.3rem)",
     tickerHeight: "clamp(3.5rem,6vw,4rem)",
-    speed: 1.4,
   },
   desktop: {
     text: "clamp(1.5rem,3vw,2.5rem)",
@@ -20,7 +19,6 @@ export const TAMANOS_PANTALLA = {
     verseCite: "clamp(1rem,2vw,1.3rem)",
     tickerText: "clamp(1.2rem,2.5vw,1.6rem)",
     tickerHeight: "clamp(2.5rem,4vw,3rem)",
-    speed: 1.2,
   },
   movil: {
     text: "clamp(1rem,2.5vw,1.25rem)",
@@ -29,9 +27,24 @@ export const TAMANOS_PANTALLA = {
     verseCite: "0.875rem",
     tickerText: "1rem",
     tickerHeight: "2.5rem",
-    speed: 0.6,
   },
 };
+
+// Un tamaño de la tabla («clamp(2.5rem,4vw,4rem)» o «1rem») en píxeles, para una
+// pantalla de ese ancho: así el panel calcula, desde otro equipo, las medidas
+// que tendrá la letra en el templo (30-11-2026).
+export function aPx(valor, ancho) {
+  const unidad = (texto) => {
+    const numero = parseFloat(texto);
+    if (texto.trim().endsWith("rem")) return numero * 16;
+    if (texto.trim().endsWith("vw")) return (numero * ancho) / 100;
+    return numero;
+  };
+  const partes = String(valor).match(/^clamp\(([^,]+),([^,]+),([^)]+)\)$/);
+  if (!partes) return unidad(String(valor));
+  const [minimo, ideal, maximo] = partes.slice(1).map(unidad);
+  return Math.min(Math.max(ideal, minimo), maximo);
+}
 
 // El tipo de pantalla, con la misma regla de useScreenType pero desde los datos
 // que la ventana del templo anota en su presencia (ancho, alto y clase de

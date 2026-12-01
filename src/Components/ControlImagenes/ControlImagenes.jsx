@@ -14,16 +14,23 @@ import { database, storage, db } from "../../Components/Firebase/Firebase.js";
 import { useAuth } from "../../Components/Context/AuthContext";
 import { useAppContext } from "../../Components/Context/AppContext";
 import { subirImagen } from "../Imagenes/imagenesIglesia.js";
-import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
+import { fichaDeHoy, guardarImagenesHoy } from "../Imagenes/guardarImagenesHoy.js";
+import BuscadorImagenes from "../Imagenes/BuscadorImagenes.jsx";
+import { ocultarVideo } from "../Fondos/accionesFondo.js";import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 import { useTurno } from "../Hooks/useTurno.js";
+import BarraDeVista from "../PantallaGuia/BarraDeVista.jsx";
+import { useEnGuia } from "../PantallaGuia/AccionesGuia.js";
 
 export default function ControlImagenes() {
   const { userData } = useAuth();
-  const { visibleImagen, setVisibleImagen, showNotif, confirmAction } =
+  const { visibleImagen, setVisibleImagen, showNotif, confirmAction, imagenesHoy = [] } =
     useAppContext();
   // Solo quien tiene el turno del cronograma (o un pastor) envía a la pantalla.
   // Subir, guardar y borrar imágenes sí se puede siempre.
   const { exigirTurno } = useTurno();
+  const enGuia = useEnGuia();
+  // "mias" (subir y las guardadas) o "internet" (el buscador por temas)
+  const [pestana, setPestana] = useState("mias");
   // Imágenes guardadas que el usuario marcó para proyectar juntas
   const [seleccionGuardadas, setSeleccionGuardadas] = useState([]);
 
@@ -160,6 +167,8 @@ export default function ControlImagenes() {
       visibleImagen: nuevoEstado,
       timestamp: Date.now(),
     });
+    // Imagen y Video se excluyen: el último que se enciende manda.
+    if (nuevoEstado) ocultarVideo(userData.groupId);
   };
 
   // Envía a la pantalla una lista de URLs y enciende la imagen
@@ -169,6 +178,8 @@ export default function ControlImagenes() {
       images: urls,
       image: urls[0],
       interval: Number(intervalo || 5) * 1000,
+      // Una capa de fondo: con el texto encendido, el texto va encima.
+      modo: "fondo",
       timestamp: Date.now(),
     });
 
@@ -245,6 +256,26 @@ export default function ControlImagenes() {
     }
   };
 
+  // «Imágenes de hoy»: elegir las del servicio no toca la pantalla, así que no
+  // pide turno.
+  const esDeHoy = (img) => imagenesHoy.some((otra) => otra.id === img.id);
+
+  const guardarHoy = async (lista) => {
+    try {
+      await guardarImagenesHoy(userData.groupId, lista);
+    } catch (error) {
+      console.error("Error al guardar las imágenes de hoy:", error);
+      showNotif("error", "No se pudo guardar el cambio");
+    }
+  };
+
+  const alternarHoy = (img) =>
+    guardarHoy(esDeHoy(img) ? imagenesHoy.filter((otra) => otra.id !== img.id) : [...imagenesHoy, fichaDeHoy(img)]);
+
+  const vaciarHoy = async () => {
+    if (await confirmAction("¿Vaciar las imágenes de hoy? Las imágenes siguen guardadas.")) guardarHoy([]);
+  };
+
   // Eliminar imagen guardada: borra el archivo y su ficha
   const handleEliminarGuardada = async (img) => {
     const accepted = await confirmAction(
@@ -264,6 +295,7 @@ export default function ControlImagenes() {
       }
 
       await deleteDoc(doc(db, "imagenes", img.id));
+      if (esDeHoy(img)) await guardarHoy(imagenesHoy.filter((otra) => otra.id !== img.id));
 
       setSeleccionGuardadas((prev) => prev.filter((x) => x !== img.id));
       showNotif("success", "Imagen eliminada");
@@ -278,11 +310,37 @@ export default function ControlImagenes() {
       <div className="sticky top-0 z-10">
         <FranjaTurno />
       </div>
-      <h1 className="font-bold text-app-main hidden lg:flex items-center gap-1 p-2">
-        <PhotoIcon className="w-5 h-5 shrink-0" />
-        <span>Imágenes</span>
-      </h1>
+      {/* Con la columna derecha (computador) no van el nombre de la vista ni su
+          botón de imagen: están en la columna. */}
+      {!enGuia && (
+        <h1 className="font-bold text-app-main hidden lg:flex items-center gap-1 p-2">
+          <PhotoIcon className="w-5 h-5 shrink-0" />
+          <span>Imágenes</span>
+        </h1>
+      )}
 
+      <div role="group" aria-label="Origen de las imágenes" className="flex gap-2 p-2">
+        {[
+          ["mias", "Mis imágenes"],
+          ["internet", "Buscar en internet"],
+        ].map(([id, nombre]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={pestana === id}
+            onClick={() => setPestana(id)}
+            className={`cursor-pointer rounded px-4 py-2 text-sm font-bold ${
+              pestana === id ? "bg-app-agua text-app-cabina" : "border border-app-border text-app-muted hover:text-app-agua"
+            }`}
+          >
+            {nombre}
+          </button>
+        ))}
+      </div>
+
+      {pestana === "internet" && <BuscadorImagenes />}
+
+      <div hidden={pestana !== "mias"}>
       {/* CONTROLES: elegir archivos o carpeta */}
       <div className="grid grid-cols-12 gap-2 p-2">
         <div className="col-span-12 md:col-span-6 flex flex-col">
@@ -364,21 +422,23 @@ export default function ControlImagenes() {
 
 
           {/* Encender / apagar la imagen en la pantalla */}
-          <button
-            onClick={() => toggleVisibleImagen()}
-            title={
-              visibleImagen
-                ? "Quitar la imagen de la pantalla"
-                : "Mostrar la imagen en la pantalla"
-            }
-            className="px-3 flex items-center justify-center transition-all duration-200"
-          >
-            <PhotoIcon
-              className={`w-8 h-8 ${
-                visibleImagen ? "text-app-success" : "text-app-muted"
-              }`}
-            />
-          </button>
+          {!enGuia && (
+            <button
+              onClick={() => toggleVisibleImagen()}
+              title={
+                visibleImagen
+                  ? "Quitar la imagen de la pantalla"
+                  : "Mostrar la imagen en la pantalla"
+              }
+              className="px-3 flex items-center justify-center transition-all duration-200"
+            >
+              <PhotoIcon
+                className={`w-8 h-8 ${
+                  visibleImagen ? "text-app-success" : "text-app-muted"
+                }`}
+              />
+            </button>
+          )}
         </div>
       </div>
 
@@ -410,6 +470,12 @@ export default function ControlImagenes() {
       <div className="p-2">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <h3 className="font-bold text-app-main">Imágenes guardadas</h3>
+
+          {imagenesHoy.length > 0 && (
+            <button type="button" onClick={vaciarHoy} className="cursor-pointer text-xs px-3 py-1.5 rounded border border-app-agua text-app-agua">
+              Vaciar las de hoy ({imagenesHoy.length})
+            </button>
+          )}
 
           {/* Proyectar en grupo las que estén marcadas */}
           {seleccionGuardadas.length > 0 && (
@@ -467,6 +533,20 @@ export default function ControlImagenes() {
                   ✓
                 </button>
 
+                {/* Elegirla para el servicio: queda a un toque en la columna derecha */}
+                <button
+                  type="button"
+                  onClick={() => alternarHoy(img)}
+                  aria-pressed={esDeHoy(img)}
+                  aria-label={`Para hoy: ${img.name}`}
+                  title={esDeHoy(img) ? "Quitar de las imágenes de hoy" : "Agregar a las imágenes de hoy"}
+                  className={`absolute top-2 right-2 cursor-pointer rounded-full border px-2.5 py-1 text-xs font-bold ${
+                    esDeHoy(img) ? "border-app-agua bg-app-agua text-app-cabina" : "border-app-border bg-app-velo text-app-texto hover:border-app-agua"
+                  }`}
+                >
+                  {esDeHoy(img) ? "✓ Para hoy" : "+ Para hoy"}
+                </button>
+
                 <div className="flex justify-between items-center mt-1">
                   <p className="text-xs text-app-muted truncate">{img.name}</p>
                   <div className="flex gap-1">
@@ -489,7 +569,9 @@ export default function ControlImagenes() {
           </div>
         )}
       </div>
+      </div>
 
+      {enGuia && <BarraDeVista />}
     </div>
   );
 }

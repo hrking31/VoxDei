@@ -12,7 +12,7 @@
 
 | Ruta | Componente | Qué hace | ¿Toca la proyección? |
 | --- | --- | --- | --- |
-| `/ViewCanciones` | `ControlCanciones` | catálogo y lista del día | no |
+| `/ViewCanciones` | `ControlCanciones` | catálogo y lista del día | solo los botones de qué se ve (columna derecha, computador; 30-11-2026) |
 | `/ViewCancion/:id` | `ControlCancionProyectar` | láminas de una canción | sí |
 | `/ViewCancionEditar` y `/ViewCancionEditar/:id` | `ControlCancionEditar` | alta y corrección | no |
 

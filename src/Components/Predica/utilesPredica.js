@@ -1,4 +1,5 @@
 import { parsearCita } from "../OrdenCulto/utilesOrden.js";
+import { fondosParaGuardar, fondosValidos } from "./utilesFondosPredica.js";
 
 // Prédicas sin límite (10 de noviembre de 2026; antes, 5 «slots» fijos).
 // Lógica pura, sin Firebase, para probarla sin red.
@@ -71,6 +72,8 @@ export function normalizarPredica(id, datos = {}) {
     // Los cortes manuales de las pantallas de puntos (20-11-2026): ids de los puntos antes de los
     // que empieza una pantalla nueva. Las prédicas de antes no los tienen.
     cortesPuntos: Array.isArray(datos.cortesPuntos) ? datos.cortesPuntos.filter((id) => typeof id === "string") : [],
+    // Imágenes que van detrás de las pantallas marcadas (1-12-2026); las prédicas de antes no las tienen.
+    fondos: fondosValidos(datos.fondos),
     estado: estadoValido(datos.estado),
     piezas,
     antigua,
@@ -82,7 +85,7 @@ export function normalizarPredica(id, datos = {}) {
 // Lo que se guarda: la forma nueva completa (una antigua pierde `items`).
 // Nunca un recuadro vacío ni una imagen sin foto (piezaCompleta), aunque se
 // guarde justo mientras se escribe uno nuevo.
-export const documentoDePredica = ({ titulo, fecha, serie, base, numeracion, numeracionNiveles, cortesPuntos, estado, piezas }) => {
+export const documentoDePredica = ({ titulo, fecha, serie, base, numeracion, numeracionNiveles, cortesPuntos, fondos, estado, piezas }) => {
   const guardadas = piezas.filter(piezaCompleta);
   // Los cortes de las pantallas de puntos solo valen sobre puntos que se guardan (si se borró el
   // punto, se va su corte).
@@ -95,6 +98,8 @@ export const documentoDePredica = ({ titulo, fecha, serie, base, numeracion, num
     numeracion: numeracionValida(numeracion),
     numeracionNiveles: nivelesValidos(numeracionNiveles),
     cortesPuntos: (Array.isArray(cortesPuntos) ? cortesPuntos : []).filter((id) => puntosGuardados.has(id)),
+    // Los fondos solo valen para pantallas que se guardan (si se borró la pieza, se va de su fondo).
+    fondos: fondosParaGuardar(fondos, guardadas.map((p) => p.id)),
     estado: estadoValido(estado),
     // El nivel solo se guarda en los subpuntos (Firestore no acepta undefined).
     piezas: guardadas.map((p) => ({ id: p.id, tipo: p.tipo, contenido: p.contenido, ...(nivelDe(p) ? { nivel: nivelDe(p) } : {}) })),

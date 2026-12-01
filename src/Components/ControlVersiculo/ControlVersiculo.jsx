@@ -12,8 +12,6 @@ import {
   ChatBubbleLeftRightIcon,
   ChevronDownIcon,
   ClockIcon,
-  EyeIcon,
-  EyeSlashIcon,
   MagnifyingGlassIcon,
   TagIcon,
   TvIcon,
@@ -21,6 +19,8 @@ import {
 import { useAppContext } from "../Context/AppContext";
 import { useAuth } from "../../Components/Context/AuthContext";
 import ModalVisibilidad from "../ModalVisibilidad/ModalVisibilidad.jsx";
+import BotonImagen from "../ModalVisibilidad/BotonImagen.jsx";
+import { useVisibleImagen } from "../Hooks/useVisibleImagen.js";
 import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 import EnLaGuia from "../PantallaGuia/EnLaGuia.jsx";
 import MiniPantalla from "../PantallaGuia/MiniPantalla.jsx";
@@ -28,14 +28,17 @@ import InterruptoresDeVista from "../PantallaGuia/InterruptoresDeVista.jsx";
 import { useFormato } from "../Hooks/formatoPantalla.js";
 import { usePreferenciaLocal } from "../Hooks/usePreferenciaLocal.js";
 import { versiculosDeCapitulo } from "../Biblia/versiculosCapitulo.js";
-import { useRanuraGuia } from "../PantallaGuia/AccionesGuia.js";
+import { useEnGuia } from "../PantallaGuia/AccionesGuia.js";
+import BotonesTemplo from "../PantallaGuia/BotonesTemplo.jsx";
 import { useTurno } from "../Hooks/useTurno.js";
 import SelectorBiblia from "../Biblia/SelectorBiblia.jsx";
 import SelectorLibros from "../Biblia/SelectorLibros.jsx";
+import ImagenesHoy from "../Imagenes/ImagenesHoy.jsx";
+import SelectorFondo from "../Fondos/SelectorFondo.jsx";
+import VideosHoy from "../Fondos/VideosHoy.jsx";
 import ListaRecientes from "../Biblia/ListaRecientes.jsx";
 import PanelHoja from "../Predica/PanelHoja.jsx";
 import { useVersiculosRecientes } from "../Biblia/useVersiculosRecientes.js";
-import { apagarImagen, cambiarVisible, encenderImagen } from "../Predica/accionesPredica.js";
 import { librosDe, libroEnVersion } from "../Biblia/versionesBiblia";
 
 const SIN_LIBRO = { sigla: null, nombre: null, capitulo: null, capitulos: null, versiculo: null };
@@ -65,14 +68,14 @@ export default function ControlVersiculos() {
     visibleTexto,
     setVisibleTexto,
     visibleImagen,
-    setVisibleImagen,
     isDesktop,
     showNotif,
     versionBiblia,
   } = useAppContext();
+  const { toggleVisibleImagen } = useVisibleImagen(exigirTurno);
   const [open, setOpen] = useState(false);
   // En el celular la vista es como la de Predicar (18-11-2026, pedido del usuario):
-  // la mini pantalla y los cuatro botones arriba, el capítulo en su propio recuadro
+  // la mini pantalla y los cinco botones arriba, el capítulo en su propio recuadro
   // con scroll, y abajo un muelle fijo con la barra de capítulos. Sin botones
   // «Anterior» / «Siguiente» (quitados el 20-11-2026, pedido del usuario: tocar un
   // versículo ya lo proyecta y desplaza el texto). La tableta y el computador
@@ -87,14 +90,13 @@ export default function ControlVersiculos() {
   const [recientesAbiertos, setRecientesAbiertos] = useState(false);
   // A PRUEBA (18-11-2026, pedido del usuario): dos interruptores para ganar
   // espacio. Quien está frente al proyector no necesita ver la mini pantalla; y
-  // quien solo proyecta versículos no necesita los cuatro botones. Se acuerdan
+  // quien solo proyecta versículos no necesita los cinco botones. Se acuerdan
   // en este dispositivo. Si gustan, se aplican a las demás vistas.
   const [sinPantalla, setSinPantalla] = usePreferenciaLocal("voxdei.biblia.sinPantalla");
   const [sinBotones, setSinBotones] = usePreferenciaLocal("voxdei.biblia.sinBotones");
   // En el computador los botones van en la columna de la derecha (la ranura de la
   // guía del templo); sin ranura, en el encabezado de siempre.
-  const ranuraGuia = useRanuraGuia();
-  const enGuia = isDesktop && Boolean(ranuraGuia);
+  const enGuia = useEnGuia();
   const capitulosRef = useRef({});
   const versiculosRef = useRef({});
   // Los versículos proyectados, para volver a uno ya visto (18-11-2026).
@@ -485,88 +487,9 @@ export default function ControlVersiculos() {
 
   );
 
-  // «Ocultar» / «Mostrar», igual que en el púlpito de Prédica: Ocultar apaga
-  // título, texto, ticker e imagen y recuerda qué estaba encendido; Mostrar lo
-  // vuelve a encender. Sin nada que recordar, enciende el texto.
-  const enNegro = !visibleTitulo && !visibleTexto && !visibleTicker && !visibleImagen;
-  const antesDeOcultar = useRef(null);
-  const alternarOculto = () => {
-    if (!exigirTurno()) return;
-    const groupId = userData.groupId;
-    if (!enNegro) {
-      antesDeOcultar.current = { titulo: visibleTitulo, texto: visibleTexto, ticker: visibleTicker, imagen: visibleImagen };
-      setVisibleTitulo(false);
-      setVisibleTexto(false);
-      setVisibleTicker(false);
-      cambiarVisible(groupId, "titulo", false);
-      cambiarVisible(groupId, "texto", false);
-      cambiarVisible(groupId, "ticker", false);
-      if (visibleImagen) {
-        setVisibleImagen?.(false);
-        apagarImagen(groupId);
-      }
-      return;
-    }
-    const antes = antesDeOcultar.current || { texto: true };
-    antesDeOcultar.current = null;
-    if (antes.titulo) {
-      setVisibleTitulo(true);
-      cambiarVisible(groupId, "titulo", true);
-    }
-    if (antes.texto) {
-      setVisibleTexto(true);
-      cambiarVisible(groupId, "texto", true);
-    }
-    if (antes.ticker) {
-      setVisibleTicker(true);
-      cambiarVisible(groupId, "ticker", true);
-    }
-    if (antes.imagen) {
-      setVisibleImagen?.(true);
-      encenderImagen(groupId);
-    }
-  };
-
-  // En la columna de la derecha (computador) los de visibilidad van como en
-  // Predicar (pedido del usuario, 18-11-2026): el ícono pequeño y el nombre, en
-  // cuatro columnas iguales que caben en la columna (sin desplazamiento
-  // horizontal), en los mismos colores. El cuarto es Ocultar / Mostrar.
-  const interruptoresGuia = (
-    <div role="group" aria-label="Qué se ve en el templo" className="grid grid-cols-4 gap-1.5">
-      {[
-        { clave: "titulo", nombre: "Título", valor: visibleTitulo, alternar: toggleVisibleTitulo, Icono: BookmarkIcon, encendido: "border-app-accent bg-app-accent/10 text-app-accent" },
-        { clave: "texto", nombre: "Texto", valor: visibleTexto, alternar: toggleVisibleTexto, Icono: ChatBubbleLeftRightIcon, encendido: "border-app-main bg-app-main/10 text-app-main" },
-        { clave: "ticker", nombre: "Ticker", valor: visibleTicker, alternar: toggleVisibleTicker, Icono: TagIcon, encendido: "border-app-success bg-app-success/10 text-app-success" },
-      ].map(({ clave, nombre, valor, alternar, Icono, encendido }) => (
-        <button
-          key={clave}
-          type="button"
-          aria-pressed={Boolean(valor)}
-          data-visible={clave}
-          onClick={alternar}
-          className={`flex h-10 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-xs font-semibold transition ${valor ? encendido : "border-app-border text-app-muted"}`}
-        >
-          <Icono className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {nombre}
-        </button>
-      ))}
-      <button
-        type="button"
-        onClick={alternarOculto}
-        data-ocultar={enNegro ? "mostrar" : "ocultar"}
-        className={`flex h-10 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 text-xs font-semibold transition ${
-          enNegro
-            ? "border-app-error bg-app-error/15 font-bold text-app-error motion-safe:animate-palpita"
-            : "border-app-border bg-app-aviso text-app-texto"
-        }`}
-      >
-        {/* El ojo tachado para ocultar; abierto para mostrar (en rojo y palpitando:
-            la pantalla no se ve), como en Prédica. */}
-        {enNegro ? <EyeIcon className="h-4 w-4 shrink-0" aria-hidden="true" /> : <EyeSlashIcon className="h-4 w-4 shrink-0" aria-hidden="true" />}
-        {enNegro ? "Mostrar" : "Ocultar"}
-      </button>
-    </div>
-  );
+  // Título, Texto, Imagen, Ticker y Ocultar / Mostrar: debajo de la pantalla en
+  // la columna de la derecha (computador) y arriba en el celular.
+  const interruptoresGuia = <BotonesTemplo />;
   const botonesVisibilidad = (
             <div className="flex items-center gap-4">
               {/* Boton visibilidad ticker */}
@@ -604,6 +527,12 @@ export default function ControlVersiculos() {
                   <ChatBubbleLeftRightIcon className="w-8 h-8" />
                 )}
               </button>
+              {/* Boton visibilidad imagen */}
+              <BotonImagen
+                visible={visibleImagen}
+                onClick={toggleVisibleImagen}
+                className="h-full px-2 flex items-center justify-center transition-all duration-200"
+              />
               {/* Boton visibilidad solo texto */}
               <button
                 onClick={setAllVisible}
@@ -831,6 +760,7 @@ export default function ControlVersiculos() {
                   toggleVisibleTicker={toggleVisibleTicker}
                   toggleVisibleTitulo={toggleVisibleTitulo}
                   toggleVisibleTexto={toggleVisibleTexto}
+                  toggleVisibleImagen={toggleVisibleImagen}
                   setAllVisible={setAllVisible}
                   colorClass={"text-app-main"}
                 />
@@ -876,7 +806,7 @@ export default function ControlVersiculos() {
       {enGuia && (
         <EnLaGuia>
           <div data-botones-biblia className="flex min-h-full flex-1 flex-col gap-4">
-            {/* Debajo de la pantalla del templo: Título, Texto, Ticker y Ocultar / Mostrar */}
+            {/* Debajo de la pantalla del templo: Título, Texto, Imagen, Ticker y Ocultar / Mostrar */}
             <div data-botones-visibilidad>{interruptoresGuia}</div>
             {/* TEMPORAL DHH: elegir la Biblia de toda la iglesia */}
             <SelectorBiblia />
@@ -890,6 +820,9 @@ export default function ControlVersiculos() {
               alElegirReciente={irAReciente}
               alLimpiarRecientes={limpiarRecientes}
             />
+            <SelectorFondo />
+            <VideosHoy />
+            <ImagenesHoy />
             {/* La barra de capítulos, en la parte de abajo de la columna y fija ahí
                 aunque la columna se desplace; solo con un capítulo abierto. La
                 columna pierde su relleno de abajo mientras exista (PantallaGuia,

@@ -3,6 +3,8 @@ import { ref, set } from "firebase/database";
 import { database } from "../Firebase/Firebase";
 import { colIglesia, docIglesia, PREDICAS } from "../Firebase/RutasIglesia";
 import { documentoDePredica, proximoDomingo } from "./utilesPredica.js";
+import { ocultarVideo } from "../Fondos/accionesFondo.js";
+import { limitarOscuro } from "../Fondos/utilesFondo.js";
 
 // Firestore: una prédica por documento en iglesias/{groupId}/predicas/{id}.
 // La regla general de iglesias/{groupId} ya las cubre y eliminarMiCuenta las
@@ -18,6 +20,7 @@ export async function crearPredica(groupId, datos = {}) {
     numeracion: datos.numeracion,
     numeracionNiveles: datos.numeracionNiveles,
     cortesPuntos: datos.cortesPuntos,
+    fondos: datos.fondos,
     estado: "borrador",
     piezas: datos.piezas || [],
   });
@@ -55,7 +58,16 @@ export function borrarPredica(groupId, id) {
 // distintos, el último pisaría al otro y el centro quedaría vacío.
 // Los puntos ya no van por displayTitulo: el púlpito los manda como mensaje,
 // con su número («I. La fe…»).
-export async function proyectarPieza(groupId, pieza, { imagenEncendida = false, tituloArriba = null } = {}) {
+//
+// Una imagen es por defecto una PIEZA (modo «pieza»): ocupa la pantalla y tapa el
+// texto, y proyectar después un versículo o un mensaje la apaga (lo tapa). Con
+// `comoFondo` (Imágenes de hoy) es una capa de fondo: el texto, si está
+// encendido, va encima (modo «fondo»).
+//
+// `fondo` ({ url, oscuro } o nada): la imagen que la prédica puso detrás de esta pantalla
+// (Preparar → Fondos). Viaja con el mensaje o el versículo, así que se ve y se va con ellos,
+// sin depender de los botones Imagen y Video. Sin fondo, se escribe vacío para borrar el anterior.
+export async function proyectarPieza(groupId, pieza, { imagenEncendida = false, tituloArriba = null, comoFondo = false, fondo = null } = {}) {
   const timestamp = Date.now();
   if (tituloArriba !== null) {
     const display = pieza.tipo === "versiculo" ? "versiculo" : "mensajePredica";
@@ -63,7 +75,9 @@ export async function proyectarPieza(groupId, pieza, { imagenEncendida = false, 
   }
   if (pieza.tipo === "imagen") {
     const url = pieza.contenido?.url;
-    await set(ref(database, `displayImage/${groupId}`), { type: "single", images: [url], image: url, interval: 5000, timestamp });
+    await set(ref(database, `displayImage/${groupId}`), { type: "single", images: [url], image: url, interval: 5000, modo: comoFondo ? "fondo" : "pieza", timestamp });
+    // Imagen y Video se excluyen: el último que se enciende manda.
+    await ocultarVideo(groupId);
     return set(ref(database, `displayVisibleImagen/${groupId}`), { visibleImagen: true, timestamp });
   }
   if (imagenEncendida) await apagarImagen(groupId);
@@ -75,29 +89,36 @@ export async function proyectarPieza(groupId, pieza, { imagenEncendida = false, 
       // Para el aviso de derechos del templo. Las piezas de antes de que se
       // guardara la versión son RVR1960 (no había otra).
       version: pieza.contenido.version || "RVR1960",
+      ...camposDeFondo(fondo),
       timestamp,
     });
   }
   return set(ref(database, `displayMessage/${groupId}`), {
     text: pieza.contenido,
     display: "mensajePredica",
+    ...camposDeFondo(fondo),
     // El resumen de puntos vistos: alineado, no según Estilos y colores.
     ...(pieza.alineacion ? { alineacion: pieza.alineacion } : {}),
     timestamp,
   });
 }
 
+const camposDeFondo = (fondo) => ({ fondoUrl: fondo?.url || "", fondoOscuro: fondo ? limitarOscuro(fondo.oscuro) : 0 });
+
 export function apagarImagen(groupId) {
   return set(ref(database, `displayVisibleImagen/${groupId}`), { visibleImagen: false, timestamp: Date.now() });
 }
 
-// «Mostrar» del púlpito: vuelve a encender la imagen que «Ocultar» apagó.
+// El botón «Imagen» y «Mostrar»: encienden la última imagen proyectada.
+// Imagen y Video se excluyen: el último que se enciende manda.
 export function encenderImagen(groupId) {
-  return set(ref(database, `displayVisibleImagen/${groupId}`), { visibleImagen: true, timestamp: Date.now() });
+  const encendida = set(ref(database, `displayVisibleImagen/${groupId}`), { visibleImagen: true, timestamp: Date.now() });
+  return Promise.all([encendida, ocultarVideo(groupId)]);
 }
 
-// Interruptores de lo que se ve en el templo (título, texto, anuncio).
+// Interruptores de lo que se ve en el templo (título, texto, imagen, anuncio).
 export function cambiarVisible(groupId, cual, valor) {
+  if (cual === "imagen") return valor ? encenderImagen(groupId) : apagarImagen(groupId);
   const timestamp = Date.now();
   if (cual === "titulo") return set(ref(database, `displayVisibleTitulo/${groupId}`), { visibleTitulo: valor, timestamp });
   if (cual === "texto") return set(ref(database, `displayVisibleTexto/${groupId}`), { visibleTexto: valor, timestamp });

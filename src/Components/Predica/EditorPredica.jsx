@@ -18,6 +18,8 @@ import {
   TrashIcon,
 } from "@heroicons/react/24/solid";
 import ElegirImagen from "./ElegirImagen.jsx";
+import FondosPredica, { MarcaFondo } from "./FondosPredica.jsx";
+import { fondosValidos } from "./utilesFondosPredica.js";
 import BuscadorVersiculos from "./BuscadorVersiculos.jsx";
 import { BotonesPulpito } from "./BotonesPulpito.jsx";
 import PanelHoja from "./PanelHoja.jsx";
@@ -173,6 +175,9 @@ export default function EditorPredica({
   const base = predica.base || ""; // dato propio: no es un ítem del bosquejo
   const numeros = numerosDePuntos(piezas, predica.numeracion, predica.numeracionNiveles);
   const resumen = resumenPiezas(piezas);
+  // Qué fondo lleva cada pantalla, para su marca de agua.
+  const fondoDeLaPieza = {};
+  for (const fondo of fondosValidos(predica.fondos)) for (const id of fondo.piezas) fondoDeLaPieza[id] = fondo;
 
   const cambiarPiezas = (nuevas) => onCambiar({ piezas: nuevas });
 
@@ -632,10 +637,13 @@ export default function EditorPredica({
                     if (e.target.closest("button, input, textarea, a, select, label")) return;
                     onSeleccionar(elegida ? null : pieza.id);
                   }}
-                  className={`flex items-start rounded-xl border px-3 py-2.5 transition ${compacto ? "gap-2" : "gap-3"} ${SANGRIA_NIVEL[compacto ? "compacto" : "normal"][nivelDe(pieza)]} ${
+                  data-con-fondo={fondoDeLaPieza[pieza.id]?.id}
+                  className={`relative isolate flex items-start rounded-xl border px-3 py-2.5 transition ${compacto ? "gap-2" : "gap-3"} ${SANGRIA_NIVEL[compacto ? "compacto" : "normal"][nivelDe(pieza)]} ${
                     elegida ? tonoPieza(pieza.tipo).elegida : tonoPieza(pieza.tipo).caja
                   }`}
                 >
+                  {/* Marca de agua: la pantalla lleva una imagen de fondo (se ve a simple vista). */}
+                  {fondoDeLaPieza[pieza.id] && <MarcaFondo fondo={fondoDeLaPieza[pieza.id]} />}
                   <button
                     type="button"
                     onClick={() => onSeleccionar(elegida ? null : pieza.id)}
@@ -841,6 +849,7 @@ export default function EditorPredica({
             <BotonIcono etiqueta="Punto" Icono={NumberedListIcon} clase={tonoPieza("titulo").acento} onClick={tocarPunto} data-punto />
             <BotonIcono etiqueta="Mensaje" Icono={ChatBubbleLeftRightIcon} clase={tonoPieza("mensaje").acento} onClick={() => crearVacia("mensaje")} />
             <BotonIcono etiqueta="Imagen" Icono={PhotoIcon} clase={tonoPieza("imagen").acento} onClick={() => crearVacia("imagen")} />
+            <FondosPredica predica={predica} numeros={numeros} onCambiar={onCambiar} showNotif={showNotif} compacto variante="icono" />
             {onAgregarVersiculo && (
               <BotonIcono etiqueta="Versículo" Icono={BookOpenIcon} clase="text-app-agua" onClick={() => setHojaVersiculos(true)} data-abrir-versiculos />
             )}
@@ -903,6 +912,8 @@ export default function EditorPredica({
                   </button>
                 );
               })}
+              {/* Fondos de la prédica (1-12-2026): imágenes detrás de las pantallas que se marquen. */}
+              <FondosPredica predica={predica} numeros={numeros} onCambiar={onCambiar} showNotif={showNotif} soloIcono={soloIconos} />
               {botonVersiculos}
             </div>
             {acciones && <span aria-hidden="true" className="w-px bg-app-border" />}

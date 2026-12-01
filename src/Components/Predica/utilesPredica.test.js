@@ -79,7 +79,7 @@ describe("prédicas antiguas y nuevas", () => {
 
   it("al guardar queda la forma nueva, sin campos de más", () => {
     const doc = documentoDePredica({ titulo: "  ", fecha: "", serie: " Navidad ", estado: "otro", piezas: [{ ...PIEZAS[1], extra: 1 }] });
-    expect(doc).toEqual({ titulo: "Sin título", fecha: "", serie: "Navidad", base: "", numeracion: "romanos", numeracionNiveles: [null, null], cortesPuntos: [], estado: "borrador", piezas: [PIEZAS[1]] });
+    expect(doc).toEqual({ titulo: "Sin título", fecha: "", serie: "Navidad", base: "", numeracion: "romanos", numeracionNiveles: [null, null], cortesPuntos: [], fondos: [], estado: "borrador", piezas: [PIEZAS[1]] });
   });
 
   it("los cortes de las pantallas de puntos se guardan solo si su punto se guarda", () => {

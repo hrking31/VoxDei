@@ -38,7 +38,8 @@ describe("PantallaGuia", () => {
     abrir();
     expect(Object.keys(rtdb.oyentes).sort()).toEqual(
       // pantallaTemplo: la presencia de la ventana, de donde salen las medidas reales de la pantalla
-      ["displayImage/g1", "displayMessage/g1", "displayTicker/g1", "displayTitulo/g1", "displayVersiculo/g1", "displayVideo/g1", "pantallaTemplo/g1"]
+      // displayFondo: el fondo (video o imagen) que lleva la pantalla del templo
+      ["displayFondo/g1", "displayImage/g1", "displayMessage/g1", "displayTicker/g1", "displayTitulo/g1", "displayVersiculo/g1", "displayVideo/g1", "pantallaTemplo/g1"]
     );
   });
 
@@ -62,6 +63,60 @@ describe("PantallaGuia", () => {
     enviar("displayVersiculo", { text: "Porque de tal manera amó Dios", cita: "Juan 3:16", display: "versiculo" });
     expect(guia().textContent).toContain("Porque de tal manera amó Dios");
     expect(guia().textContent).toContain("Juan 3:16");
+  });
+
+  describe("con capas de fondo", () => {
+    const VIDEO = { tipo: "video", url: "https://x.test/v.mp4", miniatura: "https://x.test/v.jpg", oscuro: 40, oculto: false };
+    const fotos = () => [...guia().querySelectorAll("[data-imagen-entera]")].map((i) => i.getAttribute("src"));
+
+    it("el video de fondo se ve como su portada, aunque el texto esté apagado", () => {
+      abrir({ visibleTexto: false });
+      enviar("displayFondo", VIDEO);
+      expect(estado()).toBe("vivo");
+      expect(guia().querySelector("[data-fondo] img").getAttribute("src")).toBe(VIDEO.miniatura);
+    });
+
+    it("un video escondido con el botón Video no se ve", () => {
+      abrir({ visibleTexto: false });
+      enviar("displayFondo", { ...VIDEO, oculto: true });
+      expect(estado()).toBe("oculto");
+      expect(guia().querySelector("[data-fondo]")).toBeNull();
+    });
+
+    it("con texto, el video va detrás y oscurecido, y el texto encima", () => {
+      abrir({ visibleTexto: true });
+      enviar("displayMessage", { text: "Bienvenidos", display: "mensaje" });
+      enviar("displayFondo", VIDEO);
+      expect(guia().querySelector("[data-fondo]")).not.toBeNull();
+      expect(guia().querySelector("[data-oscuro]").style.opacity).toBe("0.4");
+      expect(guia().textContent).toContain("Bienvenidos");
+    });
+
+    it("una imagen de fondo va detrás del texto; una que es pieza lo tapa", () => {
+      abrir({ visibleTexto: true, visibleImagen: true });
+      enviar("displayMessage", { text: "Bienvenidos", display: "mensaje" });
+      enviar("displayImage", { type: "single", image: "https://x.test/i.jpg", modo: "fondo" });
+      expect(fotos()).toEqual(["https://x.test/i.jpg"]);
+      expect(guia().textContent).toContain("Bienvenidos");
+
+      enviar("displayImage", { type: "single", image: "https://x.test/i.jpg", modo: "pieza" });
+      expect(guia().textContent).not.toContain("Bienvenidos");
+    });
+
+    it("el fondo que una prédica puso a su pantalla se ve con su sombra, y se va con ella", () => {
+      abrir({ visibleTexto: true });
+      enviar("displayMessage", { text: "Punto uno", display: "mensajePredica", fondoUrl: "https://x.test/f.jpg", fondoOscuro: 55 });
+      expect(fotos()).toEqual(["https://x.test/f.jpg"]);
+      expect(guia().querySelector("[data-oscuro]").style.opacity).toBe("0.55");
+      enviar("displayMessage", { text: "Punto dos", display: "mensajePredica", fondoUrl: "", fondoOscuro: 0 });
+      expect(fotos()).toEqual([]);
+    });
+
+    it("el fondo de la prédica no se ve si el texto está apagado", () => {
+      abrir({ visibleTexto: false });
+      enviar("displayMessage", { text: "Punto uno", display: "mensajePredica", fondoUrl: "https://x.test/f.jpg", fondoOscuro: 55 });
+      expect(fotos()).toEqual([]);
+    });
   });
 
   it("copia la franja de título y el ticker solo si están encendidos", () => {

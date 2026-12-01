@@ -163,6 +163,7 @@ const girarPantalla = (ancho, alto) => {
   window.innerHeight = alto;
 };
 afterEach(() => girarPantalla(1024, 768));
+afterEach(() => vi.useRealTimers());
 const irAPredicar = () => entrarAlPulpito("predicar");
 const irAProbar = () => entrarAlPulpito("pruebas");
 // El resumen de puntos del computador vive en un panel a la derecha, que se abre con «Puntos» (20-11-2026)
@@ -188,6 +189,9 @@ describe("Mis prédicas", () => {
   });
 
   it("celular: ya no hay botón flotante «Nueva prédica»; se crea desde un día del calendario", async () => {
+    // El calendario abre en el mes de hoy: se fija en noviembre de 2026.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 10, 12, 10));
     abrir({ isDesktop: false });
     expect(screen.queryByRole("button", { name: "Nueva prédica" })).toBeNull();
     fireEvent.click(document.querySelector('[data-fecha="2026-11-21"]'));
@@ -424,7 +428,7 @@ describe("Deshacer y Rehacer", () => {
     const nombres = [...barra.querySelectorAll("button, a")].map(
       (b) => b.getAttribute("aria-label") || b.getAttribute("title") || b.textContent.trim()
     );
-    expect(nombres).toEqual(["Punto", "Numeración de los puntos: Romanos", "Mensaje", "Imagen", "Deshacer", "Rehacer", "Borrar", "Duplicar", "Compartir por WhatsApp"]);
+    expect(nombres).toEqual(["Punto", "Numeración de los puntos: Romanos", "Mensaje", "Imagen", "Fondos de la prédica", "Deshacer", "Rehacer", "Borrar", "Duplicar", "Compartir por WhatsApp"]);
     expect(barra.querySelectorAll(":scope > span[aria-hidden='true']")).toHaveLength(2);
   });
 
@@ -758,6 +762,9 @@ describe("Preparar", () => {
   });
 
   it("el título se ve como campo y, al abrir una nueva en el celular, queda vacío y listo para escribir el nombre", async () => {
+    // El calendario abre en el mes de hoy: se fija en noviembre de 2026.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 10, 12, 10));
     abrir({ isDesktop: false });
     fireEvent.click(document.querySelector('[data-fecha="2026-11-21"]'));
     fireEvent.click(within(document.querySelector("[data-dia-elegido]")).getByRole("button", { name: "Crear para este día" }));
@@ -851,7 +858,7 @@ describe("Preparar", () => {
     abrir();
     fireEvent.click(screen.getByText("La fe que se atreve"));
     const tipos = within(screen.getByRole("group", { name: "Agregar al bosquejo" })).getAllByRole("button").map((b) => b.textContent || b.getAttribute("aria-label"));
-    expect(tipos).toEqual(["Punto", "Numeración de los puntos: Romanos", "Mensaje", "Imagen"]);
+    expect(tipos).toEqual(["Punto", "Numeración de los puntos: Romanos", "Mensaje", "Imagen", "Fondos"]);
     expect(screen.queryByLabelText("Nueva pieza")).toBeNull();
     fireEvent.click(boton("Imagen"));
     const recuadro = document.querySelector("[data-sin-foto]");
@@ -1832,10 +1839,10 @@ describe("Predicar", () => {
     expect(boton("Ocultar").getAttribute("data-ocultar")).toBe("ocultar");
   });
 
-  it("«Ocultar» (antes «En negro») apaga título, texto y anuncio", async () => {
+  it("«Ocultar» (antes «En negro») apaga título, texto, imagen y anuncio", async () => {
     empezar();
     fireEvent.click(boton("Ocultar"));
-    await waitFor(() => expect(fb.proyectado.map((p) => p.ruta).sort()).toEqual(["displayVisibleTexto/g1", "displayVisibleTicker/g1", "displayVisibleTitulo/g1"]));
+    await waitFor(() => expect(fb.proyectado.map((p) => p.ruta).sort()).toEqual(["displayVisibleImagen/g1", "displayVisibleTexto/g1", "displayVisibleTicker/g1", "displayVisibleTitulo/g1"]));
     expect(fb.proyectado.every((p) => Object.values(p.datos).includes(false))).toBe(true);
   });
 
@@ -1881,6 +1888,26 @@ describe("Predicar", () => {
     await waitFor(() => expect(fb.proyectado.map((p) => p.ruta)).toContain("displayVisibleImagen/g1"));
   });
 
+  it("el botón Imagen la muestra al predicar, en azul si está encendida, sin tocar el texto", async () => {
+    const chip = () => document.querySelector('[data-visible="imagen"]');
+    abrir({ app: { visibleImagen: false } });
+    fireEvent.click(screen.getByText("La fe que se atreve"));
+    irAPredicar();
+    expect(chip().textContent).toBe("Imagen");
+    expect(chip().className).toContain("text-app-muted");
+    fireEvent.click(chip());
+    await waitFor(() => expect(fb.proyectado).toEqual([expect.objectContaining({ ruta: "displayVisibleImagen/g1", datos: expect.objectContaining({ visibleImagen: true }) })]));
+    cleanup();
+
+    fb.proyectado = [];
+    abrir({ app: { visibleImagen: true } });
+    fireEvent.click(screen.getByText("La fe que se atreve"));
+    irAPredicar();
+    expect(chip().className).toContain("text-app-azul");
+    fireEvent.click(chip());
+    await waitFor(() => expect(fb.proyectado).toEqual([expect.objectContaining({ ruta: "displayVisibleImagen/g1", datos: expect.objectContaining({ visibleImagen: false }) })]));
+  });
+
   it("terminar la marca como predicada", async () => {
     empezar();
     fireEvent.click(boton(/Terminar y marcar como predicada/));
@@ -1917,7 +1944,7 @@ describe("celular: Predicar con el muelle al alcance del pulgar", () => {
     return montado;
   };
 
-  it("abajo, fijo: una fila de 5 botones (íconos y «Puntos») y, debajo, Anterior y Siguiente; arriba, los 4 interruptores", () => {
+  it("abajo, fijo: una fila de 5 botones (íconos y «Puntos») y, debajo, Anterior y Siguiente; arriba, los 5 interruptores", () => {
     alPulpito();
     const muelle = document.querySelector("[data-muelle]");
     const fila = within(muelle).getByRole("group", { name: "Herramientas" });
@@ -1933,8 +1960,8 @@ describe("celular: Predicar con el muelle al alcance del pulgar", () => {
     expect(within(muelle).getByRole("button", { name: /Empezar/ })).toBeTruthy();
     expect(within(muelle).getByRole("button", { name: /Anterior/ })).toBeTruthy();
     const interruptores = screen.getByRole("group", { name: "Qué se ve en el templo" });
-    expect(interruptores.className).toContain("grid-cols-4");
-    expect(interruptores.querySelectorAll("button")).toHaveLength(4);
+    expect(interruptores.className).toContain("grid-cols-5");
+    expect(interruptores.querySelectorAll("button")).toHaveLength(5);
   });
 
   it("Volver a preparar sale del púlpito", () => {
@@ -2129,6 +2156,13 @@ describe("celular: «Nueva» a la derecha de «Mis prédicas»", () => {
 });
 
 describe("celular: el día del calendario sale en un diálogo", () => {
+  // El calendario abre en el mes de hoy: se fija en noviembre de 2026.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 10, 12, 10));
+  });
+  afterEach(() => vi.useRealTimers());
+
   const abrirDia = (fecha = "2026-11-21") => {
     abrir({ isDesktop: false });
     fireEvent.click(document.querySelector(`[data-fecha="${fecha}"]`));
@@ -2235,7 +2269,7 @@ describe("celular: Preparar con todo a mano", () => {
     alBosquejo();
     const barra = screen.getByRole("group", { name: "Agregar al bosquejo" });
     const nombres = within(barra).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
-    expect(nombres).toEqual(["Punto", "Mensaje", "Imagen", "Versículo", "Deshacer", "Rehacer"]);
+    expect(nombres).toEqual(["Punto", "Mensaje", "Imagen", "Fondos de la prédica", "Versículo", "Deshacer", "Rehacer"]);
     for (const b of within(barra).getAllByRole("button")) {
       expect(b.className).toContain("h-9");
       expect(b.classList.contains("border")).toBe(false);
@@ -2807,7 +2841,7 @@ describe("tableta acostada: Pruebas y Predicar con el diseño del computador", (
         expect(within(fila).getByRole("button", { name: "Puntos" })).toBeTruthy();
         expect(within(fila).getByRole("button", { name: "Volver a preparar" })).toBeTruthy();
       } else {
-        expect(textos).toEqual(["Volver", "Título", "Texto", "Anuncio", "Ocultar", "Versículos", "Puntos"]);
+        expect(textos).toEqual(["Volver", "Título", "Texto", "Imagen", "Anuncio", "Ocultar", "Versículos", "Puntos"]);
       }
       expect(bosquejo.querySelector("[data-terminar-predicada]")).not.toBeNull();
       // «Volver» en la fila de controles, con Puntos y Versículos
@@ -2936,7 +2970,7 @@ describe("computador: los mismos puntos de quiebre que las tabletas (1180 px)", 
     expect(document.querySelectorAll("aside")).toHaveLength(1);
     expect(screen.getByRole("complementary", { name: "Bosquejo" }).className).toContain("w-80"); // no es «bajo»
     const fila = document.querySelector("[data-fila-controles]");
-    expect([...fila.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Volver", "Título", "Texto", "Anuncio", "Ocultar", "Versículos", "Puntos"]);
+    expect([...fila.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Volver", "Título", "Texto", "Imagen", "Anuncio", "Ocultar", "Versículos", "Puntos"]);
     fireEvent.click(fila.querySelector("[data-abrir-puntos]"));
     expect(document.querySelector("[data-puntos-dialogo]")).not.toBeNull();
   });
@@ -2953,7 +2987,7 @@ describe("computador: los mismos puntos de quiebre que las tabletas (1180 px)", 
     fireEvent.click(document.querySelector("[data-abrir-cajon]"));
     fireEvent.click(within(screen.getByRole("complementary", { name: "Mis prédicas" })).getByText("La fe que se atreve"));
     irAPredicar();
-    expect(textos()).toEqual(["Volver", "Título", "Texto", "Anuncio", "Ocultar", "Versículos", "Puntos"]);
+    expect(textos()).toEqual(["Volver", "Título", "Texto", "Imagen", "Anuncio", "Ocultar", "Versículos", "Puntos"]);
   });
 
   it("la barra de abajo con solo íconos es uniforme: todos los botones de ícono miden lo mismo (w-14 × h-11) y van en una sola fila", () => {
@@ -3310,7 +3344,7 @@ describe("Pruebas: el púlpito en ensayo, sin proyectar", () => {
     // de la tercera columna, para que los botones de control sigan centrados
     expect(puntosBoton).toBeNull();
     expect(fila.children[2].children).toHaveLength(0);
-    expect([...botonesVer.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Título", "Texto", "Anuncio", "Ocultar"]);
+    expect([...botonesVer.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Título", "Texto", "Imagen", "Anuncio", "Ocultar"]);
     // Debajo de esa fila, Anterior y luego Siguiente
     const anterior = within(bajo).getByRole("button", { name: "Anterior" });
     const siguiente = within(bajo).getByRole("button", { name: /Empezar|Siguiente/ });
@@ -3729,6 +3763,25 @@ describe("Pruebas: el púlpito en ensayo, sin proyectar", () => {
     comprobarFilas();
   });
 
+  it("fondos: Preparar marca con una marca de agua las pantallas que lo llevan, y Pruebas muestra el fondo de la que se prueba", () => {
+    const FONDO = { id: "f1", url: "https://img/cielo.jpg", nombre: "Cielo", oscuro: 40, piezas: ["p1"] };
+    fb.docs = [{ ...LA_FE, data: { ...LA_FE.data, fondos: [FONDO] } }];
+    abrir();
+    fireEvent.click(screen.getByText("La fe que se atreve"));
+    // Preparar: solo la pantalla con fondo lleva la marca de agua (la imagen, tenue, detrás del recuadro).
+    expect(document.querySelector('[data-id="p1"] [data-marca-fondo] img').getAttribute("src")).toBe(FONDO.url);
+    expect(document.querySelector('[data-id="p2"] [data-marca-fondo]')).toBeNull();
+
+    irAProbar();
+    const fondoVisto = () => document.querySelector("[data-escena-previa] [data-imagen-entera]")?.getAttribute("src");
+    fireEvent.click(boton(/Empezar$/)); // la portada no lleva fondo
+    expect(fondoVisto()).toBeUndefined();
+    fireEvent.click(boton("Siguiente")); // p1, con fondo
+    expect(fondoVisto()).toBe(FONDO.url);
+    fireEvent.click(boton("Siguiente")); // p2, sin fondo
+    expect(fondoVisto()).toBeUndefined();
+  });
+
   it("computador, Pruebas: las filas del bosquejo van igual", () => {
     abrir();
     fireEvent.click(screen.getByText("La fe que se atreve"));
@@ -3788,7 +3841,7 @@ describe("Pruebas: el púlpito en ensayo, sin proyectar", () => {
     const botones = within(agregar).getAllByRole("button");
     // Punto (crear) + su flecha de numeración, pegados; Mensaje; Imagen
     // (en horizontal, el tamaño de prueba por defecto, Versículos va justo después de Imagen)
-    expect(botones.map((b) => b.getAttribute("aria-label"))).toEqual(["Punto", expect.stringMatching(/^Numeración de los puntos/), "Mensaje", "Imagen", "Versículos"]);
+    expect(botones.map((b) => b.getAttribute("aria-label"))).toEqual(["Punto", expect.stringMatching(/^Numeración de los puntos/), "Mensaje", "Imagen", "Fondos de la prédica", "Versículos"]);
     botones.slice(0, 1).concat(botones.slice(2)).forEach((b) => expect(b.textContent).toBe(""));
     expect(botones[0].parentElement.className).toContain("relative"); // la caja que los une
     const cambios = screen.getByRole("group", { name: "Cambios" });
@@ -3826,9 +3879,9 @@ describe("Pruebas: el púlpito en ensayo, sin proyectar", () => {
       const izquierda = barraAbajo.querySelector("[data-barra-izquierda]");
       expect(izquierda.textContent).toBe("Prédicas");
       expect(izquierda.querySelector("[data-abrir-cajon]")).not.toBeNull();
-      // El grupo de agregar: Punto, su flecha, Mensaje, Imagen y Versículos (después de Imagen), sin textos
+      // El grupo de agregar: Punto, su flecha, Mensaje, Imagen, Fondos y Versículos (después de Fondos), sin textos
       const botones = within(screen.getByRole("group", { name: "Agregar al bosquejo" })).getAllByRole("button");
-      expect(botones.map((b) => b.getAttribute("aria-label"))).toEqual(["Punto", expect.stringMatching(/^Numeración/), "Mensaje", "Imagen", "Versículos"]);
+      expect(botones.map((b) => b.getAttribute("aria-label"))).toEqual(["Punto", expect.stringMatching(/^Numeración/), "Mensaje", "Imagen", "Fondos de la prédica", "Versículos"]);
       expect(botones.every((b) => b.textContent === "")).toBe(true);
       // La derecha: Pruebas y Predicar, solo íconos y sin recuadro
       const derecha = barraAbajo.querySelector("[data-barra-derecha]");
@@ -3857,7 +3910,7 @@ describe("Pruebas: el púlpito en ensayo, sin proyectar", () => {
       expect(izquierda.textContent).toBe("Prédicas");
       expect(barraAbajo.querySelector("[data-barra-derecha]")).toBeNull();
       const botones = within(screen.getByRole("group", { name: "Agregar al bosquejo" })).getAllByRole("button");
-      expect(botones.map((b) => b.getAttribute("aria-label"))).toEqual(["Punto", expect.stringMatching(/^Numeración/), "Mensaje", "Imagen"]);
+      expect(botones.map((b) => b.getAttribute("aria-label"))).toEqual(["Punto", expect.stringMatching(/^Numeración/), "Mensaje", "Imagen", "Fondos de la prédica"]);
       // La columna de la derecha mantiene su estilo (Pruebas y Predicar con texto, selector de Biblia y buscador)
       const derecha = screen.getByRole("complementary", { name: "Púlpito y versículos" });
       expect(within(derecha).getByRole("button", { name: "Pruebas" }).textContent).toContain("Pruebas");

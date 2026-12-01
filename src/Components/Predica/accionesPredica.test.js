@@ -6,6 +6,8 @@ vi.mock("../Firebase/Firebase", () => ({ db: {}, database: {} }));
 vi.mock("firebase/database", () => ({
   ref: (_db, ruta) => ruta,
   set: vi.fn(async (ruta, datos) => fb.escrito.push({ ruta, datos })),
+  // Proyectar o encender una imagen esconde el video proyectado solo (Fondos/accionesFondo.js).
+  update: vi.fn(async () => {}),
 }));
 vi.mock("firebase/firestore", () => ({
   collection: (_db, ...partes) => partes.join("/"),
@@ -53,6 +55,16 @@ describe("proyectarPieza: qué se escribe en la pantalla y en qué orden", () =>
     expect("alineacion" in fb.escrito[1].datos).toBe(false);
   });
 
+  it("el fondo de una pantalla viaja con su mensaje o versículo; sin fondo se escribe vacío para borrar el anterior", async () => {
+    const fondo = { url: "https://x.test/f.jpg", oscuro: 55 };
+    await proyectarPieza("g1", { tipo: "mensaje", contenido: "Hola" }, { fondo });
+    await proyectarPieza("g1", { tipo: "versiculo", contenido: { cita: "Juan 3:16", texto: "Porque…" } }, { fondo });
+    await proyectarPieza("g1", { tipo: "mensaje", contenido: "Sin fondo" });
+    expect(fb.escrito[0].datos).toMatchObject({ fondoUrl: fondo.url, fondoOscuro: 55 });
+    expect(fb.escrito[1].datos).toMatchObject({ fondoUrl: fondo.url, fondoOscuro: 55 });
+    expect(fb.escrito[2].datos).toMatchObject({ fondoUrl: "", fondoOscuro: 0 });
+  });
+
   it("una imagen va por el canal de Imágenes y se enciende; con la imagen encendida, otro ítem la apaga primero", async () => {
     await proyectarPieza("g1", { tipo: "imagen", contenido: { url: "https://img/a.jpg" } });
     expect(rutas()).toEqual(["displayImage/g1", "displayVisibleImagen/g1"]);
@@ -69,12 +81,16 @@ describe("proyectarPieza: qué se escribe en la pantalla y en qué orden", () =>
     await cambiarVisible("g1", "titulo", true);
     await cambiarVisible("g1", "texto", false);
     await cambiarVisible("g1", "ticker", true);
+    await cambiarVisible("g1", "imagen", true);
+    await cambiarVisible("g1", "imagen", false);
     expect(fb.escrito.map((e) => [e.ruta, Object.values(e.datos)[0]])).toEqual([
       ["displayVisibleImagen/g1", true],
       ["displayVisibleImagen/g1", false],
       ["displayVisibleTitulo/g1", true],
       ["displayVisibleTexto/g1", false],
       ["displayVisibleTicker/g1", true],
+      ["displayVisibleImagen/g1", true],
+      ["displayVisibleImagen/g1", false],
     ]);
   });
 });

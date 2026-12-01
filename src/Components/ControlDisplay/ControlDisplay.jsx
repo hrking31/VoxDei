@@ -19,6 +19,10 @@ import { avisoBiblia } from "../LibrosBiblia/avisosBiblia.js";
 import PantallaEspera from "../PantallaEspera/PantallaEspera.jsx";
 import { alineacionValida, bloqueDeMensaje } from "./alineacionMensaje.js";
 import ResumenPuntos from "./ResumenPuntos.jsx";
+import ImagenCompleta from "./ImagenCompleta.jsx";
+import FondoPantalla, { CapaOscura } from "../Fondos/FondoPantalla.jsx";
+import { fondoDeNodo, fondoValido, videoAlAire } from "../Fondos/utilesFondo.js";
+import TextoAjustado from "./TextoAjustado.jsx";
 import { usePresenciaPantalla } from "../PantallaTemplo/usePresenciaPantalla.js";
 
 export default function DisplayView() {
@@ -40,6 +44,15 @@ export default function DisplayView() {
   // posición que se está mostrando.
   const [imagenes, setImagenes] = useState([]);
   const [intervaloImagen, setIntervaloImagen] = useState(5000);
+  // Video de fondo (el elegido, si se ve, y cuánto se oscurece el fondo con texto encima).
+  const [fondo, setFondo] = useState(() => fondoValido(null));
+  // «pieza»: la imagen ocupa la pantalla y tapa el texto (las de una prédica). Si no,
+  // es una capa de fondo y el texto, si está encendido, va encima.
+  const [imagenEsPieza, setImagenEsPieza] = useState(false);
+  // La imagen que una prédica puso detrás de su pantalla (viaja con el mensaje o el versículo):
+  // no la controlan los botones Imagen y Video.
+  const [fondoMensajePredica, setFondoMensajePredica] = useState(null);
+  const [fondoVersiculo, setFondoVersiculo] = useState(null);
   const [indiceImagen, setIndiceImagen] = useState(0);
   // Video de YouTube: la orden que llega del panel y el reproductor
   const [video, setVideo] = useState(null);
@@ -56,7 +69,7 @@ export default function DisplayView() {
     visibleImagen,
     visibleVideo,
     visibleEspera,
-    velocidadTicker,
+    ritmoTicker,
     estilos,
   } = useAppContext();
   const { userData } = useAuth();
@@ -161,6 +174,7 @@ export default function DisplayView() {
             setDisplay(data.display);
           } else {
             setMensajePredica(data.text);
+            setFondoMensajePredica(fondoDeNodo(data));
             setAlineacionPredica(alineacionValida(data.alineacion));
             setDisplay(data.display);
           }
@@ -213,6 +227,7 @@ export default function DisplayView() {
           setCita(data.cita);
           // Sin versión (envíos de antes): la RVR1960, la de siempre.
           setVersionVersiculo(typeof data.version === "string" ? data.version : "RVR1960");
+          setFondoVersiculo(fondoDeNodo(data));
           setDisplay(data.display);
         }
       },
@@ -239,11 +254,19 @@ export default function DisplayView() {
               : [];
 
         setImagenes(lista);
+        setImagenEsPieza(data.modo === "pieza");
         setIndiceImagen(0);
         if (data.interval) setIntervaloImagen(data.interval);
       },
       alCortarse
     );
+    return () => unsubscribe();
+  }, [groupId, reintento, alCortarse]);
+
+  // Display Fondo
+  useEffect(() => {
+    const fondoRef = ref(database, `displayFondo/${groupId}`);
+    const unsubscribe = onValue(fondoRef, (snapshot) => setFondo(fondoValido(snapshot.val())), alCortarse);
     return () => unsubscribe();
   }, [groupId, reintento, alCortarse]);
 
@@ -352,6 +375,16 @@ export default function DisplayView() {
   // texto) y sobre el título; el ticker sigue a su aire.
   const enEspera = Boolean(visibleEspera);
   const hayVideo = Boolean(visibleVideo && video?.videoId) && !enEspera;
+  const hayImagen = Boolean(visibleImagen && imagenActual) && !enEspera && !hayVideo;
+  // Capas de fondo: el video de «Videos de hoy» y la imagen (Imagen y Video se
+  // excluyen, así que casi nunca hay las dos). Con texto encima se oscurecen.
+  const videoFondo = !enEspera && !hayVideo ? videoAlAire(fondo) : null;
+  // Solo una imagen que es pieza (la de una prédica) tapa el texto; la de fondo, no.
+  const imagenTapaTexto = hayImagen && imagenEsPieza;
+  const hayTexto = Boolean(visibleTexto) && !enEspera && !hayVideo && !imagenTapaTexto;
+  const hayFondo = Boolean(videoFondo) || (hayImagen && !imagenEsPieza);
+  // El fondo de la pantalla de prédica que se ve ahora: solo con su texto (se va con él).
+  const fondoPieza = hayTexto ? (display === "mensajePredica" ? fondoMensajePredica : display === "versiculo" ? fondoVersiculo : null) : null;
 
   // Apariencia configurada desde el panel de estilos
   const sombra = sombraDe(estilos);
@@ -375,6 +408,9 @@ export default function DisplayView() {
   };
   // El resumen de puntos vistos de Prédica, con su alineación propia.
   const bloque = bloqueDeMensaje(estiloTexto, display === "mensajePredica" ? alineacionPredica : null);
+  // «Achicar la letra si el texto es muy largo» (Estilos y colores): para los
+  // mensajes, las láminas de canciones incluidas. Prédica tiene su semáforo.
+  const ajustarMensaje = display === "mensaje" && estilos.legibilidad.ajusteAutomatico;
 
   return (
     <div
@@ -392,6 +428,29 @@ export default function DisplayView() {
           </div>
         </button>
       )}
+
+      {/* CAPAS DE FONDO (1-12-2026): el video y la imagen, a pantalla completa y
+          fuera del margen de seguridad, detrás del texto (cada botón es una capa:
+          Texto, Título y Ticker van encima). No van con la espera ni con el video
+          de YouTube, que ocupan la pantalla. Antes del contenedor, para que el
+          título quede encima. */}
+      {/* El fondo que la prédica puso a esta pantalla: el más de atrás, con su propia sombra. */}
+      {fondoPieza && (
+        <>
+          <ImagenCompleta src={fondoPieza.url} />
+          <CapaOscura valor={fondoPieza.oscuro} />
+        </>
+      )}
+      <FondoPantalla fondo={videoFondo} />
+      {hayImagen && (
+        <ImagenCompleta
+          key={imagenActual}
+          src={imagenActual}
+          style={{ animation: `aparecer ${estilos.transicion.duracion}ms` }}
+        />
+      )}
+      {/* Con texto encima, el fondo se oscurece para que la letra se lea. */}
+      {hayFondo && hayTexto && <CapaOscura valor={fondo.oscuro} />}
 
       {/* CONTENEDOR PRINCIPAL
           El relleno es el margen de seguridad: muchos proyectores recortan los
@@ -438,23 +497,10 @@ export default function DisplayView() {
           </div>
         </div>
 
-        {/* IMAGEN: ocupa el centro y reemplaza al texto mientras esté encendida */}
-        {!enEspera && !hayVideo && visibleImagen && imagenActual && (
-          <div className="flex-1 flex items-center justify-center overflow-hidden px-4">
-            <img
-              key={imagenActual}
-              src={imagenActual}
-              alt=""
-              className="max-h-full max-w-full object-contain"
-              style={{ animation: `aparecer ${estilos.transicion.duracion}ms` }}
-            />
-          </div>
-        )}
-
         {/* MENSAJE / PREDICA / VERSÍCULO */}
-        {visibleTexto && !enEspera && !hayVideo && !(visibleImagen && imagenActual) && (
+        {hayTexto && (
           <div
-            className="flex-1 flex items-center justify-center px-8"
+            className={`flex-1 flex items-center justify-center px-8 ${ajustarMensaje ? "min-h-0" : ""}`}
             style={{ transition: transicion }}
           >
             {display === "mensajePredica" && alineacionPredica ? (
@@ -466,13 +512,14 @@ export default function DisplayView() {
                 style={{ ...bloque.estilo, animation: animacion }}
               />
             ) : display === "mensajePredica" || display === "mensaje" ? (
-              <div
+              <TextoAjustado
                 key={display === "mensaje" ? mensaje : mensajePredica}
+                activo={ajustarMensaje}
                 className={`whitespace-pre-wrap wrap-break-words ${bloque.clase}`}
                 style={{ ...bloque.estilo, animation: animacion }}
               >
                 {display === "mensaje" ? mensaje : mensajePredica}
-              </div>
+              </TextoAjustado>
             ) : display === "versiculo" ? (
               <div
                 key={versiculo}
@@ -520,7 +567,7 @@ export default function DisplayView() {
         {/* AVISO DE LA BIBLIA (11-11-2026, pedido del usuario): con cada
             versículo, abajo y muy pequeño, el nombre de la Biblia y sus
             derechos. Encima del ticker si está encendido. */}
-        {visibleTexto && !enEspera && !hayVideo && !(visibleImagen && imagenActual) && display === "versiculo" && (
+        {hayTexto && display === "versiculo" && (
           <p data-aviso-biblia className="m-0 shrink-0 px-8 pb-2 text-center text-xs leading-snug text-app-texto/50">
             {avisoBiblia(versionVersiculo)}
           </p>
@@ -556,7 +603,7 @@ export default function DisplayView() {
       {visibleTicker && (
         <TickerAnimacion
           message={ticker}
-          velocidad={velocidadTicker}
+          ritmo={ritmoTicker}
           style={style}
           estilos={estilos}
         />

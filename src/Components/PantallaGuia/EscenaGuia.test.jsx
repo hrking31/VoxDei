@@ -56,7 +56,7 @@ describe("EscenaGuia", () => {
 
   it("una imagen se muestra entera", () => {
     dibujar({ centro: { tipo: "imagen", contenido: { url: "https://x.test/f.jpg", nombre: "Foto" } } });
-    const img = escena().querySelector("img");
+    const img = escena().querySelector("[data-imagen-entera]");
     expect(img.getAttribute("src")).toBe("https://x.test/f.jpg");
     expect(img.className).toContain("object-contain");
   });

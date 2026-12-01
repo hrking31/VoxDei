@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TAMANOS_PANTALLA, tipoDePantalla } from "./tamanosPantalla.js";
+import { TAMANOS_PANTALLA, aPx, tipoDePantalla } from "./tamanosPantalla.js";
 
 describe("TAMANOS_PANTALLA", () => {
   it("conserva los números de la pantalla del templo", () => {
@@ -7,6 +7,18 @@ describe("TAMANOS_PANTALLA", () => {
     expect(TAMANOS_PANTALLA.desktop.tickerHeight).toBe("clamp(2.5rem,4vw,3rem)");
     expect(TAMANOS_PANTALLA.movil.verseCite).toBe("0.875rem");
     expect(Object.keys(TAMANOS_PANTALLA)).toEqual(["proyector", "desktop", "movil"]);
+  });
+});
+
+describe("aPx", () => {
+  it("resuelve el clamp para el ancho de la pantalla", () => {
+    expect(aPx("clamp(2.5rem,4vw,4rem)", 1920)).toBe(64);
+    expect(aPx("clamp(2.5rem,4vw,4rem)", 1200)).toBe(48);
+    expect(aPx("clamp(2.5rem,4vw,4rem)", 500)).toBe(40);
+  });
+  it("y un tamaño suelto", () => {
+    expect(aPx("1rem", 390)).toBe(16);
+    expect(aPx("0.875rem", 390)).toBe(14);
   });
 });
 

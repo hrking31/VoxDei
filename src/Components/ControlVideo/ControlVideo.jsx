@@ -22,6 +22,11 @@ import { useAppContext } from "../Context/AppContext";
 import { useAuth } from "../../Components/Context/AuthContext";
 import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 import { useTurno } from "../Hooks/useTurno.js";
+import BotonImagen from "../ModalVisibilidad/BotonImagen.jsx";
+import { useVisibleImagen } from "../Hooks/useVisibleImagen.js";
+import BarraDeVista from "../PantallaGuia/BarraDeVista.jsx";
+import { useEnGuia } from "../PantallaGuia/AccionesGuia.js";
+import BuscadorVideos from "../Imagenes/BuscadorVideos.jsx";
 
 // Convierte segundos a m:ss
 const enMinutos = (segundos) => {
@@ -47,7 +52,11 @@ export default function ControlVideo() {
   // Solo quien tiene el turno del cronograma (o un pastor) envía a la pantalla.
   // Guardar y borrar enlaces sí se puede siempre: es preparar, no proyectar.
   const { exigirTurno } = useTurno();
+  const { visibleImagen, toggleVisibleImagen } = useVisibleImagen(exigirTurno);
+  const enGuia = useEnGuia();
 
+  // "youtube" (enlaces guardados) o "fondos" (videos de Pixabay guardados en la iglesia)
+  const [origen, setOrigen] = useState("youtube");
   const [videos, setVideos] = useState([]);
   const [titulo, setTitulo] = useState("");
   const [enlace, setEnlace] = useState("");
@@ -218,9 +227,46 @@ export default function ControlVideo() {
     });
   };
 
+  // Pausar y mover el video: en el encabezado (celular) o en la columna de la
+  // derecha (computador).
+  const controlesReproduccion = enPantalla && (
+    <div className="flex items-center gap-2 pb-2">
+      <button
+        onClick={alternarReproduccion}
+        className="px-4 py-2 rounded bg-green-500 text-white font-bold flex items-center gap-1"
+      >
+        {reproduciendo ? (
+          <>
+            <PauseIcon className="w-5 h-5" /> Pausar
+          </>
+        ) : (
+          <>
+            <PlayIcon className="w-5 h-5" /> Reproducir
+          </>
+        )}
+      </button>
+
+      <input
+        type="range"
+        min="0"
+        max="3600"
+        step="5"
+        value={posicion}
+        onChange={(e) => moverA(Number(e.target.value))}
+        className="min-w-0 flex-1 accent-app-main"
+        title="Mover el video"
+      />
+
+      <span className="text-xs text-app-muted w-12 text-right">
+        {enMinutos(posicion)}
+      </span>
+    </div>
+  );
+
   return (
     <div className="min-h-pantalla bg-linear-to-b from-app-dark/50 to-app-light/50">
-      {/* ENCABEZADO */}
+      {/* ENCABEZADO (sin columna derecha) */}
+      {!enGuia && (
       <div className="sticky top-0 border-b border-app-main bg-app-light z-10 px-2">
         <div className="-mx-2">
           <FranjaTurno />
@@ -251,6 +297,8 @@ export default function ControlVideo() {
               />
             </button>
 
+            <BotonImagen visible={visibleImagen} onClick={toggleVisibleImagen} tamano="w-7 h-7" />
+
             <button
               onClick={() => encenderVideo()}
               title={
@@ -268,42 +316,33 @@ export default function ControlVideo() {
           </div>
         </div>
 
-        {/* Controles de reproducción */}
-        {enPantalla && (
-          <div className="flex items-center gap-2 pb-2">
-            <button
-              onClick={alternarReproduccion}
-              className="px-4 py-2 rounded bg-green-500 text-white font-bold flex items-center gap-1"
-            >
-              {reproduciendo ? (
-                <>
-                  <PauseIcon className="w-5 h-5" /> Pausar
-                </>
-              ) : (
-                <>
-                  <PlayIcon className="w-5 h-5" /> Reproducir
-                </>
-              )}
-            </button>
+        {controlesReproduccion}
+      </div>
+      )}
 
-            <input
-              type="range"
-              min="0"
-              max="3600"
-              step="5"
-              value={posicion}
-              onChange={(e) => moverA(Number(e.target.value))}
-              className="flex-1 accent-app-main"
-              title="Mover el video"
-            />
-
-            <span className="text-xs text-app-muted w-12 text-right">
-              {enMinutos(posicion)}
-            </span>
-          </div>
-        )}
+      <div role="group" aria-label="Origen de los videos" className="flex gap-2 p-2 sm:px-4">
+        {[
+          ["youtube", "Videos de YouTube"],
+          ["fondos", "Videos de fondo"],
+        ].map(([id, nombre]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={origen === id}
+            onClick={() => setOrigen(id)}
+            className={`cursor-pointer rounded px-4 py-2 text-sm font-bold ${
+              origen === id ? "bg-app-agua text-app-cabina" : "border border-app-border text-app-muted hover:text-app-agua"
+            }`}
+          >
+            {nombre}
+          </button>
+        ))}
       </div>
 
+      {/* Buscar y guardar videos de Pixabay para el fondo y para proyectar */}
+      {origen === "fondos" && <BuscadorVideos />}
+
+      <div hidden={origen !== "youtube"}>
       <div className="p-2 sm:p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* AGREGAR */}
         <div className="bg-app-light border-2 border-app-border rounded-lg p-3 h-fit">
@@ -399,6 +438,26 @@ export default function ControlVideo() {
           )}
         </div>
       </div>
+      </div>
+
+      {enGuia && (
+        <BarraDeVista>
+          <div data-controles-video className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => encenderVideo()}
+              aria-pressed={Boolean(visibleVideo)}
+              className={`flex h-10 items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition ${
+                visibleVideo ? "border-app-success bg-app-success/10 text-app-success" : "border-app-border text-app-muted"
+              }`}
+            >
+              <VideoCameraIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {visibleVideo ? "Quitar el video" : "Mostrar el video"}
+            </button>
+            {controlesReproduccion}
+          </div>
+        </BarraDeVista>
+      )}
     </div>
   );
 }

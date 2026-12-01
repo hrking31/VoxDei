@@ -3,6 +3,7 @@ import {
   TagIcon,
   BookmarkIcon,
   ChatBubbleLeftRightIcon,
+  PhotoIcon,
   TvIcon,
 } from "@heroicons/react/24/solid";
 import { useState, useRef, useEffect, useCallback } from "react";
@@ -19,6 +20,7 @@ export default function ModalVisibilidad({
   toggleVisibleTicker,
   toggleVisibleTitulo,
   toggleVisibleTexto,
+  toggleVisibleImagen,
   setAllVisible,
   colorClass,
 }) {
@@ -26,7 +28,7 @@ export default function ModalVisibilidad({
   const [posicion, setPosicion] = useState(null);
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
-  const { visibleTicker, visibleTitulo, visibleTexto } = useAppContext();
+  const { visibleTicker, visibleTitulo, visibleTexto, visibleImagen } = useAppContext();
 
   const options = [
     {
@@ -61,6 +63,17 @@ export default function ModalVisibilidad({
         />
       ),
       onClick: toggleVisibleTexto,
+    },
+    {
+      etiqueta: "Imagen",
+      icon: (
+        <PhotoIcon
+          className={`w-7 h-7 ${
+            visibleImagen ? "text-app-azul" : "text-app-muted"
+          }`}
+        />
+      ),
+      onClick: toggleVisibleImagen,
     },
     {
       etiqueta: "Dejar la pantalla lista",

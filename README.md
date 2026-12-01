@@ -92,14 +92,15 @@ Cada persona puede cambiar **su propia foto**, y solo la suya: en **Usuarios**, 
 
 Es el texto que se desliza por la parte inferior de la pantalla, como en los noticieros. Sirve para anuncios que deben verse todo el tiempo sin estorbar.
 
-- Escribe el anuncio y toca **Proyectar** para mandarlo de una vez.
-- O toca **Guardar** para dejarlo listo y usarlo cuando quieras: aparece como una tarjeta y basta con tocarla.
-- Puedes guardar hasta **6 anuncios**. Al guardar el séptimo, se reemplaza el más antiguo.
-- La barra de **velocidad** regula qué tan rápido se desplaza el texto.
+- Escribe el anuncio en la franja de arriba, míralo correr en la franja de arriba y toca **Proyectar**.
+- O usa una de las **plantillas** de abajo: llenas los espacios en la franja.
+- Toca la **estrella** para guardarlo en favoritos y usarlo cuando quieras.
+- Guardas **los que quieras**, ordenados por temas.
+- La velocidad es **automática**, según el tamaño de la letra y de la pantalla; si quieres, **Más lento** o **Más rápido**.
 
 ### Mensajes
 
-Textos que se muestran en grande en el centro de la pantalla. Funciona igual que el ticker: escribes, proyectas o guardas, y puedes tener hasta **6 mensajes** listos para usar.
+Textos que se muestran en grande en el centro de la pantalla. Escribes sobre una copia de la pantalla del templo (o usas una de las **plantillas** del teclado de abajo), proyectas o guardas con la estrella: tienes **los mensajes que quieras** listos para usar, ordenados por temas. Si el texto es muy largo, **Dividir automáticamente** lo reparte en varias pantallas.
 
 ### Prédica
 
@@ -127,7 +128,7 @@ Sube fotos sueltas o una carpeta entera y proyéctalas en la pantalla.
 - Para pasar varias seguidas, márcalas con el círculo de la esquina y usa **Proyectar juntas**: irán cambiando solas según los segundos que indiques en *Tiempo por imagen*.
 - El botón con el ícono de foto enciende y apaga la imagen sin borrar nada. En verde, la imagen está en pantalla.
 
-La imagen ocupa el centro de la pantalla. Si tienes encendido el título, se sigue viendo arriba, y el ticker sigue corriendo abajo.
+La imagen ocupa toda la pantalla y se ve entera, sin recortes. Si su forma no es la de la pantalla, los lados se rellenan con la misma imagen difuminada. Si tienes encendidos el título o el ticker, se ven encima de la imagen.
 
 ### Video
 
@@ -244,7 +245,7 @@ No. Cada iglesia tiene su espacio separado.
 En la pantalla de inicio de sesión hay un enlace para recibir un correo de recuperación.
 
 **¿Cuántos anuncios y prédicas puedo guardar?**
-Hasta 6 anuncios de ticker, 6 mensajes y 5 prédicas completas. Al pasarte, se reemplaza el más antiguo. Las canciones y las imágenes no tienen límite.
+Los que quieras: los mensajes y anuncios favoritos, las prédicas, las canciones y las imágenes no tienen límite.
 
 **Si otra iglesia borra una canción del catálogo, ¿pierdo la mía?**
 No. Cada iglesia solo puede editar o borrar las canciones que ella misma subió.
@@ -257,6 +258,35 @@ Entra a **Usuarios**, toca el lápiz junto a tu nombre y pulsa **Eliminar mi cue
 ## Novedades
 
 Aquí queda anotado lo que va cambiando en la aplicación, para que siempre sepas qué es nuevo.
+
+### 1 de diciembre de 2026
+
+- **Buscar imágenes en internet** *(en preparación: se activa al publicarlo)*. En **Imágenes → Buscar en internet** hay temas listos (Iglesia, Biblia, Cruz, Oración, Alabanza, Bautismo, Cielo, Montañas, Mar y ríos, Amanecer, Fondos y Navidad) con fotos de Pixabay. **Guardar** o **+ Para hoy** deja la imagen entre las de tu iglesia, donde se queda aunque Pixabay cambie.
+- **Videos e imágenes de fondo** *(en preparación: se activa al publicarlo)*. En **Video → Videos de fondo** eliges un tema y guardas hasta **5 videos** (de hasta 15 MB cada uno, sin sonido, que se repiten solos); para guardar otro, borras uno. Con **+ Para hoy** dejas listos los del servicio: aparecen en la columna derecha como **Videos de hoy**, y al tocar uno queda de fondo (tocarlo otra vez lo quita). **Cada botón de la columna es una capa**: **Video** e **Imagen** van al fondo, y **Título**, **Texto** y **Ticker** van encima. Solo texto: apagas Video e Imagen. Video con texto: enciendes los dos. Solo video: apagas Texto. Video e Imagen **se excluyen**: al encender uno, el otro se esconde (sin perder cuál era). Cuando hay texto encima, la barra **Oscurecer el fondo** (hasta 80 %) hace que la letra se lea bien; sin texto, el fondo se ve a todo brillo. La imagen que añades a una **prédica** sigue siendo una pieza: ocupa la pantalla y, si después proyectas un versículo, el versículo la tapa. La mini pantalla del panel muestra lo mismo que el templo.
+- **Fondos para tu prédica.** En **Preparar**, el botón nuevo **Fondos** (abajo, junto a Punto, Mensaje e Imagen) te deja elegir una imagen —subirla o tomar una de *Mis imágenes*— y **marcar en cuáles pantallas va detrás**, con **Todas** y **Ninguna** para ir rápido y una barra **Oscurecer** para cada fondo. La ventana es grande y trabaja sobre un borrador: nada cambia hasta que pulsas **Aplicar** (**Cancelar** lo descarta), y una pantalla que ya tiene fondo no sale en la lista de los demás, así solo ves las que faltan. En el bosquejo, cada pantalla con fondo lleva una **marca de agua** (la imagen, tenue, a la derecha) para reconocerla a simple vista, y en **Pruebas** la pantalla muestra el fondo de la pieza que estás probando. Puedes tener hasta 6 por prédica, y una pantalla lleva un solo fondo. Al predicar, el fondo se ve con su pantalla y se va con ella: **no depende del botón Imagen ni del botón Video**. Las imágenes que agregas al bosquejo como una pantalla más siguen igual: las controla el botón **Imagen** y, si proyectas un versículo después, el versículo las tapa.
+- **Las imágenes llenan la pantalla.** Cualquier imagen que se proyecta (de una prédica, subida, de Pixabay o de fondo) ocupa **toda la pantalla** si su forma lo permite, como el video: una foto horizontal normal solo pierde un poco de arriba y abajo. Si la imagen es muy distinta de la pantalla, como una foto vertical de celular o una cuadrada, se ve **entera** y lo que sobra se rellena con la misma imagen difuminada, como antes.
+- **Imágenes de hoy, a un toque.** En **Imágenes**, el botón **+ Para hoy** deja listas las que vas a usar en el servicio. En el computador aparecen en la columna derecha, bajo los botones, en las secciones que proyectan: tocas una y sale en el templo; la que se está viendo queda marcada en verde y se quita con **Imagen**. La lista se mantiene hasta que la cambies o la vacíes.
+
+### 30 de noviembre de 2026
+
+- **Mensajes: escribes sobre una copia de la pantalla del templo.** Ves el texto como saldrá, con tus colores y con la forma de la pantalla que está proyectando. Si es mucho texto, la letra se achica sola para que quepa; si queda muy pequeña, el botón **Dividir automáticamente** lo reparte en varias pantallas, cortando por frases y sin partir palabras, y las pasas con las flechas. Ahora caben hasta 2000 letras.
+- **Ticker: escribes en la misma franja.** Arriba, a todo lo ancho, hay una franja grande donde escribes. Mientras tanto se queda quieta y ves **todo el anuncio**, o toda la plantilla, en los renglones que haga falta (la letra se achica); al tocar fuera o pulsar Enter, corre en grande como en el templo y te dice cuánto dura una vuelta.
+- **La velocidad del ticker es automática.** Se calcula según el tamaño de la letra y de la pantalla, así que se lee igual en cualquier equipo. En lugar de la barra de velocidad hay tres botones: **Más lento, Automática y Más rápido**.
+- **Estilo «Cabina en vivo» en Mensajes y Ticker.** Una consola de transmisión: el borde de la pantalla o de la franja se enciende en rojo cuando la iglesia está viendo eso (en el celular y la tableta, además, dice **En el templo**), el medidor es una barra de luces y, en el computador, todo cabe sin desplazarse.
+- **Muchas plantillas, en un teclado por categorías.** En Mensajes: Culto, Ofrendas, Oraciones, Celebraciones y Fechas. En Ticker: General (**Qué · Cuándo · Dónde**, con sugerencias de un toque), Reuniones, Actividades, Contacto y Avisos. Cada categoría tiene su color: la tocas y salen sus teclas. En el Ticker, si la pantalla del computador tiene sitio, se ven **todas a la vez**, una columna por categoría, y eliges con un solo toque.
+- **El anuncio se proyecta sin puntos.** Al llenar una plantilla del Ticker ves los puntos que separan cada dato; en la franja y en el templo queda solo un espacio.
+- **Qué, Cuándo y Dónde se distinguen.** Cada uno tiene su bloque y su color, con más sugerencias para llenar con un toque.
+- **Mensajes y Ticker aprovechan mejor el alto.** Las teclas son más grandes y, en el computador, la franja del ticker es más alta. Los controles (velocidad, emojis y botones) van repartidos a todo lo ancho; en el Ticker, **Marcar como urgente** está junto a Limpiar y Proyectar.
+- **El selector de emojis se cierra solo** al tocar en otro lado o con la tecla Escape, y se abre donde quepa entero (debajo, encima o a un lado), sin cortarse.
+- **Las plantillas se llenan y se corrigen en la pantalla.** Escribes en el espacio de la línea punteada y, si quieres, tocas cualquier palabra de la frase y la cambias. Es solo para esa vez: al volver a elegirla sale como venía. Mientras falte un espacio no se puede proyectar.
+- **Avisos para una persona, en el Ticker.** Vehículos, acudientes y objetos encontrados salen en la franja, ya marcados como urgentes 📢, para no tapar el versículo ni la letra. La marca de urgente sirve para cualquier anuncio.
+- **Favoritos a la izquierda, por temas y sin límite.** En una barra como la de Prédica están los temas (General, Celebraciones, Fechas…): tocas uno y se despliega su lista; al abrir otro se cierra el anterior. Cada favorito se ve como una copia de la pantalla: tócala para corregirlo y usa **Proyectar**, el cambio de tema o la papelera. Al guardar desde una plantilla queda en su tema; lo escrito a mano, en General. En el celular van más abajo, uno por fila.
+- **Barra de progreso y emojis a un toque.** Una barra (verde, dorada o roja) avisa si el mensaje es mucho texto o si el anuncio tarda demasiado en dar la vuelta. Los emojis más usados (🙏 ✝️ 📢 🎉 ❤️ 🕊️ 🔥 📖) están a un toque, y el botón 😀 para los demás.
+- **«Achicar la letra si el texto es muy largo» ya funciona.** El interruptor estaba en Estilos y colores, pero no hacía nada. Ahora, encendido (viene así), los mensajes y las canciones largas se ajustan para no salirse de la pantalla.
+- **Proyectar ya no borra lo escrito** en Mensajes ni en Ticker; para empezar de cero está **Limpiar**.
+- **Las imágenes ahora ocupan toda la pantalla.** Antes quedaba un espacio entre la imagen y el borde, y las imágenes pequeñas se veían pequeñas. Ahora llenan la pantalla y se ven enteras; si su forma no coincide, los lados se rellenan con la misma imagen difuminada. El título y el ticker, si están encendidos, se ven encima.
+- **Botón «Imagen» sin cambiar de sección.** En Biblia, Mensajes, Ticker, Canciones, Video y al predicar, junto a los demás botones hay uno para mostrar o quitar del templo la última imagen proyectada. Así, si una imagen está tapando un versículo o la letra, la quitas con un toque. Encendido se ve en azul. En el celular, donde los botones están en el menú del ojo, aparece allí. Mientras un video está en pantalla, el video va por encima de la imagen.
+- **La misma columna de la derecha en todas las secciones (computador).** Mensajes, Ticker, Imágenes, Video y Canciones ahora se manejan como Biblia: a la derecha está lo que se ve en el templo y, debajo, los botones **Título, Texto, Imagen, Ticker** y **Ocultar / Mostrar**. Desapareció la barra de arriba con el nombre de la sección y los iconos, así que queda más espacio. «Mostrar» devuelve lo que estaba encendido aunque hayas cambiado de sección. En Video, ahí mismo están «Mostrar / Quitar el video» y la pausa; en una canción abierta, «Ver lista». En el celular todo sigue como antes.
 
 ### 25 de noviembre de 2026
 

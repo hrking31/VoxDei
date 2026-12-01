@@ -3,8 +3,8 @@
 // Todo el contenido que pertenece a una iglesia cuelga de su groupId:
 //
 //   iglesias/{groupId}/predicas/{id}   (sin límite desde el 10-11-2026; ver Predica/)
-//   iglesias/{groupId}/tickers/ticker1..6
-//   iglesias/{groupId}/messages/message1..6
+//   iglesias/{groupId}/tickers/ticker{n}
+//   iglesias/{groupId}/messages/message{n}
 //
 // Antes estas colecciones vivían en la raíz con IDs fijos, así que dos iglesias
 // escribían sobre el mismo documento y se pisaban entre sí.
@@ -24,6 +24,11 @@ export const MESSAGES = "messages";
 // Enlaces de YouTube guardados por la iglesia. Solo se guarda el enlace y su
 // título: el video nunca pasa por Firebase.
 export const VIDEOS = "videos";
+
+// Videos de fondo guardados desde Pixabay (1-12-2026): una ficha por video en
+// iglesias/{groupId}/fondos/{id}; el archivo está en Storage (fondos/{groupId}/).
+// No es VIDEOS, que guarda enlaces de YouTube. Solo los escribe el servidor.
+export const FONDOS = "fondos";
 
 // Ajustes de la iglesia: el documento `estilos`, con la apariencia de la
 // pantalla de proyección, y `biblia` = { version }, la Biblia elegida en

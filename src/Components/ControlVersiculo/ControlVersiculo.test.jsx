@@ -6,6 +6,9 @@ vi.mock("../Firebase/Firebase", () => ({ database: {}, db: {}, auth: {}, storage
 vi.mock("firebase/database", () => ({ ref: vi.fn(), set: vi.fn(), update: vi.fn(), onValue: vi.fn(() => () => {}) }));
 vi.mock("../FuncionesControlPredica/FuncionesControlPredica", () => ({ obtenerVersiculo: vi.fn() }));
 vi.mock("../Biblia/elegirBiblia", () => ({ guardarVersionBiblia: vi.fn() }));
+// El selector de fondo lee Firestore; tiene sus propias pruebas (Fondos/Fondos.test.jsx).
+vi.mock("../Fondos/SelectorFondo.jsx", () => ({ default: () => null }));
+vi.mock("../Fondos/VideosHoy.jsx", () => ({ default: () => null }));
 
 import ControlVersiculo from "./ControlVersiculo.jsx";
 import { obtenerVersiculo } from "../FuncionesControlPredica/FuncionesControlPredica";
@@ -67,9 +70,9 @@ describe("ControlVersiculo: dónde van los botones", () => {
     expect(derecha.getByRole("button", { name: "Antiguo" })).toBeTruthy();
     expect(derecha.getByRole("button", { name: "Nuevo" })).toBeTruthy();
     expect(derecha.getByRole("button", { name: "RVR1960" })).toBeTruthy();
-    // El buscador de libros y los cuatro de visibilidad también
+    // El buscador de libros y los cinco de visibilidad también
     const botones = ranura.querySelector("[data-botones-biblia]").querySelectorAll("button");
-    expect(botones.length).toBeGreaterThanOrEqual(9);
+    expect(botones.length).toBeGreaterThanOrEqual(10);
     // En el encabezado y en el resto de la vista ya no están
     expect(within(container).queryByRole("button", { name: "Antiguo" })).toBeNull();
     expect(within(container).queryByRole("button", { name: "Nuevo" })).toBeNull();
@@ -99,7 +102,7 @@ describe("ControlVersiculo: dónde van los botones", () => {
     const bloque = ranura.querySelector("[data-botones-biblia]");
     const [visibilidad, biblia, libros] = [...bloque.children];
     expect(visibilidad.hasAttribute("data-botones-visibilidad")).toBe(true);
-    expect(visibilidad.querySelectorAll("button")).toHaveLength(4);
+    expect(visibilidad.querySelectorAll("button")).toHaveLength(6);
     expect(within(biblia).getByRole("button", { name: "RVR1960" })).toBeTruthy();
     expect(libros.hasAttribute("data-selector-libros")).toBe(true);
   });
@@ -108,7 +111,7 @@ describe("ControlVersiculo: dónde van los botones", () => {
     const ranura = nuevaRanura();
     abrir({ ranura });
     const botones = [...ranura.querySelectorAll("[data-botones-visibilidad] button")];
-    expect(botones.map((b) => b.textContent)).toEqual(["Título", "Texto", "Ticker", "Ocultar"]);
+    expect(botones.map((b) => b.textContent)).toEqual(["Título", "Texto", "Imagen", "Video", "Ticker", "Ocultar"]);
     for (const boton of botones) {
       expect(boton.querySelector("svg.h-4.w-4")).not.toBeNull();
       expect(boton.className).toContain("rounded-xl");
@@ -135,6 +138,37 @@ describe("ControlVersiculo: dónde van los botones", () => {
     expect(app.setVisibleTexto).toHaveBeenCalledWith(false);
     fireEvent.click(ranura.querySelector('[data-visible="ticker"]'));
     expect(app.setVisibleTicker).toHaveBeenCalledWith(true);
+  });
+
+  it("Imagen muestra la imagen sin tocar el texto", () => {
+    set.mockClear();
+    const ranura = nuevaRanura();
+    const { app } = abrir({ ranura });
+    const boton = ranura.querySelector('[data-visible="imagen"]');
+    expect(boton.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(boton);
+    expect(app.setVisibleImagen).toHaveBeenCalledWith(true);
+    expect(app.setVisibleTexto).not.toHaveBeenCalled();
+    expect(set).toHaveBeenCalledTimes(1);
+    expect(set.mock.calls[0][1]).toMatchObject({ visibleImagen: true });
+  });
+
+  it("encendida va en azul y al tocarla la quita", () => {
+    set.mockClear();
+    const ranura = nuevaRanura();
+    const { app } = abrir({ ranura, app: { visibleImagen: true } });
+    const boton = ranura.querySelector('[data-visible="imagen"]');
+    expect(boton.getAttribute("aria-pressed")).toBe("true");
+    expect(boton.className).toContain("text-app-azul");
+    fireEvent.click(boton);
+    expect(app.setVisibleImagen).toHaveBeenCalledWith(false);
+    expect(set.mock.calls[0][1]).toMatchObject({ visibleImagen: false });
+  });
+
+  it("sin guía (iconos del encabezado) también está el botón Imagen", () => {
+    const { app } = abrir({ ranura: null });
+    fireEvent.click(screen.getByRole("button", { name: "Imagen" }));
+    expect(app.setVisibleImagen).toHaveBeenCalledWith(true);
   });
 
   it("los libros están listos para escoger, sin ventanas", () => {
@@ -191,11 +225,11 @@ describe("ControlVersiculo: dónde van los botones", () => {
     expect(within(ranura).queryByRole("button", { name: "Solo texto" })).toBeNull();
   });
 
-  it("los cuatro caben en el ancho de la columna: cuatro columnas iguales, sin desplazamiento horizontal", () => {
+  it("los seis caben en el ancho de la columna: tres columnas iguales en dos filas, sin desplazamiento horizontal", () => {
     const ranura = nuevaRanura();
     abrir({ ranura });
     const grupo = ranura.querySelector("[data-botones-visibilidad] [role=group]");
-    expect(grupo.className).toContain("grid-cols-4");
+    expect(grupo.className).toContain("grid-cols-3");
     expect(grupo.className).not.toContain("overflow-x-auto");
     for (const boton of grupo.querySelectorAll("button")) expect(boton.className).toContain("min-w-0");
   });
@@ -333,11 +367,11 @@ describe("ControlVersiculo en el celular: como Predicar", () => {
     }
   });
 
-  it("arriba, la mini pantalla del templo y los cuatro botones; abajo, el muelle fijo", () => {
+  it("arriba, la mini pantalla del templo y los cinco botones; abajo, el muelle fijo", () => {
     const { container } = abrir({ isDesktop: false });
     expect(screen.getByRole("figure", { name: "En el templo ahora" })).toBeTruthy();
     const botones = [...container.querySelectorAll('[role="group"][aria-label="Qué se ve en el templo"] button')];
-    expect(botones.map((b) => b.textContent)).toEqual(["Título", "Texto", "Ticker", "Ocultar"]);
+    expect(botones.map((b) => b.textContent)).toEqual(["Título", "Texto", "Imagen", "Video", "Ticker", "Ocultar"]);
     const muelle = container.querySelector("[data-muelle]");
     // «Libros» ya no es una fila del muelle: el nombre de arriba abre los libros
     expect(within(muelle).queryByRole("button", { name: "Libros" })).toBeNull();
@@ -452,7 +486,7 @@ describe("ControlVersiculo en el celular: como Predicar", () => {
     expect(app.setVisibleTexto).toHaveBeenCalledWith(false);
   });
 
-  it("dos interruptores (a prueba): uno oculta la pantalla del templo y otro los cuatro botones", () => {
+  it("dos interruptores (a prueba): uno oculta la pantalla del templo y otro los cinco botones", () => {
     const { container } = abrir({ isDesktop: false });
     const pantalla = () => screen.queryByRole("figure", { name: "En el templo ahora" });
     const botones = () => container.querySelector('[role="group"][aria-label="Qué se ve en el templo"]');
@@ -542,10 +576,10 @@ describe("ControlVersiculo en el celular: como Predicar", () => {
     for (const boton of fila.querySelectorAll("[role='group'] button")) {
       expect(boton.className).not.toMatch(/\b(bg-|border|rounded)/);
     }
-    // Fuera del muelle solo quedan los cuatro de qué se ve en el templo: arriba no hay encabezado
+    // Fuera del muelle solo quedan los cinco de qué se ve en el templo: arriba no hay encabezado
     const muelle = container.querySelector("[data-muelle]");
     const fuera = [...container.querySelectorAll("button")].filter((b) => !muelle.contains(b));
-    expect(fuera.map((b) => b.textContent)).toEqual(["Título", "Texto", "Ticker", "Ocultar"]);
+    expect(fuera.map((b) => b.textContent)).toEqual(["Título", "Texto", "Imagen", "Video", "Ticker", "Ocultar"]);
     expect(container.querySelector("[data-titulo-biblia]").closest("[data-muelle]")).not.toBeNull();
     cleanup();
 

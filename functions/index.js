@@ -5,6 +5,9 @@ const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { getAuth } = require("firebase-admin/auth");
 const { getStorage } = require("firebase-admin/storage");
 const { getDatabase } = require("firebase-admin/database");
+const { defineSecret } = require("firebase-functions/params");
+const { randomUUID } = require("node:crypto");
+const pixabay = require("./pixabay");
 const {
   ROLES,
   ROL_POR_DEFECTO,
@@ -315,6 +318,7 @@ const NODOS_PROYECCION = [
   "speedTicker",
   "turnoEnsayo",
   "displayEspera",
+  "displayFondo",
   "pantallaTemplo",
 ];
 
@@ -371,6 +375,9 @@ async function borrarIglesia(groupId) {
   await getStorage()
     .bucket()
     .deleteFiles({ prefix: `imagenes/${groupId}/` });
+  await getStorage()
+    .bucket()
+    .deleteFiles({ prefix: `fondos/${groupId}/` });
 
   // Prédicas, tickers, mensajes, repertorio y estilos.
   await db.recursiveDelete(db.collection("iglesias").doc(groupId));
@@ -428,6 +435,192 @@ exports.eliminarMiCuenta = onCall({ timeoutSeconds: 300 }, async (request) => {
     );
   }
 });
+
+// ---- Buscador de imágenes (Pixabay, 1-12-2026) ----
+// La clave vive como secreto del servidor, nunca en la app:
+//   firebase functions:secrets:set PIXABAY_KEY
+const CLAVE_PIXABAY = defineSecret("PIXABAY_KEY");
+const MAXIMO_IMAGEN = 10 * 1024 * 1024; // como en storage.rules
+
+// Cualquier persona del equipo; devuelve su iglesia (nunca llega del cliente).
+async function exigirIglesia(request) {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "Debes iniciar sesión.");
+  }
+  const usuario = await db.collection("users").doc(request.auth.uid).get();
+  const groupId = usuario.exists ? usuario.data().groupId : null;
+  if (!groupId) {
+    throw new HttpsError(
+      "failed-precondition",
+      "Tu usuario no pertenece a ninguna iglesia.",
+    );
+  }
+  return groupId;
+}
+
+// Los resultados de un tema: los guardados si tienen menos de 24 horas (los
+// comparten todas las iglesias); si no, se le piden a Pixabay.
+async function resultadosDe(data, videos = false) {
+  const pedido = pixabay.pedidoValido(data);
+  if (!pedido) {
+    throw new HttpsError("invalid-argument", "Ese tema no existe.");
+  }
+
+  const guardado = db
+    .collection("cachePixabay")
+    .doc(`${videos ? "videos-" : ""}${pedido.tema}-${pedido.pagina}`);
+  const snap = await guardado.get();
+  if (snap.exists && pixabay.vigente(snap.data().guardada, Date.now())) {
+    return snap.data();
+  }
+
+  const direccion = videos
+    ? pixabay.direccionVideos(pedido, CLAVE_PIXABAY.value())
+    : pixabay.direccionBusqueda(pedido, CLAVE_PIXABAY.value());
+  const respuesta = await fetch(direccion);
+  if (!respuesta.ok) {
+    console.error("Pixabay respondió", respuesta.status);
+    throw new HttpsError("unavailable", "El buscador de imágenes no responde.");
+  }
+  const resumir = videos ? pixabay.resumirVideos : pixabay.resumir;
+  const resultados = {
+    ...resumir(await respuesta.json(), pedido.pagina),
+    guardada: Date.now(),
+  };
+  await guardado.set(resultados);
+  return resultados;
+}
+
+exports.buscarImagenes = onCall({ secrets: [CLAVE_PIXABAY] }, async (request) => {
+  await exigirIglesia(request);
+  const { imagenes, hayMas } = await resultadosDe(request.data);
+  return {
+    hayMas,
+    imagenes: imagenes.map(({ id, miniatura, autor }) => ({ id, miniatura, autor })),
+  };
+});
+
+// Descarga una imagen de los resultados y la deja entre las de la iglesia, así
+// sigue ahí aunque Pixabay cierre. Solo se puede guardar una que esté en los
+// resultados de un tema: el cliente nunca manda direcciones.
+exports.guardarImagenPixabay = onCall({ secrets: [CLAVE_PIXABAY] }, async (request) => {
+  const groupId = await exigirIglesia(request);
+  const { imagenes } = await resultadosDe(request.data);
+  const elegida = imagenes.find((i) => i.id === request.data.id);
+  if (!elegida) {
+    throw new HttpsError("not-found", "Esa imagen ya no está en la búsqueda.");
+  }
+
+  const idFicha = `pixabay-${groupId}-${elegida.id}`;
+  const ficha = db.collection("imagenes").doc(idFicha);
+  const anterior = await ficha.get();
+  if (anterior.exists) {
+    const { url, name } = anterior.data();
+    return { id: idFicha, url, name };
+  }
+
+  const respuesta = await fetch(elegida.grande);
+  const tipo = respuesta.headers.get("content-type") || "";
+  const contenido = respuesta.ok ? Buffer.from(await respuesta.arrayBuffer()) : null;
+  if (!contenido || !tipo.startsWith("image/") || contenido.length >= MAXIMO_IMAGEN) {
+    throw new HttpsError("unavailable", "No se pudo descargar la imagen.");
+  }
+
+  const storagePath = `imagenes/${groupId}/pixabay-${elegida.id}.jpg`;
+  const bucket = getStorage().bucket();
+  const token = randomUUID();
+  await bucket.file(storagePath).save(contenido, {
+    resumable: false,
+    metadata: { contentType: tipo, metadata: { firebaseStorageDownloadTokens: token } },
+  });
+  const url = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(storagePath)}?alt=media&token=${token}`;
+  const name = `pixabay-${elegida.id}.jpg`;
+
+  await ficha.set({
+    groupId,
+    url,
+    name,
+    storagePath,
+    // De dónde salió, por si alguna vez hay que demostrarlo.
+    autor: elegida.autor,
+    origen: elegida.origen,
+    createdAt: FieldValue.serverTimestamp(),
+  });
+  return { id: idFicha, url, name };
+});
+
+// ---- Videos de fondo (Pixabay, 1-12-2026) ----
+// Mismo camino que las imágenes. Se guardan como máximo MAXIMO_FONDOS por iglesia
+// y de hasta MAXIMO_VIDEO cada uno (versión gratis), en fondos/{g}/ de Storage,
+// con su ficha en iglesias/{g}/fondos/{id}. Storage no deja subirlos desde la
+// app: solo este servidor los escribe.
+exports.buscarVideos = onCall({ secrets: [CLAVE_PIXABAY] }, async (request) => {
+  await exigirIglesia(request);
+  const { videos, hayMas } = await resultadosDe(request.data, true);
+  return {
+    hayMas,
+    videos: videos.map(({ id, miniatura, autor, duracion }) => ({ id, miniatura, autor, duracion })),
+  };
+});
+
+exports.guardarFondoPixabay = onCall(
+  { secrets: [CLAVE_PIXABAY], timeoutSeconds: 120, memory: "512MiB" },
+  async (request) => {
+    const groupId = await exigirIglesia(request);
+    const { videos } = await resultadosDe(request.data, true);
+    const elegido = videos.find((v) => v.id === request.data.id);
+    if (!elegido) {
+      throw new HttpsError("not-found", "Ese video ya no está en la búsqueda.");
+    }
+
+    const coleccion = db.collection(`iglesias/${groupId}/fondos`);
+    const idFicha = `pixabay-${elegido.id}`;
+    const anterior = await coleccion.doc(idFicha).get();
+    if (anterior.exists) {
+      const { url, name, miniatura } = anterior.data();
+      return { id: idFicha, url, name, miniatura };
+    }
+
+    const guardados = await coleccion.count().get();
+    if (guardados.data().count >= pixabay.MAXIMO_FONDOS) {
+      throw new HttpsError(
+        "resource-exhausted",
+        `Ya tienes ${pixabay.MAXIMO_FONDOS} videos. Borra uno para guardar otro.`,
+      );
+    }
+
+    const respuesta = await fetch(elegido.url);
+    const tipo = respuesta.headers.get("content-type") || "";
+    const contenido = respuesta.ok ? Buffer.from(await respuesta.arrayBuffer()) : null;
+    if (!contenido || !tipo.startsWith("video/") || contenido.length > pixabay.MAXIMO_VIDEO) {
+      throw new HttpsError("unavailable", "No se pudo descargar el video.");
+    }
+
+    const storagePath = `fondos/${groupId}/${idFicha}.mp4`;
+    const bucket = getStorage().bucket();
+    const token = randomUUID();
+    await bucket.file(storagePath).save(contenido, {
+      resumable: false,
+      metadata: { contentType: tipo, metadata: { firebaseStorageDownloadTokens: token } },
+    });
+    const url = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(storagePath)}?alt=media&token=${token}`;
+    const name = `${idFicha}.mp4`;
+
+    await coleccion.doc(idFicha).set({
+      tipo: "video",
+      url,
+      name,
+      miniatura: elegido.miniatura,
+      storagePath,
+      bytes: contenido.length,
+      // De dónde salió, por si alguna vez hay que demostrarlo.
+      autor: elegido.autor,
+      origen: elegido.origen,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    return { id: idFicha, url, name, miniatura: elegido.miniatura };
+  },
+);
 
 // «Confirmo» / «No puedo» (25-11-2026): cada persona responde por SU cargo en una fecha.
 // Va por función y no por las reglas de Firestore porque `programacion` solo la escriben

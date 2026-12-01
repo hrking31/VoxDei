@@ -5,6 +5,7 @@ rules_version = '2';
 // Misma idea que en Firestore: cada iglesia solo toca lo suyo.
 //   users/{uid}/...        fotos de perfil
 //   imagenes/{groupId}/... imágenes que se proyectan
+//   fondos/{groupId}/...   videos de fondo (solo los escribe el servidor)
 
 service firebase.storage {
   match /b/{bucket}/o {
@@ -51,6 +52,14 @@ service firebase.storage {
                       miIglesia(groupId) &&
                       esImagenValida();
       allow delete: if autenticado() && miIglesia(groupId);
+    }
+
+    // ---- Videos de fondo (1-12-2026) ----
+    // Solo los escribe el servidor (guardarFondoPixabay, con permisos de
+    // administrador): desde la app no se puede subir nada aquí. La iglesia los
+    // lee y los borra.
+    match /fondos/{groupId}/{archivo=**} {
+      allow read, delete: if autenticado() && miIglesia(groupId);
     }
 
     // Todo lo demás queda cerrado.

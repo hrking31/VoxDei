@@ -17,7 +17,7 @@ import { pantallaAbierta } from "../PantallaTemplo/presencia.js";
 // Debajo lleva una ranura (`refRanura`) donde las secciones colocan sus botones
 // con <EnLaGuia> (ver AccionesGuia.js); vacía, no ocupa sitio.
 export default function PantallaGuia({ refRanura }) {
-  const { espejo, visibles, centro, noSeVe, pantallaTemplo, estilos, medidas } = useMiniPantalla();
+  const { espejo, visibles, centro, noSeVe, pantallaTemplo, estilos, medidas, fondo, imagenFondo, oscuro } = useMiniPantalla();
 
   const capas = [
     { clave: "titulo", nombre: "Título", activa: visibles.titulo, color: "text-app-accent" },
@@ -42,6 +42,9 @@ export default function PantallaGuia({ refRanura }) {
       <PantallaPrevia
         estilos={estilos}
         medidas={medidas}
+        fondo={fondo}
+        imagenFondo={imagenFondo}
+        oscuro={oscuro}
         pieza={centro}
         etiqueta="En el templo ahora"
         oculta={noSeVe}

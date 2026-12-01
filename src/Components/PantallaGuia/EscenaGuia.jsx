@@ -3,6 +3,9 @@ import { escalar, fondoDe, sombraDe } from "../Estilos/EstilosProyeccion.js";
 import { TAMANOS_PANTALLA } from "../ControlDisplay/tamanosPantalla.js";
 import { bloqueDeMensaje } from "../ControlDisplay/alineacionMensaje.js";
 import ResumenPuntos from "../ControlDisplay/ResumenPuntos.jsx";
+import ImagenCompleta from "../ControlDisplay/ImagenCompleta.jsx";
+import TextoAjustado from "../ControlDisplay/TextoAjustado.jsx";
+import FondoPantalla, { CapaOscura } from "../Fondos/FondoPantalla.jsx";
 import { avisoBiblia } from "../LibrosBiblia/avisosBiblia.js";
 import { aContenedor, evaluarCabida } from "./utilesGuia.js";
 
@@ -16,7 +19,7 @@ import { aContenedor, evaluarCabida } from "./utilesGuia.js";
 // argumento, `{ llenado }` (cuánto del espacio del centro ocupa el texto) cuando
 // cambia lo que se dibuja y al cargar la tipografía. No incluye el video (va como
 // miniatura) ni la marca de agua.
-export default function EscenaGuia({ centro, titulo, ticker, estilos, medidas, alMedir }) {
+export default function EscenaGuia({ centro, titulo, ticker, estilos, medidas, alMedir, tickerQuieto = false, fondo = null, imagenFondo = null, oscuro = 0 }) {
   const { ancho, alto, tipo } = medidas;
   const tam = aContenedor(TAMANOS_PANTALLA[tipo] || TAMANOS_PANTALLA.proyector);
   const columna = useRef(null);
@@ -33,6 +36,8 @@ export default function EscenaGuia({ centro, titulo, ticker, estilos, medidas, a
     textShadow: sombra,
   };
   const forma = bloqueDeMensaje(estiloTexto, centro?.alineacion);
+  // Como en el templo: un mensaje largo achica su letra (`centro.ajustar`).
+  const ajustar = Boolean(centro?.ajustar && estilos.legibilidad.ajusteAutomatico);
   const alturaTicker = escalar(tam.tickerHeight, estilos.ticker.altura);
 
   // Después de dibujar, se mide sobre la escena a tamaño real (offsetTop y
@@ -77,6 +82,8 @@ export default function EscenaGuia({ centro, titulo, ticker, estilos, medidas, a
   }, [firma, conAviso]);
 
   const esImagen = centro?.tipo === "imagen";
+  // La miniatura de un video sigue en el centro, como el video en el templo.
+  const imagenCompleta = esImagen && !centro.contenido.video;
 
   return (
     <div
@@ -84,6 +91,12 @@ export default function EscenaGuia({ centro, titulo, ticker, estilos, medidas, a
       className="relative overflow-hidden"
       style={{ width: ancho, height: alto, containerType: "size", ...fondoDe(estilos) }}
     >
+      {/* Las capas de fondo del templo, detrás del texto: el video (sin reproducirlo: basta su
+          cuadro de portada) y una imagen de fondo, oscurecidos si hay texto encima. */}
+      <FondoPantalla fondo={fondo} quieto />
+      {imagenFondo && <ImagenCompleta src={imagenFondo} />}
+      {(fondo || imagenFondo) && centro && <CapaOscura valor={oscuro} />}
+      {imagenCompleta && <ImagenCompleta src={centro.contenido.url} alt={centro.contenido.nombre || ""} />}
       <div ref={columna} className="absolute inset-0 flex flex-col" style={{ padding: `${estilos.legibilidad.margen}%` }}>
         {titulo && (
           <div className="px-6 pb-1" data-escena-titulo>
@@ -105,18 +118,20 @@ export default function EscenaGuia({ centro, titulo, ticker, estilos, medidas, a
 
         {esImagen ? (
           <div ref={espacioCentral} className="flex flex-1 items-center justify-center overflow-hidden px-4">
-            <img src={centro.contenido.url} alt={centro.contenido.nombre || ""} className="max-h-full max-w-full object-contain" />
+            {!imagenCompleta && (
+              <img src={centro.contenido.url} alt={centro.contenido.nombre || ""} className="max-h-full max-w-full object-contain" />
+            )}
           </div>
         ) : (
-          <div ref={espacioCentral} className="flex flex-1 items-center justify-center px-8">
+          <div ref={espacioCentral} className={`flex flex-1 items-center justify-center px-8 ${ajustar ? "min-h-0" : ""}`}>
             {centro?.tipo === "mensaje" && centro.alineacion ? (
               <div ref={bloque} className={forma.clase} style={forma.estilo}>
                 <ResumenPuntos texto={centro.contenido} className="wrap-break-words" />
               </div>
             ) : centro?.tipo === "mensaje" ? (
-              <div ref={bloque} className={`whitespace-pre-wrap wrap-break-words ${forma.clase}`} style={forma.estilo}>
+              <TextoAjustado activo={ajustar} refBloque={bloque} className={`whitespace-pre-wrap wrap-break-words ${forma.clase}`} style={forma.estilo}>
                 {centro.contenido}
-              </div>
+              </TextoAjustado>
             ) : centro?.tipo === "versiculo" ? (
               <div ref={bloque} className="relative flex w-full flex-col items-center justify-center">
                 <h2
@@ -159,7 +174,7 @@ export default function EscenaGuia({ centro, titulo, ticker, estilos, medidas, a
           style={{ height: alturaTicker, backgroundColor: estilos.ticker.colorFondo }}
         >
           <span
-            className="ticker-mini font-bold motion-safe:animate-ticker-mini"
+            className={`font-bold ${tickerQuieto ? "px-6 whitespace-nowrap" : "ticker-mini motion-safe:animate-ticker-mini"}`}
             style={{ color: estilos.ticker.colorTexto, fontSize: escalar(tam.tickerText, estilos.ticker.tamano) }}
           >
             {ticker}

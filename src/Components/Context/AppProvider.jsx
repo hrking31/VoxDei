@@ -12,12 +12,18 @@ export function AppProvider({ children }) {
   const [pantallaBaja, setPantallaBaja] = useState(() => esBaja(window.innerWidth, window.innerHeight));
   const [tickerItems, setTickerItems] = useState([]);
   const [messageItems, setMessageItems] = useState([]);
-  const [velocidadTicker, setVelocidadTicker] = useState(2);
+  // Imágenes de hoy: [{ id, url, name }] (Imagenes/guardarImagenesHoy.js).
+  const [imagenesHoy, setImagenesHoy] = useState([]);
+  // Ritmo del ticker: "lento" | "auto" | "rapido" (TickerAnimacion/ritmoTicker.js).
+  const [ritmoTicker, setRitmoTicker] = useState("auto");
   const [visibleTitulo, setVisibleTitulo] = useState("");
   const [visibleTexto, setVisibleTexto] = useState("");
   const [visibleTicker, setVisibleTicker] = useState("");
   const [visibleImagen, setVisibleImagen] = useState(false);
   const [visibleVideo, setVisibleVideo] = useState(false);
+  // Lo que estaba encendido antes de «Ocultar», para que «Mostrar» lo devuelva
+  // aunque se haya cambiado de sección. No se dibuja: es una ref.
+  const antesDeOcultar = useRef(null);
   // Pantalla de espera antes del servicio (logo + cuenta regresiva). Nodo
   // displayEspera de RTDB; se enciende desde Cronograma.
   const [visibleEspera, setVisibleEspera] = useState(false);
@@ -96,10 +102,12 @@ export function AppProvider({ children }) {
         setPantallaBaja,
         tickerItems,
         setTickerItems,
-        velocidadTicker,
-        setVelocidadTicker,
+        ritmoTicker,
+        setRitmoTicker,
         messageItems,
         setMessageItems,
+        imagenesHoy,
+        setImagenesHoy,
         visibleTitulo,
         setVisibleTitulo,
         visibleTexto,
@@ -110,6 +118,7 @@ export function AppProvider({ children }) {
         setVisibleImagen,
         visibleVideo,
         setVisibleVideo,
+        antesDeOcultar,
         visibleEspera,
         setVisibleEspera,
         pantallaTemplo,

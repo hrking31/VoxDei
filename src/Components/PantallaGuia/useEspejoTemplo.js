@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { onValue, ref } from "firebase/database";
 import { database } from "../Firebase/Firebase";
 import { alineacionValida } from "../ControlDisplay/alineacionMensaje.js";
+import { fondoDeNodo } from "../Fondos/utilesFondo.js";
 import { MEDIDAS_POR_DEFECTO, imagenesDeNodo, medidasDeTemplo } from "./utilesGuia.js";
 
 const INICIAL = {
@@ -16,6 +17,11 @@ const INICIAL = {
   titulo: "",
   ticker: "",
   imagenes: [],
+  // «pieza»: la imagen tapa el texto (las de una prédica); si no, es una capa de fondo.
+  imagenEsPieza: false,
+  // El fondo que una prédica puso detrás de su mensaje o versículo ({ url, oscuro } o null).
+  fondoMensajePredica: null,
+  fondoVersiculo: null,
   intervalo: 5000,
   video: null,
 };
@@ -41,7 +47,7 @@ export function useEspejoTemplo(groupId) {
         const datos = foto.val();
         if (!datos || typeof datos.text !== "string" || typeof datos.display !== "string") return;
         if (datos.display === "mensaje") poner({ mensaje: datos.text, display: datos.display });
-        else poner({ mensajePredica: datos.text, alineacion: alineacionValida(datos.alineacion), display: datos.display });
+        else poner({ mensajePredica: datos.text, fondoMensajePredica: fondoDeNodo(datos), alineacion: alineacionValida(datos.alineacion), display: datos.display });
       }, sinError),
 
       onValue(ref(database, `displayTitulo/${groupId}`), (foto) => {
@@ -64,6 +70,7 @@ export function useEspejoTemplo(groupId) {
             tituloVersiculo: datos.titulo || "",
             // Sin versión (envíos de antes): la RVR1960, la de siempre.
             version: typeof datos.version === "string" ? datos.version : "RVR1960",
+            fondoVersiculo: fondoDeNodo(datos),
             display: datos.display,
           });
         }
@@ -72,7 +79,7 @@ export function useEspejoTemplo(groupId) {
       onValue(ref(database, `displayImage/${groupId}`), (foto) => {
         const datos = foto.val();
         if (!datos) return;
-        poner({ imagenes: imagenesDeNodo(datos), ...(datos.interval ? { intervalo: datos.interval } : {}) });
+        poner({ imagenes: imagenesDeNodo(datos), imagenEsPieza: datos.modo === "pieza", ...(datos.interval ? { intervalo: datos.interval } : {}) });
       }, sinError),
 
       onValue(ref(database, `displayVideo/${groupId}`), (foto) => {

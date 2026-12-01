@@ -24,6 +24,26 @@
   /* Barra de arriba del panel, con el botón de menú (solo celular) */
   --spacing-barra-superior: 2.5rem;
 
+  /* Cabina en vivo: el estilo de Mensajes y Ticker (30-11-2026) */
+  --color-app-cabina: #0e1013;
+  --color-app-cabina-lado: #15181c;
+  --color-app-cabina-panel: #1a1e24;
+  --color-app-cabina-tecla: #232932;
+  --color-app-cabina-borde: #2b313a;
+  --color-app-cabina-canto: #12151a; /* el borde de abajo de las teclas */
+  --shadow-cabina-canto: inset 0 -3px 0 var(--color-app-cabina-canto);
+  --shadow-cabina-vivo: 0 0 0 1px var(--color-app-rojo-neon), 0 0 34px color-mix(in srgb, var(--color-app-rojo-neon) 35%, transparent);
+  --shadow-cabina-proyectar: inset 0 -4px 0 rgb(0 0 0 / 0.35), 0 0 18px color-mix(in srgb, var(--color-app-success) 45%, transparent);
+
+  /* Alto de la lista de un tema de favoritos (Mensajes y Ticker): dentro se desplaza */
+  --spacing-lista-favoritos: 55svh;
+
+  /* Alto de una tecla cuando se ven todas las plantillas: de la mínima a la máxima según lo que sobre */
+  --spacing-tecla-min: 1.75rem;
+  --spacing-tecla-max: 3rem;
+  /* La columna de «General» (con Qué, Cuándo y Dónde), frente a las demás (1fr) */
+  --ancho-columna-ancha: 1.5fr;
+
   /* Pantalla de espera del templo: relativas al alto de la pantalla */
   --spacing-espera-logo: 30vh;
   --spacing-espera-hueco: 2vh;
@@ -609,3 +629,73 @@ body {
 .animate-menu-open {
   animation: menuOpen 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
+
+/* ---- Cabina en vivo (Mensajes y Ticker) ---- */
+@utility riel-led {
+  background: repeating-linear-gradient(90deg, var(--color-app-cabina-tecla) 0 7px, transparent 7px 10px);
+}
+@utility luces-led {
+  mask: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 10px);
+}
+@utility consola-cabina {
+  background: linear-gradient(var(--color-app-cabina-panel), var(--color-app-cabina-lado));
+}
+/* Una tecla con la luz de su categoría (`--categoria`, por `data-color`). */
+@utility tecla-color {
+  background: var(--color-app-cabina-panel);
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--categoria) 75%, transparent);
+  &:hover {
+    box-shadow: inset 0 -3px 0 var(--categoria), 0 4px 14px color-mix(in srgb, var(--categoria) 30%, transparent);
+  }
+  &[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--categoria) 22%, var(--color-app-cabina-panel));
+    box-shadow: inset 0 -3px 0 var(--categoria), 0 0 16px color-mix(in srgb, var(--categoria) 60%, transparent);
+  }
+}
+/* Una categoría del teclado cuando se ven todas: su título y una fila por
+   tecla, las mismas en todas las columnas (`--filas`), que crecen con el alto. */
+@utility columna-teclas {
+  display: grid;
+  grid-template-rows: auto repeat(var(--filas), minmax(var(--spacing-tecla-min), var(--spacing-tecla-max)));
+}
+/* Un bloque y sus fichas teñidos con el color de `data-color`. */
+@utility bloque-color {
+  background: color-mix(in srgb, var(--categoria) 12%, var(--color-app-cabina-panel));
+  box-shadow: inset 3px 0 0 var(--categoria);
+}
+@utility ficha-color {
+  border: 1px solid color-mix(in srgb, var(--categoria) 55%, transparent);
+  background: var(--color-app-cabina-lado);
+  &:hover {
+    border-color: var(--categoria);
+    background: color-mix(in srgb, var(--categoria) 30%, var(--color-app-cabina-lado));
+  }
+}
+[data-color="plata"] { --categoria: var(--color-app-plata); }
+[data-color="violeta"] { --categoria: var(--color-app-violeta); }
+[data-color="agua"] { --categoria: var(--color-app-agua); }
+[data-color="azul"] { --categoria: var(--color-app-azul); }
+[data-color="rosa"] { --categoria: var(--color-app-rojo-neon); }
+[data-color="naranja"] { --categoria: var(--color-app-naranja); }
+/* La pantalla de la cabina toma el alto que sobra: la zona es el contenedor y el
+   marco se mide contra ella (menos su franja de aviso). Donde la zona no existe
+   (celular, tableta), el marco se limita al alto de la ventana. */
+@utility zona-cabina {
+  container: zona-cabina / size;
+}
+@utility marco-cabina-ancho {
+  max-width: calc((100svh - 10rem) * var(--proporcion));
+  /* Lo que el marco mide de alto además de la pantalla: sin la franja de aviso, menos. */
+  &[data-sin-aviso] {
+    --marco-extra: 1.25rem;
+  }
+  @container zona-cabina (height > 0px) {
+    max-width: calc((100cqh - var(--marco-extra, 2.5rem)) * var(--proporcion) + 1rem);
+  }
+}
+/* En esas dos secciones la columna derecha toma el color de la cabina. */
+:root:has([data-cabina]) [data-guia-templo] {
+  background-color: var(--color-app-cabina-lado);
+  border-color: var(--color-app-cabina-borde);
+}
+

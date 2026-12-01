@@ -7,6 +7,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { EyeSlashIcon, PowerIcon } from "@heroicons/react/24/solid";
 import { pantallaAbierta, TEXTO_NO_ABIERTA } from "../PantallaTemplo/presencia.js";
 import ResumenPuntos from "../ControlDisplay/ResumenPuntos.jsx";
+import ImagenCompleta from "../ControlDisplay/ImagenCompleta.jsx";
 import EscenaGuia from "../PantallaGuia/EscenaGuia.jsx";
 import { MEDIDAS_POR_DEFECTO } from "../PantallaGuia/utilesGuia.js";
 
@@ -14,7 +15,7 @@ import { MEDIDAS_POR_DEFECTO } from "../PantallaGuia/utilesGuia.js";
 const centroParaEscena = (pieza) =>
   pieza.tipo === "versiculo"
     ? { tipo: "versiculo", contenido: { titulo: "", version: "RVR1960", ...pieza.contenido } }
-    : { tipo: "mensaje", contenido: String(pieza.contenido ?? ""), alineacion: pieza.alineacion };
+    : { tipo: "mensaje", contenido: String(pieza.contenido ?? ""), alineacion: pieza.alineacion, ajustar: pieza.ajustar };
 
 // `titulo` y `ticker` (solo el púlpito, 12-11-2026): la franja de título,
 // en pequeño arriba, y el anuncio pasando abajo, como en el templo. Llegan
@@ -31,11 +32,14 @@ const centroParaEscena = (pieza) =>
 // el marco toma el mayor tamaño que cabe en su contenedor, tanto de ancho como de alto, con la
 // proporción de la pantalla del templo. El contenedor debe ser `container-type: size` y tener
 // alto propio (`flex-1 min-h-0`): el ancho sale de `min(100cqw, 100cqh × proporción)`.
-export default function PantallaPrevia({ pieza, grande = false, etiqueta = "Así se verá en el templo", oculta = false, titulo = "", ticker = "", textoVacio = "Toca un ítem para verlo aquí", estadoPantalla = null, estilos = null, medidas = MEDIDAS_POR_DEFECTO, ajustarAlto = false }) {
+export default function PantallaPrevia({ pieza, grande = false, etiqueta = "Así se verá en el templo", oculta = false, titulo = "", ticker = "", textoVacio = "Toca un ítem para verlo aquí", estadoPantalla = null, estilos = null, medidas = MEDIDAS_POR_DEFECTO, ajustarAlto = false, fondo = null, imagenFondo = null, oscuro = 0 }) {
   const caja = useRef(null);
   const [escala, setEscala] = useState(0.15);
   const [cabida, setCabida] = useState("bien");
-  const enEscena = Boolean(estilos) && Boolean(pieza) && pieza.tipo !== "imagen" && estadoPantalla !== "apagada";
+  // Las capas de fondo (el video de hoy y una imagen de fondo) se dibujan en la escena, detrás del
+  // texto y a veces sin texto: con ellas basta para que haya escena, aunque no haya pieza.
+  const hayCapas = Boolean(fondo) || Boolean(imagenFondo);
+  const enEscena = Boolean(estilos) && (Boolean(pieza) || hayCapas) && pieza?.tipo !== "imagen" && estadoPantalla !== "apagada";
 
   // La escena mide lo que el templo; aquí se reduce al ancho del marco.
   useLayoutEffect(() => {
@@ -93,12 +97,22 @@ export default function PantallaPrevia({ pieza, grande = false, etiqueta = "Así
       {enEscena ? (
         <div ref={caja} data-escena-previa className="absolute inset-0 overflow-hidden">
           <div style={{ width: medidas.ancho, height: medidas.alto, transform: `scale(${escala})`, transformOrigin: "top left" }}>
-            <EscenaGuia centro={centroParaEscena(pieza)} titulo={titulo} ticker={ticker} estilos={estilos} medidas={medidas} alMedir={setCabida} />
+            <EscenaGuia
+              centro={pieza ? centroParaEscena(pieza) : null}
+              titulo={titulo}
+              ticker={ticker}
+              estilos={estilos}
+              medidas={medidas}
+              alMedir={setCabida}
+              fondo={fondo}
+              imagenFondo={imagenFondo}
+              oscuro={oscuro}
+            />
           </div>
         </div>
       ) : pieza?.tipo === "imagen" ? (
-        // Como en el templo: la imagen ocupa el centro, entera.
-        <img src={pieza.contenido?.url} alt={pieza.contenido?.nombre || "Imagen"} className="h-full w-full rounded object-contain" />
+        // Como en el templo: la imagen a pantalla completa, entera.
+        <ImagenCompleta src={pieza.contenido?.url} alt={pieza.contenido?.nombre || "Imagen"} />
       ) : pieza ? (
         <>
           {pieza.alineacion ? (

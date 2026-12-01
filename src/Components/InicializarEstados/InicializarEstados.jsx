@@ -14,6 +14,8 @@ import {
   PERFIL,
   PERFIL_DATOS,
   BIBLIA_ELEGIDA,
+  REPERTORIO,
+  REPERTORIO_ACTUAL,
 } from "../../Components/Firebase/RutasIglesia";
 import { VERSION_POR_DEFECTO, versionValida } from "../../Components/Biblia/versionesBiblia";
 import { combinarEstilos } from "../../Components/Estilos/EstilosProyeccion";
@@ -27,6 +29,7 @@ import { useAppContext } from "../../Components/Context/AppContext";
 import { useAuth } from "../../Components/Context/AuthContext";
 import { esBaja, esEscritorio, formatoDe } from "../Hooks/formatoPantalla";
 import { fechaISO } from "../Cronograma/UtilesCronograma.js";
+import { ritmoValido } from "../TickerAnimacion/ritmoTicker.js";
 
 export default function InicializarEstados() {
   const { user, userData, loading } = useAuth();
@@ -36,6 +39,7 @@ export default function InicializarEstados() {
     setPantallaBaja,
     setTickerItems,
     setMessageItems,
+    setImagenesHoy,
     setVisibleTitulo,
     setVisibleTexto,
     setVisibleTicker,
@@ -46,7 +50,7 @@ export default function InicializarEstados() {
     setAvisoPantalla,
     setIglesia,
     setVersionBiblia,
-    setVelocidadTicker,
+    setRitmoTicker,
     setEstilos,
     setServicios,
     setCargos,
@@ -77,7 +81,7 @@ export default function InicializarEstados() {
       (snapshot) => {
         const data = snapshot.docs
           .map((doc) => ({ id: doc.id, ...doc.data() }))
-          .filter((item) => item.num >= 1 && item.num <= 6)
+          .filter((item) => item.num >= 1)
           .sort((a, b) => a.num - b.num);
         setTickerItems(data);
       }
@@ -89,10 +93,17 @@ export default function InicializarEstados() {
       (snapshot) => {
         const data = snapshot.docs
           .map((doc) => ({ id: doc.id, ...doc.data() }))
-          .filter((item) => item.num >= 1 && item.num <= 6)
+          .filter((item) => item.num >= 1)
           .sort((a, b) => a.num - b.num);
         setMessageItems(data);
       }
+    );
+
+    // Imágenes elegidas para el servicio (columna derecha).
+    const imagenesDeHoy = onSnapshot(
+      docIglesia(groupId, REPERTORIO, REPERTORIO_ACTUAL),
+      (snapshot) => setImagenesHoy(snapshot.data()?.imagenes || []),
+      (error) => console.error("Error al cargar las imágenes de hoy:", error)
     );
 
     // Display Visible Titulo
@@ -201,12 +212,7 @@ export default function InicializarEstados() {
     // Speed Ticker
     const speedTicker = onValue(
       ref(database, `speedTicker/${userData.groupId}`),
-      (snapshot) => {
-        const data = snapshot.val();
-        if (data?.velocidad !== undefined) {
-          setVelocidadTicker(data.velocidad);
-        }
-      }
+      (snapshot) => setRitmoTicker(ritmoValido(snapshot.val()?.ritmo))
     );
 
     // Cronograma: servicios, ensayo en curso y la hora del servidor. Con los
@@ -267,6 +273,8 @@ export default function InicializarEstados() {
       setEnsayo(null);
       loadTickers();
       loadMessage();
+      imagenesDeHoy();
+      setImagenesHoy([]);
       visibleTitulo();
       visibleTexto();
       visibleTicker();
