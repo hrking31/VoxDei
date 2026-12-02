@@ -1,5 +1,7 @@
 # Guía de uso de VOXDEI
 
+> **Borrador sin revisar.** Se terminará cuando la aplicación esté lista, para ponerlo en la sección **Ayuda**.
+
 Qué hace cada pantalla, dónde está y cómo se usa.
 
 - [Para empezar](#para-empezar)

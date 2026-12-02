@@ -8,33 +8,77 @@
 <p align="center"><strong>La pantalla de tu iglesia, controlada desde tu celular.</strong></p>
 
 <p align="center">
-  <a href="docs/Manual.md"><strong>Guía de uso</strong></a> ·
-  <a href="NOVEDADES.md"><strong>Novedades</strong></a>
+  <a href="https://voxdei-ec499.web.app/"><strong>Abrir la aplicación</strong></a>
 </p>
 
-VOXDEI muestra en la pantalla del templo lo que necesites durante el servicio. Lo manejas desde un celular, una tablet o un computador, y aparece al instante.
+VOXDEI es una aplicación web de proyección para iglesias. Desde un celular, una tablet o un computador se maneja la pantalla del templo: versículos, canciones, mensajes, anuncios, imágenes, videos y la prédica. Lo que eliges aparece al instante.
 
-## Qué puedes hacer
+> **Estado:** en desarrollo.
+
+## Cómo funciona
+
+1. En el equipo conectado al proyector, toca **Proyectar**.
+2. Desde ese equipo o desde otro, toca **Administrar**.
+3. Elige qué mostrar. La iglesia lo ve al momento.
+
+## Funciones principales
 
 | | |
 |---|---|
 | 📖 **Biblia** | Buscar y mostrar versículos |
 | 🎵 **Canciones** | Mostrar la letra durante la alabanza |
-| 💬 **Mensajes y Ticker** | Textos grandes y anuncios que pasan por abajo |
+| 💬 **Mensajes y Ticker** | Textos en grande y anuncios que pasan por abajo |
 | 🖼️ **Imágenes y Video** | Fotos y videos de YouTube |
 | 🎤 **Prédica** | Prepararla, ensayarla y pasarla paso a paso |
 | 🗓️ **Orden del culto y Cronograma** | Organizar el servicio y quién sirve |
-| 🎨 **Estilos y colores** | Dar a la pantalla el estilo de tu iglesia |
+| 👥 **Equipo** | Cuentas para pastores, líderes y operadores |
+| 🎨 **Estilos y colores** | Dar a la pantalla el estilo de cada iglesia |
 
-## Cómo funciona
+Cada iglesia tiene su propio espacio: sus prédicas, mensajes e imágenes no se mezclan con los de otras. Solo el catálogo de canciones se comparte.
 
-1. En el equipo conectado al proyector, toca **Proyectar**.
-2. Desde ese equipo o desde tu celular, toca **Administrar**.
-3. Elige qué mostrar. La iglesia lo ve al momento.
+## Tecnologías
 
-Cada iglesia tiene su propio espacio: nadie de fuera puede ver tus prédicas ni escribir en tu pantalla.
+- **React**, **Vite** y **Tailwind CSS**
+- **Firebase**: Authentication, Firestore, Realtime Database, Storage, Cloud Functions y Hosting
+- **Vitest** y **Testing Library** para las pruebas
 
-👉 Para ver cada pantalla paso a paso, abre la **[guía de uso](docs/Manual.md)**.
+## Instalación para desarrollo
+
+Necesitas [Node.js](https://nodejs.org/) 24 y un proyecto propio de Firebase.
+
+```bash
+git clone https://github.com/hrking31/VoxDei.git
+cd VoxDei
+npm install
+```
+
+Crea el archivo `src/Components/Firebase/FirebaseConfig.js` con los datos de tu proyecto (no se incluye en el repositorio):
+
+```js
+export default {
+  apiKey: "",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: "",
+};
+```
+
+Después:
+
+```bash
+npm run dev     # abrir en modo de desarrollo
+npm test        # correr las pruebas
+npm run build   # preparar la versión para publicar
+```
+
+Las funciones del servidor están en `functions/` y tienen su propia instalación (`cd functions && npm install`).
+
+## Licencia
+
+© 2026 Hernando Rey. **Todos los derechos reservados.** El código se puede consultar, pero no se permite copiarlo, modificarlo, distribuirlo ni usarlo sin autorización escrita del autor.
 
 ---
 

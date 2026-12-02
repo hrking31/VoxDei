@@ -289,19 +289,19 @@ El rol lo asigna siempre el servidor con permisos de administrador, que se salta
 
 Ese claim lo asigna `crearUsuarioAdmin`, la única vía de creación de usuarios desde que `ViewUsers` dejó de crearlos en el cliente. Ya no hay que preparar nada antes de desplegar las reglas de RTDB: todo usuario nace con su claim puesto.
 
-### Documentos para el cliente (`README.md`, `docs/Manual.md`, `NOVEDADES.md`)
+### Documentos del repositorio (`README.md`, `docs/Manual.md`)
 
-Desde el 2 de diciembre de 2026 (pedido del usuario) son tres, ninguno técnico:
+Reorganizados el 2 de diciembre de 2026 (pedido del usuario):
 
-- **`README.md`**: portada corta del proyecto en GitHub, con enlaces a la guía y a las novedades; cierra con la firma de marca del usuario. No crece con cada cambio.
-- **`docs/Manual.md`**: la guía que se comparte con el cliente. Cada pantalla dice **qué hace, dónde está y cómo se usa**, directo, con textos cortos, en habla humana y **sin términos técnicos**. Se corrige cuando un cambio la deja desactualizada.
-- **`NOVEDADES.md`**: el historial por fechas.
+- **`README.md`**: portada según las convenciones de GitHub (qué es, funciones, tecnologías, instalación, ayuda, licencia «Todos los derechos reservados») y la firma de marca del usuario al final. No crece con cada cambio. **No enlaza el manual.**
+- **No hay registro de novedades** (el usuario pidió borrarlo): no anotes cambios en ningún documento de cara al público. Se empezará uno nuevo y corto cuando la aplicación esté terminada, desde la versión 1.0, si el usuario lo pide.
+- **`docs/Manual.md`**: **borrador sin revisar, no tocarlo** hasta que el usuario diga que la aplicación está terminada y lo haya leído. Su destino es la sección **Ayuda** de la aplicación. Estilo pedido: qué hace cada pantalla, dónde está y cómo se usa, textos cortos, habla humana, sin términos técnicos.
 
-Al terminar cualquier cambio que el usuario final pueda notar, añade una entrada fechada arriba en **`NOVEDADES.md`**, contada en términos de lo que cambia para él ("cada iglesia queda separada de las demás"), nunca en términos técnicos ("se movieron las colecciones a subcolecciones por groupId"). Los detalles técnicos van aquí, en `CLAUDE.md`. Si un cambio es puramente interno y no altera nada de lo que el cliente ve, no toca estos documentos.
+Los detalles técnicos van aquí, en `CLAUDE.md`.
 
 Nunca describas en el manual una función que no esté terminada sin marcarla como *en preparación*. El caso que citaba este párrafo —**Gestión Video** apuntando a `/ViewPanel`, una ruta inexistente— quedó resuelto: hoy navega a `/ViewVideo`, registrada en `App.jsx`.
 
-**Registro de cambios**: el usuario pidió expresamente (22 de agosto de 2026) que **todo cambio se anote** sin esperar a que lo recuerde; desde el 2 de diciembre de 2026, en `NOVEDADES.md`.
+La instrucción del 22 de agosto de 2026 de anotar todo cambio quedó **anulada** el 2 de diciembre de 2026.
 
 ### Pantalla de entrada y presencia de la pantalla del templo (9 de noviembre de 2026)
 
