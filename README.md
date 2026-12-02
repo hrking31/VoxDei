@@ -38,9 +38,10 @@ Cada iglesia tiene su propio espacio: sus prédicas, mensajes e imágenes no se 
 
 ## Tecnologías
 
-- **React**, **Vite** y **Tailwind CSS**
-- **Firebase**: Authentication, Firestore, Realtime Database, Storage, Cloud Functions y Hosting
-- **Vitest** y **Testing Library** para las pruebas
+- **Lenguaje:** JavaScript (JSX), con HTML y CSS
+- **Interfaz:** React, Vite y Tailwind CSS
+- **Servidor y datos:** Firebase (Authentication, Firestore, Realtime Database, Storage, Cloud Functions y Hosting) y Node.js
+- **Pruebas:** Vitest y Testing Library
 
 ## Instalación para desarrollo
 
