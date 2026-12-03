@@ -10,9 +10,11 @@ const VOLVER = ["fotos", "Volver a galería", ArrowLeftIcon];
 // Los dos primeros cuadros de la rejilla de imágenes, del tamaño de una foto. En
 // la galería, «Carrusel» y «Servicios» muestran lo creado. Dentro de uno de ellos,
 // «Volver a galería» va siempre de primero (el usuario se orienta por el sitio) y
-// de segundo queda el otro.
-export default function Accesos({ ver, alVer }) {
-  const cuadros = ver === "fotos" ? ACCESOS : [VOLVER, ...ACCESOS.filter(([id]) => id !== ver)];
+// de segundo queda el otro. `solo`: los que usa la sección (Video no tiene
+// carruseles).
+export default function Accesos({ ver, alVer, solo = ["carruseles", "servicios"] }) {
+  const suyos = ACCESOS.filter(([id]) => solo.includes(id));
+  const cuadros = ver === "fotos" ? suyos : [VOLVER, ...suyos.filter(([id]) => id !== ver)];
 
   return cuadros.map(([id, nombre, Icono]) => {
     const volver = id === "fotos";

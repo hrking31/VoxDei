@@ -64,10 +64,10 @@ function resumir(respuesta, pagina) {
 const vigente = (guardadaMs, ahoraMs) => Number.isFinite(guardadaMs) && ahoraMs - guardadaMs < MS_GUARDADA;
 
 // ---- Videos de fondo (1-12-2026) ----
-// Para esta versión gratis: hasta 5 videos guardados por iglesia, de hasta 15 MB
+// Para esta versión gratis: hasta 10 videos guardados por iglesia, de hasta 15 MB
 // cada uno. La app lo repite en src/Components/Fondos/limitesFondos.js (una
 // prueba compara ambos) y storage.rules no deja subir otra cosa que imágenes.
-const MAXIMO_FONDOS = 5;
+const MAXIMO_FONDOS = 10;
 const MAXIMO_VIDEO = 15 * 1024 * 1024;
 const POR_PAGINA_VIDEO = 30;
 // De la más nítida a la más liviana: se guarda la primera que cabe en el límite.

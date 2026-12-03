@@ -24,6 +24,7 @@ vi.mock("firebase/firestore", () => ({
 
 import { set } from "firebase/database";
 import { addDoc, deleteDoc, setDoc } from "firebase/firestore";
+import { httpsCallable } from "firebase/functions";
 import ControlImagenes from "./ControlImagenes.jsx";
 import { montar } from "../Navegacion/pruebas.utils.jsx";
 import { ESTILOS_POR_DEFECTO } from "../Estilos/EstilosProyeccion.js";
@@ -121,5 +122,28 @@ describe("Imágenes", () => {
     fireEvent.change(entrada, { target: { files: [new File(["a"], "nueva.jpg", { type: "image/jpeg" })] } });
     expect(screen.getByRole("img", { name: "nueva.jpg" })).toBeTruthy();
     expect(uploadBytes).not.toHaveBeenCalled();
+  });
+
+  it("las fotos de internet elegidas se guardan juntas desde la barra", async () => {
+    const pedidos = [];
+    vi.mocked(httpsCallable).mockImplementation((_f, nombre) => async (datos) => {
+      pedidos.push([nombre, datos]);
+      return { data: { hayMas: false, imagenes: [{ id: 7, miniatura: "https://x.test/m.jpg", autor: "Eva" }] } };
+    });
+    abrir();
+    pulsar("Buscar en internet");
+    pulsar("Cielo");
+    fireEvent.click(await screen.findByRole("button", { name: "Elegir imagen de Eva" }));
+    cajon();
+    pulsar("Guardar");
+    await waitFor(() => expect(pedidos.at(-1)).toEqual(["guardarImagenPixabay", { tema: "cielo", pagina: 1, id: 7 }]));
+  });
+
+  it("el lápiz abre un servicio para corregirlo", () => {
+    const servicio = { id: "s1", data: () => ({ tipo: "servicio", medio: "imagenes", nombre: "Domingo", elementos: [{ id: "f2", url: "https://x.test/2.jpg", name: "foto2.jpg" }] }) };
+    abrir({ listas: [servicio] });
+    pulsar("Servicios");
+    pulsar("Editar Domingo");
+    expect(setDoc.mock.calls[0][1].borradorImagenes).toMatchObject({ editando: { id: "s1", nombre: "Domingo" } });
   });
 });

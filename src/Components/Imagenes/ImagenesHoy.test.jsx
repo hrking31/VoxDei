@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { set } from "firebase/database";
 import { setDoc } from "firebase/firestore";
 
@@ -38,10 +38,19 @@ const abrir = ({ role = "Pastor", app = {} } = {}) =>
 
 beforeEach(() => vi.clearAllMocks());
 
-describe("Imágenes de hoy", () => {
-  it("sin imágenes elegidas no ocupa sitio", () => {
+describe("Imágenes del servicio", () => {
+  it("sin imágenes en el servicio no ocupa sitio", () => {
     abrir({ app: { imagenesHoy: [] } });
-    expect(screen.queryByRole("region", { name: "Imágenes de hoy" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Imágenes del servicio" })).toBeNull();
+  });
+
+  it("la ✕ las quita todas del servicio, después de preguntar", async () => {
+    const { app } = abrir();
+    expect(screen.getByRole("region", { name: "Imágenes del servicio" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Vaciar las imágenes del servicio" }));
+    await waitFor(() => expect(setDoc).toHaveBeenCalled());
+    expect(app.confirmAction).toHaveBeenCalled();
+    expect(setDoc.mock.calls[0][1].imagenes).toEqual([]);
   });
 
   it("un toque proyecta la imagen y la enciende", () => {

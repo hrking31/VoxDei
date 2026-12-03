@@ -4,14 +4,11 @@ import { REJILLA } from "../Imagenes/estilosCabina.js";
 const ICONO = "flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-app-cabina-borde bg-app-cabina-tecla";
 
 // Lo creado, cada tarjeta con su portada. Tocar un carrusel lo proyecta; tocar un
-// servicio lo pone en la columna derecha. `primeros`: cuadros que van antes (con
-// ellos se pinta aunque no haya nada, y se avisa con `vacio`).
+// servicio lo pone en la columna derecha. `primeros`: los cuadros que van antes;
+// sin tarjetas se avisa con `vacio`.
 export default function TarjetasListas({ titulo, listas, primeros, vacio, alTocar, alEditar, alEliminar }) {
-  if (!listas.length && !primeros) return null;
-
   return (
     <section aria-label={titulo} className="flex flex-col gap-2">
-      {!primeros && <h2 className="m-0 text-sm font-bold text-app-main">{titulo}</h2>}
       <ul className={REJILLA}>
         {primeros}
         {listas.map((lista) => {

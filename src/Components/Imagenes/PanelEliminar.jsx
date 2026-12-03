@@ -5,7 +5,15 @@ import { tecla } from "./estilosCabina.js";
 
 // La barra izquierda al eliminar: las fotos elegidas y el botón rojo que las
 // borra. `progreso` = { van, total } mientras se borran.
-export default function PanelEliminar({ elegidas, progreso, alQuitar, alEliminar, alCancelar }) {
+export default function PanelEliminar({
+  elegidas,
+  progreso,
+  alQuitar,
+  alEliminar,
+  alCancelar,
+  titulo = "Eliminar imágenes",
+  ayuda = "Toca las fotos que quieras eliminar.",
+}) {
   const ocupado = Boolean(progreso);
 
   const pie = (
@@ -31,9 +39,9 @@ export default function PanelEliminar({ elegidas, progreso, alQuitar, alEliminar
   );
 
   return (
-    <MarcoLateral titulo="Eliminar imágenes" claseTitulo="text-app-error" cuantos={elegidas.length} pie={pie}>
+    <MarcoLateral titulo={titulo} claseTitulo="text-app-error" cuantos={elegidas.length} pie={pie}>
       {!elegidas.length ? (
-        <p className="m-0 text-sm text-app-muted">Toca las fotos que quieras eliminar.</p>
+        <p className="m-0 text-sm text-app-muted">{ayuda}</p>
       ) : (
         <PanelLista
           elementos={elegidas.map((img) => ({ clave: img.id, nombre: img.name || "imagen", miniatura: img.url }))}

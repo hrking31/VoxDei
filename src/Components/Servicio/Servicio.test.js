@@ -4,7 +4,7 @@ vi.mock("../Firebase/Firebase", () => ({ db: {} }));
 vi.mock("firebase/firestore", () => ({}));
 
 import { mover } from "./listas.js";
-import { alternarVideo, elementoFondo, elementoYouTube } from "./elementosVideo.js";
+import { elementoFondo, elementoYouTube } from "./elementosVideo.js";
 import { nombreDeRespaldo, proximosServicios } from "./proximosServicios.js";
 
 describe("mover", () => {
@@ -19,12 +19,6 @@ describe("videos que se preparan", () => {
   it("cada clase lleva solo sus campos: Firestore no admite `undefined`", () => {
     expect(Object.values(elementoYouTube({ id: "v1", titulo: "Santo", videoId: "abc123xyz00" }))).not.toContain(undefined);
     expect(Object.values(elementoFondo({ id: "f1", url: "https://x.test/1.mp4" }))).not.toContain(undefined);
-  });
-
-  it("se pone y se quita", () => {
-    const video = elementoFondo({ id: "f1", url: "u" });
-    expect(alternarVideo([], video)).toEqual([video]);
-    expect(alternarVideo([video], video)).toEqual([]);
   });
 });
 

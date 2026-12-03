@@ -366,9 +366,7 @@ export default function ControlImagenes() {
     ) : opcion === "servicio" ? (
       <PanelServicio
         key={borrador.editando?.id ?? "nuevo"}
-        ayuda="Toca las fotos y aparecerán aquí."
-        cancelarSiempre
-        elementos={borrador.elementos.map((img) => ({ clave: img.id, nombre: img.name || "imagen", miniatura: img.url }))}
+        ayuda="Toca las fotos y aparecerán aquí."        elementos={borrador.elementos.map((img) => ({ clave: img.id, nombre: img.name || "imagen", miniatura: img.url }))}
         alMover={(e, paso) => preparar(mover(borrador.elementos, borrador.elementos.findIndex((img) => img.id === e.clave), paso))}
         alQuitar={(e) => preparar(borrador.elementos.filter((img) => img.id !== e.clave))}
         editando={borrador.editando}

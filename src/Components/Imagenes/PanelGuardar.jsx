@@ -4,7 +4,7 @@ import { TECLA_PROYECTAR, tecla } from "./estilosCabina.js";
 
 // La barra izquierda al buscar en internet: las fotos elegidas y «Guardar».
 // `progreso` = { van, total } mientras se guardan.
-export default function PanelGuardar({ elegidas, progreso, alQuitar, alGuardar, alCancelar }) {
+export default function PanelGuardar({ elegidas, progreso, alQuitar, alGuardar, alCancelar, ayuda = "Toca las fotos que quieras guardar." }) {
   const ocupado = Boolean(progreso);
 
   const pie = (
@@ -26,7 +26,7 @@ export default function PanelGuardar({ elegidas, progreso, alQuitar, alGuardar, 
   return (
     <MarcoLateral titulo="Guardar en galería" cuantos={elegidas.length} pie={pie}>
       {!elegidas.length ? (
-        <p className="m-0 text-sm text-app-muted">Toca las fotos que quieras guardar.</p>
+        <p className="m-0 text-sm text-app-muted">{ayuda}</p>
       ) : (
         <PanelLista
           elementos={elegidas.map((imagen) => ({ clave: imagen.id, nombre: `de ${imagen.autor}`, miniatura: imagen.miniatura }))}

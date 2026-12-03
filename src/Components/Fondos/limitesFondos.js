@@ -2,7 +2,7 @@
 //
 // Videos guardados por iglesia: el mismo número está en functions/pixabay.js
 // (MAXIMO_FONDOS), que es quien lo exige; una prueba compara los dos.
-export const MAXIMO_FONDOS = 5;
+export const MAXIMO_FONDOS = 10;
 
 // Cuánto se puede oscurecer un fondo (por ciento). Más allá de esto, el fondo ya
 // no se distingue y la letra no gana nada.

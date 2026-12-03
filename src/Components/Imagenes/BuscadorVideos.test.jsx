@@ -1,55 +1,25 @@
 import { createRequire } from "node:module";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 
 const llamadas = vi.hoisted(() => []);
-const oyentes = vi.hoisted(() => ({}));
-vi.mock("../Firebase/Firebase.js", () => ({ functions: {}, storage: {} }));
-vi.mock("../Firebase/Firebase", () => ({ db: {}, database: {}, functions: {}, storage: {} }));
+vi.mock("../Firebase/Firebase.js", () => ({ functions: {} }));
 vi.mock("firebase/functions", () => ({
   httpsCallable: (_f, nombre) => async (datos) => {
     llamadas.push([nombre, datos]);
-    if (nombre === "buscarVideos") {
-      return { data: { hayMas: datos.pagina === 1, videos: [{ id: datos.pagina, miniatura: "https://x.test/m.jpg", autor: `Autor ${datos.pagina}`, duracion: 75 }] } };
-    }
-    return { data: { id: "pixabay-1" } };
+    return { data: { hayMas: datos.pagina === 1, videos: [{ id: datos.pagina, miniatura: "https://x.test/m.jpg", autor: `Autor ${datos.pagina}`, duracion: 75 }] } };
   },
 }));
-vi.mock("firebase/firestore", () => ({
-  collection: vi.fn((_db, ...ruta) => ruta.join("/")),
-  doc: vi.fn((_db, ...ruta) => ruta.join("/")),
-  deleteDoc: vi.fn(),
-  setDoc: vi.fn(),
-  serverTimestamp: () => "ahora",
-  onSnapshot: vi.fn((ruta, alRecibir) => {
-    oyentes[ruta] = alRecibir;
-    return () => {};
-  }),
-}));
-vi.mock("firebase/storage", () => ({ ref: vi.fn((_s, ruta) => ruta), deleteObject: vi.fn() }));
-vi.mock("firebase/database", () => ({
-  ref: vi.fn((_db, ruta) => ruta),
-  set: vi.fn(),
-  onValue: vi.fn((ruta, alRecibir) => {
-    oyentes[ruta] = alRecibir;
-    return () => {};
-  }),
-}));
 
-import { deleteDoc, setDoc } from "firebase/firestore";
-import { deleteObject } from "firebase/storage";
-import { set } from "firebase/database";
 import BuscadorVideos from "./BuscadorVideos.jsx";
 import { MAXIMO_FONDOS } from "../Fondos/limitesFondos.js";
 import { montar } from "../Navegacion/pruebas.utils.jsx";
 
 const servidor = createRequire(import.meta.url)("../../../functions/pixabay.js");
 
-const ficha = (n) => ({ id: `pixabay-${n}`, data: () => ({ url: `https://x.test/${n}.mp4`, miniatura: `https://x.test/${n}.jpg`, storagePath: `fondos/g1/pixabay-${n}.mp4`, createdAt: { seconds: n } }) });
-const abrir = (guardados = []) => {
-  const dibujo = montar(<BuscadorVideos />, { auth: { userData: { name: "Ana", role: "Pastor", groupId: "g1" } } });
-  act(() => oyentes["iglesias/g1/fondos"]({ docs: guardados.map(ficha) }));
-  return dibujo;
+const abrir = ({ elegidos = [], guardados = 0, yaGuardado = () => false, alAlternar = vi.fn() } = {}) => {
+  montar(<BuscadorVideos elegidos={elegidos} guardados={guardados} yaGuardado={yaGuardado} alAlternar={alAlternar} />);
+  return { alAlternar };
 };
 const pulsar = (nombre) => fireEvent.click(screen.getByRole("button", { name: nombre }));
 
@@ -99,70 +69,41 @@ describe("el servidor de videos", () => {
 });
 
 describe("Buscador de videos", () => {
-  it("un toque en un tema trae sus videos con su duración, y «Ver más» los suma", async () => {
-    abrir();
-    pulsar("Cielo");
-    expect(await screen.findByRole("img", { name: "Video de Autor 1" })).toBeTruthy();
+  const traer = async (opciones) => {
+    const dibujo = abrir(opciones);
+    pulsar("Cruz");
+    await screen.findByRole("img", { name: "Video de Autor 1" });
+    return dibujo;
+  };
+  const elegir = () => screen.getByRole("button", { name: "Elegir video de Autor 1" });
+
+  it("un toque en un tema trae sus videos con su duración, y «Ver más videos» los suma", async () => {
+    await traer();
     expect(screen.getByText("1:15")).toBeTruthy();
     pulsar("Ver más videos");
     expect(await screen.findByRole("img", { name: "Video de Autor 2" })).toBeTruthy();
     expect(llamadas.map(([nombre, datos]) => [nombre, datos])).toEqual([
-      ["buscarVideos", { tema: "cielo", pagina: 1 }],
-      ["buscarVideos", { tema: "cielo", pagina: 2 }],
+      ["buscarVideos", { tema: "cruz", pagina: 1 }],
+      ["buscarVideos", { tema: "cruz", pagina: 2 }],
     ]);
   });
 
-  it("«Guardar» pide al servidor que lo descargue", async () => {
-    abrir();
-    pulsar("Cruz");
-    await screen.findByRole("img", { name: "Video de Autor 1" });
-    pulsar("Guardar video de Autor 1");
-    await waitFor(() => expect(llamadas.at(-1)).toEqual(["guardarFondoPixabay", { tema: "cruz", pagina: 1, id: 1 }]));
+  it("tocar uno lo elige, sin descargarlo todavía", async () => {
+    const { alAlternar } = await traer();
+    fireEvent.click(elegir());
+    expect(alAlternar).toHaveBeenCalledWith(expect.objectContaining({ id: 1, tema: "cruz", pagina: 1 }));
+    expect(llamadas.map(([nombre]) => nombre)).toEqual(["buscarVideos"]);
   });
 
-  it("uno ya guardado no se guarda dos veces", async () => {
-    abrir([1]);
-    pulsar("Cruz");
-    await screen.findByRole("img", { name: "Video de Autor 1" });
-    const boton = screen.getByRole("button", { name: "Guardar video de Autor 1" });
-    expect(boton.textContent).toBe("✓ Guardado");
-    expect(boton.disabled).toBe(true);
+  it("uno que la iglesia ya tiene no se puede elegir", async () => {
+    await traer({ yaGuardado: () => true });
+    expect(elegir().disabled).toBe(true);
+    expect(elegir().textContent).toContain("Ya lo tienes");
   });
 
-  it("con el límite lleno no deja guardar otro y lo dice", async () => {
-    abrir([11, 12, 13, 14, 15]);
-    expect(screen.getByText(`5 de ${MAXIMO_FONDOS}`)).toBeTruthy();
-    expect(screen.getByText(/Borra uno para guardar otro/)).toBeTruthy();
-    pulsar("Cruz");
-    await screen.findByRole("img", { name: "Video de Autor 1" });
-    expect(screen.getByRole("button", { name: "Guardar video de Autor 1" }).disabled).toBe(true);
-  });
-
-  it("la estrella lo pone en lo que se prepara, y otro toque lo saca", () => {
-    abrir([1]);
-    pulsar("Usar en servicio");
-    const [ruta, datos] = setDoc.mock.calls[0];
-    expect(ruta).toBe("iglesias/g1/repertorio/actual");
-    expect(datos.borradorVideos.elementos).toEqual([expect.objectContaining({ clase: "fondo", id: "pixabay-1" })]);
-
-    act(() => oyentes["iglesias/g1/repertorio/actual"]({ data: () => ({ borradorVideos: datos.borradorVideos }) }));
-    pulsar("Quitar de lo que preparas");
-    expect(setDoc.mock.calls[1][1].borradorVideos.elementos).toEqual([]);
-  });
-
-  it("borrar un video borra su archivo y su ficha", async () => {
-    abrir([1]);
-    pulsar("Borrar video de fondo");
-    await waitFor(() => expect(deleteDoc).toHaveBeenCalledWith("iglesias/g1/fondos/pixabay-1"));
-    expect(deleteObject).toHaveBeenCalledWith("fondos/g1/pixabay-1.mp4");
-  });
-
-  it("si el video borrado estaba de fondo, lo quita de la pantalla", async () => {
-    abrir([1]);
-    act(() => oyentes["displayFondo/g1"]({ val: () => ({ tipo: "video", url: "https://x.test/1.mp4", miniatura: "https://x.test/1.jpg", oscuro: 40 }) }));
-    pulsar("Borrar video de fondo");
-    await waitFor(() => expect(deleteDoc).toHaveBeenCalled());
-    expect(set.mock.calls[0][0]).toBe("displayFondo/g1");
-    expect(set.mock.calls[0][1]).toMatchObject({ tipo: "ninguno" });
+  it("con el límite lleno no deja elegir otro y lo dice", async () => {
+    await traer({ guardados: MAXIMO_FONDOS - 1, elegidos: [{ id: 99 }] });
+    expect(elegir().disabled).toBe(true);
+    expect(screen.getByText(/No caben más/)).toBeTruthy();
   });
 });
