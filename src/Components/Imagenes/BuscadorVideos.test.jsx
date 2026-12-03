@@ -19,7 +19,8 @@ vi.mock("firebase/firestore", () => ({
   collection: vi.fn((_db, ...ruta) => ruta.join("/")),
   doc: vi.fn((_db, ...ruta) => ruta.join("/")),
   deleteDoc: vi.fn(),
-  updateDoc: vi.fn(),
+  setDoc: vi.fn(),
+  serverTimestamp: () => "ahora",
   onSnapshot: vi.fn((ruta, alRecibir) => {
     oyentes[ruta] = alRecibir;
     return () => {};
@@ -35,7 +36,7 @@ vi.mock("firebase/database", () => ({
   }),
 }));
 
-import { deleteDoc, updateDoc } from "firebase/firestore";
+import { deleteDoc, setDoc } from "firebase/firestore";
 import { deleteObject } from "firebase/storage";
 import { set } from "firebase/database";
 import BuscadorVideos from "./BuscadorVideos.jsx";
@@ -103,7 +104,7 @@ describe("Buscador de videos", () => {
     pulsar("Cielo");
     expect(await screen.findByRole("img", { name: "Video de Autor 1" })).toBeTruthy();
     expect(screen.getByText("1:15")).toBeTruthy();
-    pulsar("Ver más");
+    pulsar("Ver más videos");
     expect(await screen.findByRole("img", { name: "Video de Autor 2" })).toBeTruthy();
     expect(llamadas.map(([nombre, datos]) => [nombre, datos])).toEqual([
       ["buscarVideos", { tema: "cielo", pagina: 1 }],
@@ -137,18 +138,16 @@ describe("Buscador de videos", () => {
     expect(screen.getByRole("button", { name: "Guardar video de Autor 1" }).disabled).toBe(true);
   });
 
-  it("«+ Para hoy» lo deja en los videos de hoy, y «✓ Para hoy» lo saca", () => {
+  it("la estrella lo pone en lo que se prepara, y otro toque lo saca", () => {
     abrir([1]);
-    pulsar("Dejar para hoy");
-    expect(updateDoc).toHaveBeenCalledWith("iglesias/g1/fondos/pixabay-1", { hoy: true });
+    pulsar("Usar en servicio");
+    const [ruta, datos] = setDoc.mock.calls[0];
+    expect(ruta).toBe("iglesias/g1/repertorio/actual");
+    expect(datos.borradorVideos.elementos).toEqual([expect.objectContaining({ clase: "fondo", id: "pixabay-1" })]);
 
-    act(() =>
-      oyentes["iglesias/g1/fondos"]({
-        docs: [{ id: "pixabay-1", data: () => ({ url: "https://x.test/1.mp4", miniatura: "https://x.test/1.jpg", hoy: true, createdAt: { seconds: 1 } }) }],
-      })
-    );
-    pulsar("Quitar de los videos de hoy");
-    expect(updateDoc).toHaveBeenLastCalledWith("iglesias/g1/fondos/pixabay-1", { hoy: false });
+    act(() => oyentes["iglesias/g1/repertorio/actual"]({ data: () => ({ borradorVideos: datos.borradorVideos }) }));
+    pulsar("Quitar de lo que preparas");
+    expect(setDoc.mock.calls[1][1].borradorVideos.elementos).toEqual([]);
   });
 
   it("borrar un video borra su archivo y su ficha", async () => {

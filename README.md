@@ -1,3 +1,5 @@
+**Español** · [English](README.en.md)
+
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="src/assets/voxdei-logo-horizontal-fondo-oscuro.svg">
@@ -71,11 +73,17 @@ Después:
 
 ```bash
 npm run dev     # abrir en modo de desarrollo
-npm test        # correr las pruebas
 npm run build   # preparar la versión para publicar
 ```
 
 Las funciones del servidor están en `functions/` y tienen su propia instalación (`cd functions && npm install`).
+
+## Pruebas
+
+```bash
+npm test        # correr las pruebas
+npm run lint    # revisar el código
+```
 
 ## Licencia
 

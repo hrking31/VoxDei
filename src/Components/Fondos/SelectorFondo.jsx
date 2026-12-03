@@ -10,7 +10,7 @@ import { videoAlAire } from "./utilesFondo.js";
 // «Oscurecer el fondo»: cuánta sombra lleva el video o la imagen de atrás cuando
 // hay texto encima, para que la letra se lea. Sin texto encima no se aplica: el
 // fondo se ve a todo brillo. Solo aparece si hay un video o una imagen al aire.
-// El fondo se elige con las miniaturas de Videos de hoy e Imágenes de hoy.
+// El fondo se elige con las miniaturas de Videos e Imágenes del servicio.
 export default function SelectorFondo() {
   const { userData } = useAuth();
   const { visibleImagen, showNotif } = useAppContext();
@@ -47,7 +47,7 @@ export default function SelectorFondo() {
           onChange={(e) => setArrastre(Number(e.target.value))}
           onPointerUp={(e) => oscurecer(Number(e.currentTarget.value))}
           onKeyUp={(e) => oscurecer(Number(e.currentTarget.value))}
-          className="w-full cursor-pointer accent-app-agua"
+          className="w-full cursor-pointer accent-app-main"
         />
       </label>
     </section>

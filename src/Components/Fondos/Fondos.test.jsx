@@ -143,15 +143,30 @@ describe("VideosHoy", () => {
     return dibujo;
   };
 
-  it("sin videos para hoy no ocupa sitio", () => {
+  const repertorio = (datos) => act(() => oyentes["iglesias/g1/repertorio/actual"]({ data: () => datos }));
+
+  it("sin videos del servicio no ocupa sitio", () => {
     abrir({ docs: [GUARDADOS[1]] });
-    expect(screen.queryByRole("region", { name: "Videos de hoy" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Videos del servicio" })).toBeNull();
   });
 
-  it("muestra solo los marcados para hoy", () => {
+  it("muestra solo los fondos marcados", () => {
     abrir();
-    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /^Proyectar video/ })).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Proyectar video 1" })).toBeTruthy();
+  });
+
+  it("también muestra los de YouTube, y un toque los proyecta", async () => {
+    const dibujo = montar(<VideosHoy />, {
+      auth: { userData: { name: "Ana", role: "Pastor", groupId: "g1" } },
+      app: { setVisibleImagen: vi.fn(), setVisibleVideo: vi.fn() },
+    });
+    repertorio({ videos: [{ id: "v1", titulo: "Alabanza", videoId: "abc123xyz00" }] });
+    fireEvent.click(screen.getByRole("button", { name: "Proyectar video: Alabanza" }));
+    await waitFor(() => expect(set).toHaveBeenCalledTimes(2));
+    expect(set.mock.calls[0]).toEqual(["displayVideo/g1", expect.objectContaining({ videoId: "abc123xyz00", estado: "reproduciendo" })]);
+    expect(set.mock.calls[1][0]).toBe("displayVisibleVideo/g1");
+    expect(dibujo.app.setVisibleVideo).toHaveBeenCalledWith(true);
   });
 
   it("un toque lo pone de fondo conservando el oscurecido, y apaga la imagen", async () => {

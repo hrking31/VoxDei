@@ -48,7 +48,7 @@ describe("el botón Video", () => {
   it("sin un video elegido avisa y no escribe nada", () => {
     const { app } = abrir();
     fireEvent.click(boton());
-    expect(app.showNotif).toHaveBeenCalledWith("info", "Toca un video de hoy para proyectarlo");
+    expect(app.showNotif).toHaveBeenCalledWith("info", "Toca un video del servicio para proyectarlo");
     expect(set).not.toHaveBeenCalled();
     expect(update).not.toHaveBeenCalled();
   });

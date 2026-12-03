@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 
 const llamadas = vi.hoisted(() => []);
 vi.mock("../Firebase/Firebase.js", () => ({ functions: {} }));
@@ -8,20 +8,20 @@ vi.mock("../Firebase/Firebase", () => ({ db: {}, database: {}, functions: {} }))
 vi.mock("firebase/functions", () => ({
   httpsCallable: (_f, nombre) => async (datos) => {
     llamadas.push([nombre, datos]);
-    if (nombre === "buscarImagenes") return { data: { hayMas: datos.pagina === 1, imagenes: [{ id: datos.pagina, miniatura: "https://x.test/m.jpg", autor: `Autor ${datos.pagina}` }] } };
-    return { data: { id: "pixabay-g1-1", url: "https://x.test/g.jpg", name: "pixabay-1.jpg" } };
+    return { data: { hayMas: datos.pagina === 1, imagenes: [{ id: datos.pagina, miniatura: "https://x.test/m.jpg", autor: `Autor ${datos.pagina}` }] } };
   },
 }));
-vi.mock("firebase/firestore", () => ({ doc: vi.fn(() => "repertorio"), collection: vi.fn(), setDoc: vi.fn(), serverTimestamp: () => "ahora" }));
 
-import { setDoc } from "firebase/firestore";
 import BuscadorImagenes from "./BuscadorImagenes.jsx";
 import { TEMAS_IMAGENES } from "./temasImagenes.js";
 import { montar } from "../Navegacion/pruebas.utils.jsx";
 
 const servidor = createRequire(import.meta.url)("../../../functions/pixabay.js");
 
-const abrir = () => montar(<BuscadorImagenes />, { auth: { userData: { name: "Ana", role: "Pastor", groupId: "g1" } }, app: { imagenesHoy: [] } });
+const abrir = ({ elegidas = [], yaGuardada = () => false, alAlternar = vi.fn() } = {}) => {
+  montar(<BuscadorImagenes elegidas={elegidas} yaGuardada={yaGuardada} alAlternar={alAlternar} />);
+  return { alAlternar };
+};
 const pulsar = (nombre) => fireEvent.click(screen.getByRole("button", { name: nombre }));
 
 beforeEach(() => {
@@ -55,24 +55,30 @@ describe("temas del buscador", () => {
 });
 
 describe("Buscador de imágenes", () => {
-  it("un toque en un tema trae sus imágenes, y «Ver más» las suma", async () => {
+  it("un toque en un tema trae sus imágenes, y «Ver más imágenes» las suma", async () => {
     abrir();
     pulsar("Cielo");
     expect(await screen.findByRole("img", { name: "Foto de Autor 1" })).toBeTruthy();
-    pulsar("Ver más");
+    pulsar("Ver más imágenes");
     expect(await screen.findByRole("img", { name: "Foto de Autor 2" })).toBeTruthy();
-    expect(screen.getAllByRole("img")).toHaveLength(2);
     expect(llamadas.map(([, datos]) => datos)).toEqual([{ tema: "cielo", pagina: 1 }, { tema: "cielo", pagina: 2 }]);
   });
 
-  it("«Para hoy» la guarda en la iglesia y la suma a la lista", async () => {
-    abrir();
+  it("tocar una foto la elige, sin guardarla todavía", async () => {
+    const { alAlternar } = abrir();
     pulsar("Cruz");
     await screen.findByRole("img", { name: "Foto de Autor 1" });
-    pulsar("Para hoy: imagen de Autor 1");
-    await waitFor(() => expect(setDoc).toHaveBeenCalled());
-    expect(llamadas.at(-1)).toEqual(["guardarImagenPixabay", { tema: "cruz", pagina: 1, id: 1 }]);
-    expect(setDoc.mock.calls[0][1].imagenes).toEqual([{ id: "pixabay-g1-1", url: "https://x.test/g.jpg", name: "pixabay-1.jpg" }]);
-    expect(screen.getByRole("button", { name: "Guardar imagen de Autor 1" }).textContent).toBe("✓ Guardada");
+    pulsar("Elegir imagen de Autor 1");
+    expect(alAlternar).toHaveBeenCalledWith(expect.objectContaining({ id: 1, tema: "cruz", pagina: 1 }));
+    expect(llamadas.map(([nombre]) => nombre)).toEqual(["buscarImagenes"]);
+  });
+
+  it("una que la iglesia ya tiene no se puede elegir", async () => {
+    abrir({ yaGuardada: () => true });
+    pulsar("Cruz");
+    await screen.findByRole("img", { name: "Foto de Autor 1" });
+    const boton = screen.getByRole("button", { name: "Elegir imagen de Autor 1" });
+    expect(boton.disabled).toBe(true);
+    expect(boton.textContent).toBe("Ya la tienes");
   });
 });

@@ -6,7 +6,7 @@
 //
 // `fija` (computador, sin encabezado encima): las dos columnas miden la ventana;
 // la barra se desplaza por dentro y lo de escribir solo si no hubiera cómo caber.
-export default function DosColumnas({ lista, fija = false, children }) {
+export default function DosColumnas({ lista, fija = false, nombre = "Favoritos", children }) {
   return (
     <div className="@container">
       <div className="flex flex-col @2xl:flex-row @2xl:items-start">
@@ -14,7 +14,7 @@ export default function DosColumnas({ lista, fija = false, children }) {
           {children}
         </div>
         <aside
-          aria-label="Favoritos"
+          aria-label={nombre}
           className={`mx-auto w-full max-w-md p-2 @2xl:order-first @2xl:mx-0 @2xl:w-60 @2xl:shrink-0 @2xl:border-r @2xl:border-app-cabina-borde @2xl:bg-app-cabina-lado @3xl:w-80 @3xl:p-4 ${
             fija ? "scrollbar-custom @2xl:sticky @2xl:top-0 @2xl:h-pantalla @2xl:overflow-y-auto" : "@2xl:min-h-pantalla @2xl:self-stretch"
           }`}

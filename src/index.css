@@ -34,6 +34,7 @@
   --shadow-cabina-canto: inset 0 -3px 0 var(--color-app-cabina-canto);
   --shadow-cabina-vivo: 0 0 0 1px var(--color-app-rojo-neon), 0 0 34px color-mix(in srgb, var(--color-app-rojo-neon) 35%, transparent);
   --shadow-cabina-proyectar: inset 0 -4px 0 rgb(0 0 0 / 0.35), 0 0 18px color-mix(in srgb, var(--color-app-success) 45%, transparent);
+  --shadow-cabina-dorado: inset 0 -4px 0 rgb(0 0 0 / 0.35), 0 0 18px color-mix(in srgb, var(--color-app-main) 45%, transparent); /* Imágenes y Video */
 
   /* Alto de la lista de un tema de favoritos (Mensajes y Ticker): dentro se desplaza */
   --spacing-lista-favoritos: 55svh;
@@ -243,6 +244,19 @@
     }
     50% {
       filter: brightness(1.1) saturate(1);
+    }
+  }
+
+  /* Los sitios de las fotos mientras un buscador carga (Buscando): una luz
+     dorada que pasa de uno a otro */
+  --animate-brillo-carga: brillo-carga 1.6s ease-in-out infinite;
+  @keyframes brillo-carga {
+    0%,
+    100% {
+      opacity: 0.3;
+    }
+    50% {
+      opacity: 1;
     }
   }
 

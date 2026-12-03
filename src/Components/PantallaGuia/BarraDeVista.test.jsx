@@ -127,9 +127,10 @@ describe("lo propio de cada vista", () => {
     }
   });
 
-  it("Imágenes conserva sus botones de guardar y proyectar, sin el icono suelto", () => {
+  it("Imágenes conserva sus opciones en la barra izquierda, sin el icono suelto", () => {
     const { container } = abrir(vista("Imágenes"));
-    expect(within(container).getByRole("button", { name: "Guardar imágenes" })).toBeTruthy();
+    const teclas = within(container).getByRole("group", { name: "Qué quieres hacer" });
+    expect([...teclas.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Crear carrusel", "Crear servicio", "Subir imágenes", "Buscar en internet", "Eliminar imágenes"]);
     expect(within(container).queryByTitle("Mostrar la imagen en la pantalla")).toBeNull();
   });
 

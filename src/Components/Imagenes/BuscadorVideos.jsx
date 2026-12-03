@@ -9,9 +9,13 @@ import { useAuth } from "../Context/AuthContext";
 import { useTurno } from "../Hooks/useTurno.js";
 import { useFondoTemplo } from "../Fondos/useFondoTemplo.js";
 import { useFondosVideo } from "../Fondos/useFondosVideo.js";
-import { marcarParaHoy, quitarVideo } from "../Fondos/accionesFondo.js";
+import { quitarVideo } from "../Fondos/accionesFondo.js";
+import { guardarBorrador, useBorrador } from "../Servicio/listas.js";
+import { alternarVideo, elementoFondo, mismoVideo } from "../Servicio/elementosVideo.js";
 import { MAXIMO_FONDOS } from "../Fondos/limitesFondos.js";
-import { BotonesTemas, CreditoPixabay } from "./BotonesTemas.jsx";
+import { BotonesTemas, CreditoPixabay, VerMas } from "./BotonesTemas.jsx";
+import Buscando from "./Buscando.jsx";
+import BotonesFicha from "../Servicio/BotonesFicha.jsx";
 
 const BOTON = "cursor-pointer rounded px-2 py-1 text-xs font-bold disabled:cursor-default disabled:opacity-60";
 
@@ -26,6 +30,9 @@ export default function BuscadorVideos() {
   const { exigirTurno } = useTurno();
   const guardados = useFondosVideo(userData.groupId);
   const alAire = useFondoTemplo(userData.groupId);
+  // Lo que se prepara en la barra izquierda
+  const borrador = useBorrador(userData.groupId, "videos");
+  const estaMarcado = (ficha) => borrador.elementos.some((e) => mismoVideo(e, elementoFondo(ficha)));
   // La búsqueda a la vista: { tema, videos, pagina, hayMas }
   const [busqueda, setBusqueda] = useState(null);
   const [cargando, setCargando] = useState(false);
@@ -74,12 +81,14 @@ export default function BuscadorVideos() {
     }
   };
 
-  const alternarHoy = async (ficha) => {
+  const preparar = (elementos) => guardarBorrador(userData.groupId, "videos", { ...borrador, elementos });
+
+  const alternar = async (ficha) => {
     try {
-      await marcarParaHoy(userData.groupId, ficha.id, !ficha.hoy);
+      await preparar(alternarVideo(borrador.elementos, elementoFondo(ficha)));
     } catch (error) {
-      console.error("Error al marcar el video para hoy:", error);
-      showNotif("error", "No se pudo cambiar la lista de hoy");
+      console.error("Error al preparar el video:", error);
+      showNotif("error", "No se pudo guardar el cambio");
     }
   };
 
@@ -100,6 +109,7 @@ export default function BuscadorVideos() {
         }
       }
       await deleteDoc(docIglesia(userData.groupId, FONDOS, ficha.id));
+      if (estaMarcado(ficha)) await preparar(alternarVideo(borrador.elementos, elementoFondo(ficha)));
       showNotif("success", "Video borrado");
     } catch (error) {
       console.error("Error al borrar el video:", error);
@@ -108,9 +118,9 @@ export default function BuscadorVideos() {
   };
 
   return (
-    <div className="space-y-3 p-2">
+    <div className="flex flex-1 flex-col gap-3 p-2">
       <section aria-label="Mis videos de fondo" className="space-y-2">
-        <h2 className="m-0 flex items-center gap-2 text-sm font-bold text-app-agua">
+        <h2 className="m-0 flex items-center gap-2 text-sm font-bold text-app-main">
           Mis videos de fondo
           <span className="rounded-full bg-app-border/40 px-2 py-0.5 text-xs font-normal text-app-muted">
             {guardados.length} de {MAXIMO_FONDOS}
@@ -122,24 +132,15 @@ export default function BuscadorVideos() {
               <li key={ficha.id} className="flex flex-col gap-1">
                 <div className="relative">
                   <img src={ficha.miniatura} alt="Video de fondo" className="aspect-video w-full rounded object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => borrar(ficha)}
-                    aria-label="Borrar video de fondo"
-                    className="absolute right-1 top-1 cursor-pointer rounded bg-app-negro/70 px-1.5 text-sm font-bold text-app-error"
-                  >
-                    ✕
-                  </button>
+                  <BotonesFicha
+                    sobreFoto
+                    marcado={estaMarcado(ficha)}
+                    alAlternar={() => alternar(ficha)}
+                    alEliminar={() => borrar(ficha)}
+                    etiquetaServicio={estaMarcado(ficha) ? "Quitar de lo que preparas" : "Usar en servicio"}
+                    etiquetaEliminar="Borrar video de fondo"
+                  />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => alternarHoy(ficha)}
-                  aria-pressed={Boolean(ficha.hoy)}
-                  aria-label={ficha.hoy ? "Quitar de los videos de hoy" : "Dejar para hoy"}
-                  className={`${BOTON} ${ficha.hoy ? "bg-app-agua text-app-cabina" : "border border-app-agua text-app-agua"}`}
-                >
-                  {ficha.hoy ? "✓ Para hoy" : "+ Para hoy"}
-                </button>
               </li>
             ))}
           </ul>
@@ -173,7 +174,7 @@ export default function BuscadorVideos() {
                   disabled={bajando || yaGuardado || lleno}
                   onClick={() => guardar(video)}
                   aria-label={`Guardar ${nombre}`}
-                  className={`${BOTON} border border-app-agua text-app-agua`}
+                  className={`${BOTON} border border-app-main text-app-main`}
                 >
                   {bajando ? "Guardando…" : yaGuardado ? "✓ Guardado" : "Guardar"}
                 </button>
@@ -183,17 +184,13 @@ export default function BuscadorVideos() {
         </ul>
       )}
 
-      {cargando && <p role="status" className="text-sm text-app-muted">Buscando videos…</p>}
+      {cargando && <Buscando texto="Buscando videos…" desplazar={Boolean(busqueda?.videos.length)} />}
       {fallo && (
         <p role="alert" className="text-sm text-app-error">
           El buscador no está disponible. Revisa tu conexión e inténtalo de nuevo.
         </p>
       )}
-      {!cargando && busqueda?.hayMas && (
-        <button type="button" onClick={() => buscar(busqueda.tema, busqueda.pagina + 1)} className={`${BOTON} border border-app-border text-app-muted`}>
-          Ver más
-        </button>
-      )}
+      {!cargando && busqueda?.hayMas && <VerMas texto="Ver más videos" onClick={() => buscar(busqueda.tema, busqueda.pagina + 1)} />}
 
       <CreditoPixabay de="Videos" />
     </div>

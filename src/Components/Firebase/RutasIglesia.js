@@ -42,6 +42,11 @@ export const BIBLIA_ELEGIDA = "biblia";
 export const REPERTORIO = "repertorio";
 export const REPERTORIO_ACTUAL = "actual";
 
+// Servicios y carruseles armados en Imágenes y Video, para volver a usarlos:
+// { tipo: "servicio" | "carrusel", medio: "imagenes" | "videos", nombre,
+// elementos[], segundos?, creado }. Ver Servicio/.
+export const LISTAS = "listas";
+
 // Servicios del cronograma: quién proyecta y cuándo. La escriben solo pastor y
 // pastora (firestore.rules); la lee toda la iglesia. Ver Cronograma/.
 export const CRONOGRAMA = "cronograma";

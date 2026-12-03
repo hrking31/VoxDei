@@ -11,7 +11,8 @@ vi.mock("firebase/firestore", () => ({
   serverTimestamp: vi.fn(),
   // Los enlaces de YouTube guardados: una colección con un video.
   onSnapshot: vi.fn((_origen, alRecibir) => {
-    alRecibir({ docs: [{ id: "v1", data: () => ({ titulo: "Alabanza del domingo", videoId: "abc123xyz00", url: "https://youtu.be/abc123xyz00" }) }] });
+    // `data` es para lo que lee un solo documento (el repertorio): vacío.
+    alRecibir({ data: () => undefined, docs: [{ id: "v1", data: () => ({ titulo: "Alabanza del domingo", videoId: "abc123xyz00", url: "https://youtu.be/abc123xyz00" }) }] });
     return () => {};
   }),
 }));
