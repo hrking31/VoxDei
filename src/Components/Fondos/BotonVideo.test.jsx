@@ -19,7 +19,7 @@ import BotonesTemplo from "../PantallaGuia/BotonesTemplo.jsx";
 import { apagarImagen, encenderImagen, proyectarPieza } from "../Predica/accionesPredica.js";
 import { montar } from "../Navegacion/pruebas.utils.jsx";
 
-const VIDEO = { tipo: "video", url: "https://x.test/v.mp4", miniatura: "https://x.test/v.jpg", oscuro: 40, oculto: false };
+const VIDEO = { tipo: "fondo", url: "https://x.test/v.mp4", miniatura: "https://x.test/v.jpg", oscuro: 40 };
 const abrir = ({ role = "Pastor", app = {} } = {}) =>
   montar(<BotonesTemplo />, {
     auth: { userData: { name: "Ana", role, groupId: "g1" } },
@@ -30,10 +30,13 @@ const abrir = ({ role = "Pastor", app = {} } = {}) =>
       setVisibleTexto: vi.fn(),
       setVisibleImagen: vi.fn(),
       setVisibleTicker: vi.fn(),
+      visibleVideo: false,
+      setVisibleVideo: vi.fn(),
       ...app,
     },
   });
-const alAire = (fondo) => act(() => oyentes["displayFondo/g1"]({ val: () => fondo }));
+const alAire = (fondo) => act(() => oyentes["displayVideo/g1"]({ val: () => fondo }));
+const visible = (valor) => ["displayVisibleVideo/g1", expect.objectContaining({ visibleVideo: valor })];
 const boton = () => document.querySelector('[data-visible="video"]');
 
 beforeEach(() => vi.clearAllMocks());
@@ -54,37 +57,45 @@ describe("el botón Video", () => {
   });
 
   it("encendido va marcado, y al tocarlo esconde el video sin olvidar cuál era", () => {
-    abrir();
+    const { app } = abrir({ app: { visibleVideo: true } });
     alAire(VIDEO);
     expect(boton().getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(boton());
-    expect(update.mock.calls[0][0]).toBe("displayFondo/g1");
-    expect(update.mock.calls[0][1]).toMatchObject({ oculto: true });
-    expect(set).not.toHaveBeenCalled();
+    expect(app.setVisibleVideo).toHaveBeenCalledWith(false);
+    expect(set.mock.calls).toEqual([visible(false)]);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("también se enciende con uno de YouTube", () => {
+    abrir({ app: { visibleVideo: true } });
+    alAire({ tipo: "youtube", videoId: "abc123xyz00" });
+    expect(boton().getAttribute("aria-pressed")).toBe("true");
   });
 
   it("escondido, al tocarlo vuelve a verse y apaga la imagen: Imagen y Video se excluyen", () => {
     const { app } = abrir({ app: { visibleImagen: true } });
-    alAire({ ...VIDEO, oculto: true });
+    alAire(VIDEO);
     expect(boton().getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(boton());
     expect(app.setVisibleImagen).toHaveBeenCalledWith(false);
     expect(set.mock.calls[0]).toEqual(["displayVisibleImagen/g1", expect.objectContaining({ visibleImagen: false })]);
-    expect(update.mock.calls[0]).toEqual(["displayFondo/g1", expect.objectContaining({ oculto: false })]);
+    expect(set.mock.calls[1]).toEqual(visible(true));
   });
 
   it("Ocultar lo apaga y Mostrar lo devuelve", () => {
     const antesDeOcultar = { current: null };
-    abrir({ app: { antesDeOcultar, visibleTexto: false } });
+    const primera = abrir({ app: { antesDeOcultar, visibleTexto: false, visibleVideo: true } });
     alAire(VIDEO);
     fireEvent.click(screen.getByRole("button", { name: "Ocultar" }));
-    expect(update.mock.calls[0][1]).toMatchObject({ oculto: true });
+    expect(set.mock.calls).toContainEqual(visible(false));
     expect(antesDeOcultar.current.video).toBe(true);
+    primera.unmount();
 
-    alAire({ ...VIDEO, oculto: true });
-    update.mockClear();
+    set.mockClear();
+    abrir({ app: { antesDeOcultar, visibleTexto: false } });
+    alAire(VIDEO);
     fireEvent.click(screen.getByRole("button", { name: "Mostrar" }));
-    expect(update.mock.calls.at(-1)[1]).toMatchObject({ oculto: false });
+    expect(set.mock.calls.at(-1)).toEqual(visible(true));
   });
 
   it("sin turno no escribe nada", () => {
@@ -100,17 +111,17 @@ describe("Imagen y Video se excluyen", () => {
   it("encender la imagen esconde el video", () => {
     encenderImagen("g1");
     expect(set.mock.calls[0]).toEqual(["displayVisibleImagen/g1", expect.objectContaining({ visibleImagen: true })]);
-    expect(update.mock.calls[0]).toEqual(["displayFondo/g1", expect.objectContaining({ oculto: true })]);
+    expect(set.mock.calls[1]).toEqual(visible(false));
   });
 
   it("proyectar una imagen también lo esconde", async () => {
     await proyectarPieza("g1", { tipo: "imagen", contenido: { url: "https://x.test/i.jpg" } });
-    expect(update.mock.calls[0]).toEqual(["displayFondo/g1", expect.objectContaining({ oculto: true })]);
+    expect(set.mock.calls).toContainEqual(visible(false));
   });
 
   it("apagar la imagen no toca el video", () => {
     apagarImagen("g1");
-    expect(update).not.toHaveBeenCalled();
+    expect(set.mock.calls.map(([ruta]) => ruta)).toEqual(["displayVisibleImagen/g1"]);
   });
 });
 

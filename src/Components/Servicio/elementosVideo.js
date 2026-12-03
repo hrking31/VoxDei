@@ -17,3 +17,22 @@ export const elementoFondo = (ficha) => ({
   url: ficha.url,
   miniatura: ficha.miniatura ?? "",
 });
+
+// Cuándo se guardó. Los recién creados aún no tienen la hora del servidor.
+const momento = ({ createdAt }) => (createdAt ? createdAt.seconds + (createdAt.nanoseconds ?? 0) / 1e9 : Number.MAX_SAFE_INTEGER);
+
+// La galería: YouTube y fondos mezclados, en el orden en que se guardaron.
+export const galeriaDeVideos = (videos, fondos) =>
+  [...videos.map((v) => [momento(v), elementoYouTube(v)]), ...fondos.map((f) => [momento(f), elementoFondo(f)])]
+    .sort(([a], [b]) => a - b)
+    .map(([, elemento]) => elemento);
+
+// Cómo se distingue un video entre los de YouTube y los de fondo
+export const claveDe = (video) => `${video.clase}-${video.id}`;
+
+// Los videos en el orden del servicio (`orden` = claves); los que no estén
+// anotados quedan al final.
+export function enOrdenDelServicio(videos, orden) {
+  const puesto = (video) => (orden.includes(claveDe(video)) ? orden.indexOf(claveDe(video)) : orden.length);
+  return [...videos].sort((a, b) => puesto(a) - puesto(b));
+}

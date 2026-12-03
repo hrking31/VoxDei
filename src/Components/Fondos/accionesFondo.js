@@ -10,46 +10,45 @@ export function marcarParaHoy(groupId, id, hoy) {
   return updateDoc(docIglesia(groupId, FONDOS, id), { hoy });
 }
 
-// El video de la pantalla del templo: un solo nodo, `displayFondo/{groupId}`. Es
-// una capa de fondo (detrás del texto), no una pieza. Quien lo llame debe haber
-// pasado antes por exigirTurno().
-export function ponerVideo(groupId, { url, miniatura, oscuro }) {
-  return set(ref(database, `displayFondo/${groupId}`), {
-    tipo: "video",
-    url,
-    miniatura,
-    oscuro: limitarOscuro(oscuro),
-    oculto: false,
-    timestamp: Date.now(),
-  });
+// El video de la pantalla del templo, como las imágenes: `displayVideo/{groupId}`
+// dice cuál es (de YouTube o de fondo, solo uno a la vez) y
+// `displayVisibleVideo/{groupId}` si se ve. Se escribe con `update` para no perder
+// el oscurecido. Quien llame a estas funciones debe haber pasado antes por
+// exigirTurno().
+const escribirVideo = (groupId, cambios) => update(ref(database, `displayVideo/${groupId}`), { ...cambios, timestamp: Date.now() });
+
+const SIN_VIDEO = { url: "", miniatura: "", videoId: "", titulo: "", estado: "", posicion: 0, marcaTiempo: 0 };
+
+const verVideo = (groupId, visibleVideo) => set(ref(database, `displayVisibleVideo/${groupId}`), { visibleVideo, timestamp: Date.now() });
+
+// Esconden o muestran el video sin olvidar cuál es.
+export const ocultarVideo = (groupId) => verVideo(groupId, false);
+export const mostrarVideo = (groupId) => verVideo(groupId, true);
+
+// Un video de fondo: detrás del texto, en bucle y sin sonido.
+export function ponerFondo(groupId, { url, miniatura }) {
+  return Promise.all([escribirVideo(groupId, { ...SIN_VIDEO, tipo: "fondo", url, miniatura }), mostrarVideo(groupId)]);
 }
 
-// Quita el video elegido; el oscurecido se conserva.
-export function quitarVideo(groupId, oscuro) {
-  return set(ref(database, `displayFondo/${groupId}`), {
-    tipo: "ninguno",
-    url: "",
-    miniatura: "",
-    oscuro: limitarOscuro(oscuro),
-    oculto: false,
-    timestamp: Date.now(),
-  });
+// Un video de YouTube, desde el principio. La marca de tiempo permite al
+// proyector calcular el desfase si la orden llega con retraso.
+export function ponerYouTube(groupId, { videoId, titulo }) {
+  const video = { ...SIN_VIDEO, tipo: "youtube", videoId, titulo, estado: "reproduciendo", marcaTiempo: Date.now() };
+  return Promise.all([escribirVideo(groupId, video), mostrarVideo(groupId)]);
 }
 
-// Esconde el video sin olvidar cuál era (botón «Video»). Sin leer nada: si no hay
-// video, `oculto` no cuenta (fondoValido). Lo usa también quien enciende la
-// imagen: Imagen y Video se excluyen, el último que se enciende manda.
-export function ocultarVideo(groupId) {
-  return update(ref(database, `displayFondo/${groupId}`), { oculto: true, timestamp: Date.now() });
+// Pausar, seguir o mover el video de YouTube que está puesto.
+export function ordenarYouTube(groupId, { estado, posicion }) {
+  return escribirVideo(groupId, { estado, posicion, marcaTiempo: Date.now() });
 }
 
-// Vuelve a mostrar el video elegido.
-export function mostrarVideo(groupId) {
-  return update(ref(database, `displayFondo/${groupId}`), { oculto: false, timestamp: Date.now() });
+// Olvida el video elegido (al borrarlo); el oscurecido se conserva.
+export function quitarVideo(groupId) {
+  return Promise.all([escribirVideo(groupId, { ...SIN_VIDEO, tipo: "ninguno" }), ocultarVideo(groupId)]);
 }
 
 // Cuánto se oscurece el fondo cuando hay texto encima. Vale para el video y para
 // la imagen, y se guarda aunque no haya video elegido.
 export function cambiarOscuro(groupId, oscuro) {
-  return update(ref(database, `displayFondo/${groupId}`), { oscuro: limitarOscuro(oscuro), timestamp: Date.now() });
+  return escribirVideo(groupId, { oscuro: limitarOscuro(oscuro) });
 }

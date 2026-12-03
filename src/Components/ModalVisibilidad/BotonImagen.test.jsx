@@ -97,13 +97,15 @@ describe("BotonImagen", () => {
 });
 
 describe.each(VISTAS)("el botón Imagen en $nombre", (vista) => {
-  it("muestra la imagen escribiendo solo su interruptor", () => {
+  it("muestra la imagen con su interruptor y esconde el video", () => {
     const { app } = abrir(vista);
     set.mockClear();
     tocarImagen(vista);
     expect(app.setVisibleImagen).toHaveBeenCalledWith(true);
     expect(escritoEnImagen()).toEqual([true]);
-    expect(set).toHaveBeenCalledTimes(1);
+    // Imagen y Video se excluyen
+    expect(set.mock.calls.map(([ruta]) => ruta)).toEqual(["displayVisibleImagen/g1", "displayVisibleVideo/g1"]);
+    expect(set.mock.calls[1][1].visibleVideo).toBe(false);
   });
 
   it("encendida, al tocarlo la quita", () => {

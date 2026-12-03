@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { onValue, ref } from "firebase/database";
 import { database } from "../Firebase/Firebase";
 import { alineacionValida } from "../ControlDisplay/alineacionMensaje.js";
-import { fondoDeNodo } from "../Fondos/utilesFondo.js";
+import { fondoDeNodo, videoValido } from "../Fondos/utilesFondo.js";
 import { MEDIDAS_POR_DEFECTO, imagenesDeNodo, medidasDeTemplo } from "./utilesGuia.js";
 
 const INICIAL = {
@@ -23,7 +23,8 @@ const INICIAL = {
   fondoMensajePredica: null,
   fondoVersiculo: null,
   intervalo: 5000,
-  video: null,
+  // El video anotado (YouTube o fondo) y el oscurecido: ver videoValido.
+  video: videoValido(null),
 };
 
 // Lo último que se envió a la pantalla del templo, leído de los mismos nodos y
@@ -83,8 +84,7 @@ export function useEspejoTemplo(groupId) {
       }, sinError),
 
       onValue(ref(database, `displayVideo/${groupId}`), (foto) => {
-        const datos = foto.val();
-        if (datos?.videoId) poner({ video: datos });
+        poner({ video: videoValido(foto.val()) });
       }, sinError),
     ];
 

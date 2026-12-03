@@ -1,3 +1,4 @@
+import { origenDeImagen } from "./origenImagen.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { set } from "firebase/database";
@@ -44,7 +45,7 @@ describe("Imágenes del servicio", () => {
     expect(screen.queryByRole("region", { name: "Imágenes del servicio" })).toBeNull();
   });
 
-  it("la ✕ las quita todas del servicio, después de preguntar", async () => {
+  it("la papelera las quita todas del servicio, después de preguntar", async () => {
     const { app } = abrir();
     expect(screen.getByRole("region", { name: "Imágenes del servicio" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Vaciar las imágenes del servicio" }));
@@ -82,5 +83,19 @@ describe("Imágenes del servicio", () => {
       { imagenes: [{ id: "c", url: "u", name: "" }], updatedAt: "ahora" },
       { merge: true }
     );
+  });
+});
+
+describe("origen de las imágenes", () => {
+  it("distingue las de internet de las subidas", () => {
+    expect(origenDeImagen({ id: "pixabay-g1-9" })).toBe("internet");
+    expect(origenDeImagen({ id: "a1b2" })).toBe("equipo");
+  });
+
+  it("cada una lleva su icono y ningún nombre a la vista", () => {
+    abrir({ app: { imagenesHoy: [{ id: "pixabay-g1-9", url: "https://x.test/9.jpg", name: "pixabay-9.jpg" }, { id: "a1", url: "https://x.test/1.jpg", name: "foto.jpg" }] } });
+    const region = screen.getByRole("region", { name: "Imágenes del servicio" });
+    expect([...region.querySelectorAll("[data-distintivo]")].map((d) => d.dataset.distintivo)).toEqual(["internet", "equipo"]);
+    expect(region.textContent).not.toContain("foto.jpg");
   });
 });

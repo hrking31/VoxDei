@@ -4,7 +4,7 @@ import EscenaGuia from "../PantallaGuia/EscenaGuia.jsx";
 import { ESTILOS_POR_DEFECTO } from "../Estilos/EstilosProyeccion.js";
 import { MEDIDAS_POR_DEFECTO } from "../PantallaGuia/utilesGuia.js";
 
-const VIDEO = { tipo: "video", url: "https://x.test/v.mp4", miniatura: "https://x.test/v.jpg", oscuro: 40, oculto: false };
+const VIDEO = { tipo: "fondo", url: "https://x.test/v.mp4", miniatura: "https://x.test/v.jpg", oscuro: 40 };
 const TEXTO = { tipo: "mensaje", contenido: "Bienvenidos" };
 const dibujar = (props) => render(<EscenaGuia estilos={ESTILOS_POR_DEFECTO} medidas={MEDIDAS_POR_DEFECTO} {...props} />).container;
 

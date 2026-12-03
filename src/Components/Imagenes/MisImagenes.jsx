@@ -1,5 +1,7 @@
 import { REJILLA } from "./estilosCabina.js";
 import FotoConCarga from "./FotoConCarga.jsx";
+import Distintivo from "./Distintivo.jsx";
+import { origenDeImagen } from "./origenImagen.js";
 
 // Las imágenes guardadas: tocar una la proyecta. Mientras se elige algo
 // (`marcadas` = lista de id en orden; null si no), tocarlas las pone o las quita,
@@ -33,6 +35,7 @@ export default function MisImagenes({ imagenes, primeros, marcadas, paraEliminar
                 className={`block aspect-video w-full cursor-pointer overflow-hidden rounded-xl border-2 bg-app-negro ${borde}`}
               >
                 <FotoConCarga src={img.url} />
+                <Distintivo tipo={origenDeImagen(img)} className="absolute bottom-2 right-2" />
               </button>
 
               {alAire && (

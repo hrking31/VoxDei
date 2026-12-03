@@ -3,8 +3,7 @@ import { useAuth } from "../Context/AuthContext";
 import { useAppContext } from "../Context/AppContext";
 import { ESTILOS_POR_DEFECTO } from "../Estilos/EstilosProyeccion.js";
 import { useEspejoTemplo, useMedidasTemplo } from "./useEspejoTemplo.js";
-import { useFondoTemplo } from "../Fondos/useFondoTemplo.js";
-import { videoAlAire } from "../Fondos/utilesFondo.js";
+import { fondoAlAire } from "../Fondos/utilesFondo.js";
 import { fondoDePieza, imagenDeFondo, piezaDelCentro, seVeAlgo } from "./utilesGuia.js";
 
 // Lo que hay que saber para dibujar la mini pantalla del templo en cualquier
@@ -18,7 +17,6 @@ export function useMiniPantalla() {
   const { estilos: delContexto, visibleTitulo, visibleTexto, visibleTicker, visibleImagen, visibleVideo, visibleEspera, pantallaTemplo } = useAppContext();
   const espejo = useEspejoTemplo(userData?.groupId);
   const medidas = useMedidasTemplo(userData?.groupId);
-  const fondoTemplo = useFondoTemplo(userData?.groupId);
   const estilos = delContexto || ESTILOS_POR_DEFECTO;
   const [indice, setIndice] = useState(0);
 
@@ -46,14 +44,14 @@ export function useMiniPantalla() {
   // Las capas de fondo: el video de hoy y una imagen de fondo. Con la espera o el
   // video de YouTube, que ocupan la pantalla, el templo no las pinta.
   const ocupada = visibles.espera || (visibles.video && Boolean(espejo.video?.videoId));
-  const fondo = ocupada ? null : videoAlAire(fondoTemplo);
+  const fondo = ocupada ? null : fondoAlAire(espejo.video, visibles.video);
   const imagenDeLosBotones = imagenDeFondo(espejo, visibles, indice);
   // La imagen que la prédica puso detrás de esta pantalla va más al fondo todavía: se ve sola si
   // no hay video ni imagen de los botones, y con su propia sombra.
   const deLaPieza = fondoDePieza(espejo, visibles);
   const hayCapaDeBotones = Boolean(fondo) || Boolean(imagenDeLosBotones);
   const imagenFondo = imagenDeLosBotones ?? deLaPieza?.url ?? null;
-  const oscuro = !hayCapaDeBotones && deLaPieza ? deLaPieza.oscuro : fondoTemplo.oscuro;
+  const oscuro = !hayCapaDeBotones && deLaPieza ? deLaPieza.oscuro : espejo.video.oscuro;
   // Un fondo solo se ve aunque el texto esté apagado.
   const noSeVe = !seVeAlgo(centro, espejo, visibles) && !fondo;
 

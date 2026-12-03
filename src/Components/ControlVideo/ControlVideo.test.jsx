@@ -7,8 +7,15 @@ vi.mock("firebase/database", () => ({
   ref: vi.fn((_db, ruta) => ruta),
   set: vi.fn(),
   update: vi.fn(),
+  // Varias piezas leen el mismo nodo: a todas les llega.
   onValue: vi.fn((ruta, alRecibir) => {
-    oyentes[ruta] = alRecibir;
+    const anterior = ruta.startsWith("displayVideo/") ? oyentes[ruta] : null;
+    oyentes[ruta] = anterior
+      ? (foto) => {
+          anterior(foto);
+          alRecibir(foto);
+        }
+      : alRecibir;
     return () => {};
   }),
 }));
@@ -30,7 +37,7 @@ vi.mock("firebase/firestore", () => ({
 // El buscador de Pixabay tiene sus propias pruebas (Imagenes/BuscadorVideos.test.jsx).
 vi.mock("../Imagenes/BuscadorVideos.jsx", () => ({ default: () => <div data-buscador-videos>Buscador de videos de fondo</div> }));
 
-import { set } from "firebase/database";
+import { set, update } from "firebase/database";
 import { deleteObject } from "firebase/storage";
 import { addDoc, deleteDoc, setDoc } from "firebase/firestore";
 import ControlVideo from "./ControlVideo.jsx";
@@ -40,10 +47,10 @@ import { ESTILOS_POR_DEFECTO } from "../Estilos/EstilosProyeccion.js";
 const YOUTUBE = { id: "v1", data: () => ({ titulo: "Alabanza del domingo", videoId: "abc123xyz00" }) };
 const FONDO = { id: "pixabay-1", data: () => ({ url: "https://x.test/1.mp4", miniatura: "https://x.test/1.jpg", storagePath: "fondos/g1/pixabay-1.mp4", createdAt: { seconds: 1 } }) };
 
-const abrir = ({ role = "Pastor" } = {}) => {
+const abrir = ({ role = "Pastor", visibleVideo = false } = {}) => {
   const dibujo = montar(<ControlVideo />, {
     auth: { userData: { name: "Ana", role, groupId: "g1" } },
-    app: { isDesktop: false, estilos: ESTILOS_POR_DEFECTO, visibleVideo: false, setVisibleVideo: vi.fn(), visibleImagen: false, setVisibleImagen: vi.fn() },
+    app: { isDesktop: false, estilos: ESTILOS_POR_DEFECTO, visibleVideo, setVisibleVideo: vi.fn(), visibleImagen: false, setVisibleImagen: vi.fn() },
   });
   act(() => {
     oyentes["iglesias/g1/videos"]({ docs: [YOUTUBE] });
@@ -54,7 +61,12 @@ const abrir = ({ role = "Pastor" } = {}) => {
 };
 const pulsar = (nombre) => fireEvent.click(screen.getByRole("button", { name: nombre }));
 
-beforeEach(() => vi.clearAllMocks());
+const enPantalla = (datos) => act(() => oyentes["displayVideo/g1"]({ val: () => datos }));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  delete oyentes["displayVideo/g1"];
+});
 
 describe("Video", () => {
   it("ofrece sus cuatro opciones y junta los de YouTube y los de fondo", () => {
@@ -70,7 +82,27 @@ describe("Video", () => {
     expect(screen.getByRole("button", { name: "Proyectar video de fondo 1" })).toBeTruthy();
   });
 
-  it("solo el de YouTube lleva etiqueta, con su nombre", () => {
+  it("van en una sola cuadrícula, en el orden en que se guardaron y con su icono", () => {
+    abrir();
+    act(() => oyentes["iglesias/g1/videos"]({ docs: [{ id: "v1", data: () => ({ ...YOUTUBE.data(), createdAt: { seconds: 5 } }) }] }));
+    const cuadros = screen.getAllByRole("button", { name: /^Proyectar / });
+    expect(cuadros.map((b) => b.getAttribute("aria-label"))).toEqual(["Proyectar video de fondo 1", "Proyectar Alabanza del domingo"]);
+    expect(cuadros.map((b) => b.querySelector("[data-distintivo]").dataset.distintivo)).toEqual(["fondo", "youtube"]);
+    expect(screen.queryByRole("region", { name: "Fondos" })).toBeNull();
+  });
+
+  it("marca el de YouTube que está puesto aunque no se haya tocado aquí, con sus controles", () => {
+    abrir({ visibleVideo: true });
+    enPantalla({ tipo: "youtube", videoId: "abc123xyz00", titulo: "Alabanza del domingo", estado: "pausado", posicion: 65 });
+    expect(screen.getByRole("button", { name: "Proyectar Alabanza del domingo" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Proyectar video de fondo 1" }).getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByTitle("Mover el video").value).toBe("65");
+    expect(screen.getByRole("button", { name: "Reproducir" }).textContent).toBe("");
+    pulsar("Reproducir");
+    expect(update).toHaveBeenCalledWith("displayVideo/g1", expect.objectContaining({ estado: "reproduciendo", posicion: 65 }));
+  });
+
+  it("solo el de YouTube lleva nombre", () => {
     abrir();
     const etiquetas = document.querySelectorAll("[data-youtube]");
     expect(etiquetas).toHaveLength(1);
@@ -80,13 +112,14 @@ describe("Video", () => {
   it("tocar el de YouTube lo proyecta; sin turno, no", () => {
     abrir();
     pulsar("Proyectar Alabanza del domingo");
-    expect(set).toHaveBeenCalledWith("displayVideo/g1", expect.objectContaining({ videoId: "abc123xyz00", estado: "reproduciendo" }));
+    expect(update).toHaveBeenCalledWith("displayVideo/g1", expect.objectContaining({ tipo: "youtube", videoId: "abc123xyz00", estado: "reproduciendo" }));
   });
 
   it("sin turno no envía nada", () => {
     abrir({ role: "Operador" });
     pulsar("Proyectar Alabanza del domingo");
     expect(set).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
   });
 
   const escribir = (videoId, nombre) => {
@@ -142,14 +175,14 @@ describe("Video", () => {
 
   it("eliminar el que está de fondo lo quita de la pantalla y borra su archivo", async () => {
     abrir();
-    act(() => oyentes["displayFondo/g1"]?.({ val: () => ({ tipo: "video", url: "https://x.test/1.mp4", miniatura: "https://x.test/1.jpg", oscuro: 40 }) }));
+    enPantalla({ tipo: "fondo", url: "https://x.test/1.mp4", miniatura: "https://x.test/1.jpg", oscuro: 40 });
     pulsar("Eliminar videos");
     pulsar("Elegir: video de fondo 1");
     pulsar("Ver lo que llevas");
     pulsar("Eliminar");
     await waitFor(() => expect(deleteDoc).toHaveBeenCalledWith("iglesias/g1/fondos/pixabay-1"));
     expect(deleteObject).toHaveBeenCalledWith("fondos/g1/pixabay-1.mp4");
-    expect(set).toHaveBeenCalledWith("displayFondo/g1", expect.objectContaining({ tipo: "ninguno" }));
+    expect(update).toHaveBeenCalledWith("displayVideo/g1", expect.objectContaining({ tipo: "ninguno" }));
   });
 
   it("tocar la tarjeta de un servicio pone sus videos en el servicio", async () => {
@@ -160,6 +193,7 @@ describe("Video", () => {
     pulsar("Usar servicio: Domingo");
     await waitFor(() => expect(setDoc).toHaveBeenCalled());
     expect(setDoc.mock.calls[0][1].videos).toEqual([{ id: "v1", titulo: "Alabanza del domingo", videoId: "abc123xyz00" }]);
+    await waitFor(() => expect(setDoc.mock.calls.at(-1)[1].ordenVideos).toEqual(["youtube-v1"]));
   });
 
   it("«Buscar en internet» pone el buscador en el centro", () => {

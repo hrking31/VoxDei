@@ -67,8 +67,9 @@ describe("proyectarPieza: qué se escribe en la pantalla y en qué orden", () =>
 
   it("una imagen va por el canal de Imágenes y se enciende; con la imagen encendida, otro ítem la apaga primero", async () => {
     await proyectarPieza("g1", { tipo: "imagen", contenido: { url: "https://img/a.jpg" } });
-    expect(rutas()).toEqual(["displayImage/g1", "displayVisibleImagen/g1"]);
-    expect(fb.escrito[1].datos.visibleImagen).toBe(true);
+    // Imagen y Video se excluyen: de paso se esconde el video
+    expect(rutas()).toEqual(["displayImage/g1", "displayVisibleVideo/g1", "displayVisibleImagen/g1"]);
+    expect(fb.escrito[2].datos.visibleImagen).toBe(true);
     fb.escrito = [];
     await proyectarPieza("g1", { tipo: "mensaje", contenido: "Hola" }, { imagenEncendida: true });
     expect(rutas()).toEqual(["displayVisibleImagen/g1", "displayMessage/g1"]);
@@ -85,11 +86,13 @@ describe("proyectarPieza: qué se escribe en la pantalla y en qué orden", () =>
     await cambiarVisible("g1", "imagen", false);
     expect(fb.escrito.map((e) => [e.ruta, Object.values(e.datos)[0]])).toEqual([
       ["displayVisibleImagen/g1", true],
+      ["displayVisibleVideo/g1", false],
       ["displayVisibleImagen/g1", false],
       ["displayVisibleTitulo/g1", true],
       ["displayVisibleTexto/g1", false],
       ["displayVisibleTicker/g1", true],
       ["displayVisibleImagen/g1", true],
+      ["displayVisibleVideo/g1", false],
       ["displayVisibleImagen/g1", false],
     ]);
   });

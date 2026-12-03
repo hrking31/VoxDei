@@ -2,10 +2,10 @@ import { useState } from "react";
 import { useAppContext } from "../Context/AppContext";
 import { useAuth } from "../Context/AuthContext";
 import { useTurno } from "../Hooks/useTurno.js";
-import { useFondoTemplo } from "./useFondoTemplo.js";
+import { useVideoTemplo } from "./useVideoTemplo.js";
 import { cambiarOscuro } from "./accionesFondo.js";
 import { OSCURO_MAXIMO } from "./limitesFondos.js";
-import { videoAlAire } from "./utilesFondo.js";
+import { fondoAlAire } from "./utilesFondo.js";
 
 // «Oscurecer el fondo»: cuánta sombra lleva el video o la imagen de atrás cuando
 // hay texto encima, para que la letra se lea. Sin texto encima no se aplica: el
@@ -13,13 +13,13 @@ import { videoAlAire } from "./utilesFondo.js";
 // El fondo se elige con las miniaturas de Videos e Imágenes del servicio.
 export default function SelectorFondo() {
   const { userData } = useAuth();
-  const { visibleImagen, showNotif } = useAppContext();
+  const { visibleImagen, visibleVideo, showNotif } = useAppContext();
   const { exigirTurno } = useTurno();
-  const fondo = useFondoTemplo(userData.groupId);
+  const video = useVideoTemplo(userData.groupId);
   // Mientras se arrastra la barra solo cambia lo que se ve aquí; se envía al soltar.
   const [arrastre, setArrastre] = useState(null);
 
-  if (!videoAlAire(fondo) && !visibleImagen) return null;
+  if (!fondoAlAire(video, visibleVideo) && !visibleImagen) return null;
 
   const oscurecer = async (valor) => {
     setArrastre(null);
@@ -32,7 +32,7 @@ export default function SelectorFondo() {
     }
   };
 
-  const oscuro = arrastre ?? fondo.oscuro;
+  const oscuro = arrastre ?? video.oscuro;
 
   return (
     <section aria-label="Oscurecer el fondo" className="flex shrink-0 flex-col gap-1">

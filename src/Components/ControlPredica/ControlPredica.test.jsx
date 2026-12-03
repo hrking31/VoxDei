@@ -1896,7 +1896,13 @@ describe("Predicar", () => {
     expect(chip().textContent).toBe("Imagen");
     expect(chip().className).toContain("text-app-muted");
     fireEvent.click(chip());
-    await waitFor(() => expect(fb.proyectado).toEqual([expect.objectContaining({ ruta: "displayVisibleImagen/g1", datos: expect.objectContaining({ visibleImagen: true }) })]));
+    // Imagen y Video se excluyen: al encenderla se esconde el video
+    await waitFor(() =>
+      expect(fb.proyectado).toEqual([
+        expect.objectContaining({ ruta: "displayVisibleImagen/g1", datos: expect.objectContaining({ visibleImagen: true }) }),
+        expect.objectContaining({ ruta: "displayVisibleVideo/g1", datos: expect.objectContaining({ visibleVideo: false }) }),
+      ])
+    );
     cleanup();
 
     fb.proyectado = [];

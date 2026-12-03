@@ -38,8 +38,8 @@ describe("PantallaGuia", () => {
     abrir();
     expect(Object.keys(rtdb.oyentes).sort()).toEqual(
       // pantallaTemplo: la presencia de la ventana, de donde salen las medidas reales de la pantalla
-      // displayFondo: el fondo (video o imagen) que lleva la pantalla del templo
-      ["displayFondo/g1", "displayImage/g1", "displayMessage/g1", "displayTicker/g1", "displayTitulo/g1", "displayVersiculo/g1", "displayVideo/g1", "pantallaTemplo/g1"]
+      // displayVideo: el video (de YouTube o de fondo) y el oscurecido
+      ["displayImage/g1", "displayMessage/g1", "displayTicker/g1", "displayTitulo/g1", "displayVersiculo/g1", "displayVideo/g1", "pantallaTemplo/g1"]
     );
   });
 
@@ -66,27 +66,27 @@ describe("PantallaGuia", () => {
   });
 
   describe("con capas de fondo", () => {
-    const VIDEO = { tipo: "video", url: "https://x.test/v.mp4", miniatura: "https://x.test/v.jpg", oscuro: 40, oculto: false };
+    const VIDEO = { tipo: "fondo", url: "https://x.test/v.mp4", miniatura: "https://x.test/v.jpg", oscuro: 40 };
     const fotos = () => [...guia().querySelectorAll("[data-imagen-entera]")].map((i) => i.getAttribute("src"));
 
     it("el video de fondo se ve como su portada, aunque el texto esté apagado", () => {
-      abrir({ visibleTexto: false });
-      enviar("displayFondo", VIDEO);
+      abrir({ visibleTexto: false, visibleVideo: true });
+      enviar("displayVideo", VIDEO);
       expect(estado()).toBe("vivo");
       expect(guia().querySelector("[data-fondo] img").getAttribute("src")).toBe(VIDEO.miniatura);
     });
 
     it("un video escondido con el botón Video no se ve", () => {
       abrir({ visibleTexto: false });
-      enviar("displayFondo", { ...VIDEO, oculto: true });
+      enviar("displayVideo", VIDEO);
       expect(estado()).toBe("oculto");
       expect(guia().querySelector("[data-fondo]")).toBeNull();
     });
 
     it("con texto, el video va detrás y oscurecido, y el texto encima", () => {
-      abrir({ visibleTexto: true });
+      abrir({ visibleTexto: true, visibleVideo: true });
       enviar("displayMessage", { text: "Bienvenidos", display: "mensaje" });
-      enviar("displayFondo", VIDEO);
+      enviar("displayVideo", VIDEO);
       expect(guia().querySelector("[data-fondo]")).not.toBeNull();
       expect(guia().querySelector("[data-oscuro]").style.opacity).toBe("0.4");
       expect(guia().textContent).toContain("Bienvenidos");
@@ -184,13 +184,6 @@ describe("PantallaGuia", () => {
     expect(clases).toContain("overflow-x-clip");
     // Lo de debajo se encoge para caber, en vez de empujar la columna
     expect(guia().querySelector("[data-acciones-guia]").className).toContain("min-h-0");
-  });
-
-  it("pierde su relleno de abajo mientras lleve una barra pegada al borde (data-barra-capitulos)", () => {
-    abrir();
-    const clases = guia().className;
-    expect(clases).toContain("p-5");
-    expect(clases).toContain("has-[[data-barra-capitulos]]:pb-0");
   });
 
   it("no lleva la etiqueta «En vivo» / «Oculto» arriba", () => {

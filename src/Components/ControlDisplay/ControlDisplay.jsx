@@ -21,7 +21,7 @@ import { alineacionValida, bloqueDeMensaje } from "./alineacionMensaje.js";
 import ResumenPuntos from "./ResumenPuntos.jsx";
 import ImagenCompleta from "./ImagenCompleta.jsx";
 import FondoPantalla, { CapaOscura } from "../Fondos/FondoPantalla.jsx";
-import { fondoDeNodo, fondoValido, videoAlAire } from "../Fondos/utilesFondo.js";
+import { fondoAlAire, fondoDeNodo, videoValido } from "../Fondos/utilesFondo.js";
 import TextoAjustado from "./TextoAjustado.jsx";
 import { usePresenciaPantalla } from "../PantallaTemplo/usePresenciaPantalla.js";
 
@@ -44,8 +44,6 @@ export default function DisplayView() {
   // posición que se está mostrando.
   const [imagenes, setImagenes] = useState([]);
   const [intervaloImagen, setIntervaloImagen] = useState(5000);
-  // Video de fondo (el elegido, si se ve, y cuánto se oscurece el fondo con texto encima).
-  const [fondo, setFondo] = useState(() => fondoValido(null));
   // «pieza»: la imagen ocupa la pantalla y tapa el texto (las de una prédica). Si no,
   // es una capa de fondo y el texto, si está encendido, va encima.
   const [imagenEsPieza, setImagenEsPieza] = useState(false);
@@ -54,8 +52,10 @@ export default function DisplayView() {
   const [fondoMensajePredica, setFondoMensajePredica] = useState(null);
   const [fondoVersiculo, setFondoVersiculo] = useState(null);
   const [indiceImagen, setIndiceImagen] = useState(0);
-  // Video de YouTube: la orden que llega del panel y el reproductor
-  const [video, setVideo] = useState(null);
+  // El video puesto (de YouTube o de fondo) con la última orden del panel, y
+  // cuánto se oscurece el fondo con texto encima.
+  const [video, setVideo] = useState(() => videoValido(null));
+  const youTube = video.tipo === "youtube" ? video : null;
   const [apiVideoLista, setApiVideoLista] = useState(false);
   // El navegador no deja sonar un video hasta que alguien toca la pantalla.
   // El botón de pantalla completa cuenta como ese toque.
@@ -263,35 +263,21 @@ export default function DisplayView() {
     return () => unsubscribe();
   }, [groupId, reintento, alCortarse]);
 
-  // Display Fondo
-  useEffect(() => {
-    const fondoRef = ref(database, `displayFondo/${groupId}`);
-    const unsubscribe = onValue(fondoRef, (snapshot) => setFondo(fondoValido(snapshot.val())), alCortarse);
-    return () => unsubscribe();
-  }, [groupId, reintento, alCortarse]);
-
   // Display Video
   useEffect(() => {
     const videoRef = ref(database, `displayVideo/${groupId}`);
-    const unsubscribe = onValue(
-      videoRef,
-      (snapshot) => {
-        const data = snapshot.val();
-        if (data?.videoId) setVideo(data);
-      },
-      alCortarse
-    );
+    const unsubscribe = onValue(videoRef, (snapshot) => setVideo(videoValido(snapshot.val())), alCortarse);
     return () => unsubscribe();
   }, [groupId, reintento, alCortarse]);
 
   // El reproductor de YouTube se carga solo cuando hace falta
   useEffect(() => {
-    if (!video?.videoId || !visibleVideo || apiVideoLista) return;
+    if (!youTube || !visibleVideo || apiVideoLista) return;
 
     cargarApiYouTube()
       .then(() => setApiVideoLista(true))
       .catch((error) => console.error("Reproductor de YouTube:", error));
-  }, [video?.videoId, visibleVideo, apiVideoLista]);
+  }, [youTube, visibleVideo, apiVideoLista]);
 
   // Lleva el reproductor al punto que indica el panel.
   //
@@ -328,7 +314,7 @@ export default function DisplayView() {
 
   // Crear el reproductor la primera vez y obedecer las órdenes siguientes
   useEffect(() => {
-    if (!apiVideoLista || !visibleVideo || !video?.videoId) return;
+    if (!apiVideoLista || !visibleVideo || video.tipo !== "youtube") return;
 
     if (reproductor.current) {
       aplicarOrden(reproductor.current, video);
@@ -359,6 +345,12 @@ export default function DisplayView() {
     });
   }, [apiVideoLista, visibleVideo, video, audioPermitido, aplicarOrden]);
 
+  // Escondido o reemplazado por un video de fondo, YouTube no debe seguir sonando.
+  useEffect(() => {
+    if (visibleVideo && video.tipo === "youtube") return;
+    reproductor.current?.pauseVideo?.();
+  }, [visibleVideo, video]);
+
   // Pasar las imágenes del carrusel
   useEffect(() => {
     if (!visibleImagen || imagenes.length <= 1) return;
@@ -374,11 +366,11 @@ export default function DisplayView() {
   // La pantalla de espera manda sobre todo lo del centro (video, imagen,
   // texto) y sobre el título; el ticker sigue a su aire.
   const enEspera = Boolean(visibleEspera);
-  const hayVideo = Boolean(visibleVideo && video?.videoId) && !enEspera;
+  const hayVideo = Boolean(visibleVideo && youTube) && !enEspera;
   const hayImagen = Boolean(visibleImagen && imagenActual) && !enEspera && !hayVideo;
-  // Capas de fondo: el video de «Videos de hoy» y la imagen (Imagen y Video se
+  // Capas de fondo: el video de fondo y la imagen (Imagen y Video se
   // excluyen, así que casi nunca hay las dos). Con texto encima se oscurecen.
-  const videoFondo = !enEspera && !hayVideo ? videoAlAire(fondo) : null;
+  const videoFondo = enEspera ? null : fondoAlAire(video, visibleVideo);
   // Solo una imagen que es pieza (la de una prédica) tapa el texto; la de fondo, no.
   const imagenTapaTexto = hayImagen && imagenEsPieza;
   const hayTexto = Boolean(visibleTexto) && !enEspera && !hayVideo && !imagenTapaTexto;
@@ -450,7 +442,7 @@ export default function DisplayView() {
         />
       )}
       {/* Con texto encima, el fondo se oscurece para que la letra se lea. */}
-      {hayFondo && hayTexto && <CapaOscura valor={fondo.oscuro} />}
+      {hayFondo && hayTexto && <CapaOscura valor={video.oscuro} />}
 
       {/* CONTENEDOR PRINCIPAL
           El relleno es el margen de seguridad: muchos proyectores recortan los

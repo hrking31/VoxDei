@@ -7,8 +7,8 @@ vi.mock("firebase/database", () => ({ ref: vi.fn(), set: vi.fn(), update: vi.fn(
 vi.mock("../FuncionesControlPredica/FuncionesControlPredica", () => ({ obtenerVersiculo: vi.fn() }));
 vi.mock("../Biblia/elegirBiblia", () => ({ guardarVersionBiblia: vi.fn() }));
 // El selector de fondo lee Firestore; tiene sus propias pruebas (Fondos/Fondos.test.jsx).
-vi.mock("../Fondos/SelectorFondo.jsx", () => ({ default: () => null }));
-vi.mock("../Fondos/VideosHoy.jsx", () => ({ default: () => null }));
+vi.mock("../Fondos/SelectorFondo.jsx", () => ({ default: () => <div data-oscurecer /> }));
+vi.mock("../Fondos/VideosHoy.jsx", () => ({ default: ({ vacio }) => vacio }));
 
 import ControlVersiculo from "./ControlVersiculo.jsx";
 import { obtenerVersiculo } from "../FuncionesControlPredica/FuncionesControlPredica";
@@ -96,11 +96,32 @@ describe("ControlVersiculo: dónde van los botones", () => {
     expect(container.querySelector("[data-abrir-libros]")).not.toBeNull();
   });
 
-  it("debajo de la pantalla van primero los de visibilidad, luego la Biblia y los libros", () => {
+  it("la columna muestra una cosa a la vez: versículos, imágenes o videos", () => {
+    const ranura = nuevaRanura();
+    abrir({ ranura });
+    const derecha = within(ranura);
+    const grupo = within(derecha.getByRole("group", { name: "Qué muestra la columna" }));
+    const versiculos = () => ranura.querySelector("[data-vista-versiculos]").className;
+    expect(grupo.getByRole("button", { name: "Versículos" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(grupo.getByRole("button", { name: "Imágenes" }));
+    expect(derecha.getByText("No hay imágenes en el servicio.")).toBeTruthy();
+    expect(versiculos()).toBe("hidden");
+    expect(ranura.querySelector("[data-oscurecer]")).not.toBeNull();
+    fireEvent.click(grupo.getByRole("button", { name: "Videos" }));
+    expect(derecha.getByText("No hay videos en el servicio.")).toBeTruthy();
+    expect(derecha.queryByText("No hay imágenes en el servicio.")).toBeNull();
+    fireEvent.click(grupo.getByRole("button", { name: "Versículos" }));
+    expect(versiculos()).not.toBe("hidden");
+    expect(ranura.querySelector("[data-oscurecer]")).toBeNull();
+  });
+
+  it("debajo de la pantalla van primero los de visibilidad, luego el selector, la Biblia y los libros", () => {
     const ranura = nuevaRanura();
     abrir({ ranura });
     const bloque = ranura.querySelector("[data-botones-biblia]");
-    const [visibilidad, biblia, libros] = [...bloque.children];
+    const [visibilidad, selector, vistaVersiculos] = [...bloque.children];
+    expect(selector.getAttribute("aria-label")).toBe("Qué muestra la columna");
+    const [biblia, libros] = [...vistaVersiculos.children];
     expect(visibilidad.hasAttribute("data-botones-visibilidad")).toBe(true);
     expect(visibilidad.querySelectorAll("button")).toHaveLength(6);
     expect(within(biblia).getByRole("button", { name: "RVR1960" })).toBeTruthy();
@@ -149,8 +170,11 @@ describe("ControlVersiculo: dónde van los botones", () => {
     fireEvent.click(boton);
     expect(app.setVisibleImagen).toHaveBeenCalledWith(true);
     expect(app.setVisibleTexto).not.toHaveBeenCalled();
-    expect(set).toHaveBeenCalledTimes(1);
-    expect(set.mock.calls[0][1]).toMatchObject({ visibleImagen: true });
+    // Imagen y Video se excluyen: al encenderla se esconde el video
+    expect(set.mock.calls.map(([, datos]) => datos)).toEqual([
+      expect.objectContaining({ visibleImagen: true }),
+      expect.objectContaining({ visibleVideo: false }),
+    ]);
   });
 
   it("encendida va en azul y al tocarla la quita", () => {
@@ -234,7 +258,7 @@ describe("ControlVersiculo: dónde van los botones", () => {
     for (const boton of grupo.querySelectorAll("button")) expect(boton.className).toContain("min-w-0");
   });
 
-  it("en el computador, con guía, no hay encabezado arriba: la barra de capítulos y los botones van a la derecha", () => {
+  it("en el computador, con guía, no hay encabezado arriba: los libros y los botones van a la derecha", () => {
     const ranura = nuevaRanura();
     const { container } = abrir({ ranura });
     expect(container.querySelector(".sticky")).toBeNull();
@@ -259,43 +283,14 @@ describe("ControlVersiculo: dónde van los botones", () => {
     expect(container.firstElementChild.className).toContain("flex-col");
   });
 
-  it("la barra de capítulos va en la parte de abajo de la columna, solo con un capítulo abierto", () => {
-    obtenerVersiculo.mockClear();
-    obtenerVersiculo.mockResolvedValue(null);
-    const ranura = nuevaRanura();
-    abrir({ ranura });
-    const bloque = ranura.querySelector("[data-botones-biblia]");
-    // Sin capítulo abierto no hay barra
-    expect(bloque.querySelector("[data-barra-capitulos]")).toBeNull();
-    fireEvent.click(within(ranura).getByRole("button", { name: "Génesis" }));
-    fireEvent.click(within(ranura).getByRole("button", { name: "Capítulo 2" }));
-    const barra = bloque.querySelector("[data-barra-capitulos]");
-    expect(barra).not.toBeNull();
-    // Es lo último de la columna, pegada abajo
-    expect(bloque.lastElementChild).toBe(barra);
-    expect(barra.className).toContain("sticky");
-    expect(barra.className).toContain("bottom-0");
-    expect(barra.className).toContain("mt-auto");
-    // Pegada al borde de abajo: sin el relleno de 20 px que dejaba un hueco en blanco
-    expect(barra.className).toContain("pb-1.5");
-    expect(barra.className).not.toContain("pb-5");
-    // Llega al borde sin margen negativo: es la columna la que pierde su relleno de abajo
-    expect(barra.className).not.toContain("-mb-5");
-    // Con todos los capítulos del libro, y el abierto marcado
-    expect(within(barra).getByText("Génesis 1")).toBeTruthy();
-    expect(within(barra).getByText("Génesis 2").className).toContain("font-semibold");
-    expect(within(barra).getByText("Génesis 3").className).not.toContain("font-semibold");
-  });
-
-  it("tocar un capítulo de la barra de abajo lo lee", () => {
-    obtenerVersiculo.mockClear();
+  it("en el computador la columna no lleva fila de capítulos, ni con un capítulo abierto", () => {
     obtenerVersiculo.mockResolvedValue(null);
     const ranura = nuevaRanura();
     abrir({ ranura });
     fireEvent.click(within(ranura).getByRole("button", { name: "Génesis" }));
     fireEvent.click(within(ranura).getByRole("button", { name: "Capítulo 2" }));
-    fireEvent.click(within(ranura).getByText("Génesis 4"));
-    expect(obtenerVersiculo).toHaveBeenLastCalledWith("GEN", 4, 1, "capitulo", expect.any(Function), "RVR1960");
+    expect(ranura.querySelector("[data-barra-capitulos]")).toBeNull();
+    expect(within(ranura).queryByText("Génesis 3")).toBeNull();
   });
 
   it("en el computador solo se desplaza el texto de los versículos, no la página", () => {
@@ -664,11 +659,9 @@ describe("ControlVersiculo en el computador: el versículo elegido", () => {
   }
   const verso = (container, n) => container.querySelector(`[data-versiculo="${n}"]`);
 
-  it("sin cinta de versículos: ni abajo ni al lado; abajo va la barra de capítulos", async () => {
-    const { ranura } = await conCapituloEnColumna();
+  it("sin cinta de versículos: ni abajo ni al lado", async () => {
+    await conCapituloEnColumna();
     expect(document.querySelector("[data-cinta-versiculos]")).toBeNull();
-    const bar = ranura.querySelector("[data-barra-capitulos]");
-    expect(within(bar).getByText("S. Juan 5")).toBeTruthy();
   });
 
   it("elegir un versículo en la cuadrícula lleva ahí y la cuadrícula vuelve a la lista de libros", async () => {

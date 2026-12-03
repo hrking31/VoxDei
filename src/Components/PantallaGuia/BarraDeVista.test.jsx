@@ -105,7 +105,11 @@ describe.each(VISTAS)("columna derecha en $nombre", (vista) => {
     set.mockClear();
     fireEvent.click(ranura.querySelector('[data-visible="imagen"]'));
     expect(app.setVisibleImagen).toHaveBeenCalledWith(true);
-    expect(escrito()).toEqual([["displayVisibleImagen/g1", true]]);
+    // Imagen y Video se excluyen
+    expect(escrito()).toEqual([
+      ["displayVisibleImagen/g1", true],
+      ["displayVisibleVideo/g1", false],
+    ]);
   });
 
   it("en el celular no usa la columna", () => {
@@ -134,12 +138,10 @@ describe("lo propio de cada vista", () => {
     expect(within(container).queryByTitle("Mostrar la imagen en la pantalla")).toBeNull();
   });
 
-  it("Video muestra y quita el video desde la columna", () => {
-    const { ranura, app } = abrir(vista("Video"));
-    set.mockClear();
-    fireEvent.click(within(ranura).getByRole("button", { name: "Mostrar el video" }));
-    expect(app.setVisibleVideo).toHaveBeenCalledWith(true);
-    expect(escrito()).toEqual([["displayVisibleVideo/g1", true]]);
+  it("Video tiene un solo botón de video en la columna", () => {
+    const { ranura } = abrir(vista("Video"), { app: { visibleVideo: true } });
+    const nombres = within(ranura).getAllByRole("button").map((b) => b.textContent);
+    expect(nombres.filter((nombre) => /video/i.test(nombre))).toEqual(["Video"]);
   });
 
   it("la lista de canciones conserva «+ Canciones» junto al buscador", () => {
@@ -170,6 +172,7 @@ describe("Ocultar y Mostrar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mostrar" }));
     expect(escrito()).toEqual([
       ["displayVisibleImagen/g1", true],
+      ["displayVisibleVideo/g1", false],
       ["displayVisibleTicker/g1", true],
     ]);
   });

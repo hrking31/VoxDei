@@ -1,10 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
-import { ref, set } from "firebase/database";
+import { useState, useEffect } from "react";
 import { addDoc, deleteDoc, onSnapshot, serverTimestamp } from "firebase/firestore";
 import { ref as storageRef, deleteObject } from "firebase/storage";
 import { httpsCallable } from "firebase/functions";
-import { CalendarDaysIcon, GlobeAltIcon, LinkIcon, PauseIcon, PlayIcon, TrashIcon, VideoCameraIcon } from "@heroicons/react/24/solid";
-import { database, storage, functions } from "../Firebase/Firebase";
+import { CalendarDaysIcon, GlobeAltIcon, LinkIcon, PauseIcon, PlayIcon, TrashIcon } from "@heroicons/react/24/solid";
+import { storage, functions } from "../Firebase/Firebase";
 import { colIglesia, docIglesia, FONDOS, VIDEOS } from "../Firebase/RutasIglesia";
 import { idDeYouTube } from "../Video/YouTube";
 import GaleriaVideos from "../Video/GaleriaVideos.jsx";
@@ -32,21 +31,21 @@ import {
   borrarLista,
   guardarBorrador,
   guardarLista,
+  guardarOrdenDeVideos,
   guardarVideosDelServicio,
   mover,
   useBorrador,
   useListas,
   useVideosDelServicio,
 } from "../Servicio/listas.js";
-import { elementoFondo, elementoYouTube } from "../Servicio/elementosVideo.js";
+import { claveDe, galeriaDeVideos } from "../Servicio/elementosVideo.js";
 import DosColumnas from "../TextoProyectable/DosColumnas.jsx";
 import SelectorFondo from "../Fondos/SelectorFondo.jsx";
 import VideosHoy from "../Fondos/VideosHoy.jsx";
 import { useFondosVideo } from "../Fondos/useFondosVideo.js";
-import { useFondoTemplo } from "../Fondos/useFondoTemplo.js";
-import { marcarParaHoy, ponerVideo, quitarVideo } from "../Fondos/accionesFondo.js";
-import { videoAlAire } from "../Fondos/utilesFondo.js";
-import { apagarImagen } from "../Predica/accionesPredica.js";
+import { useVideoEnPantalla } from "../Fondos/useVideoEnPantalla.js";
+import { marcarParaHoy, ordenarYouTube, quitarVideo } from "../Fondos/accionesFondo.js";
+import { esElVideo, posicionActual } from "../Fondos/utilesFondo.js";
 
 const OPCIONES = [
   ["servicio", "Crear servicio", CalendarDaysIcon],
@@ -54,9 +53,6 @@ const OPCIONES = [
   ["internet", "Buscar en internet", GlobeAltIcon],
   ["eliminar", "Eliminar videos", TrashIcon],
 ];
-
-// Cómo se distingue un video entre los de YouTube y los de fondo
-const claveDe = (video) => `${video.clase}-${video.id}`;
 
 // Convierte segundos a m:ss
 const enMinutos = (segundos) => {
@@ -68,7 +64,7 @@ const enMinutos = (segundos) => {
 
 export default function ControlVideo() {
   const { userData } = useAuth();
-  const { visibleVideo, setVisibleVideo, setVisibleImagen, showNotif, confirmAction } = useAppContext();
+  const { showNotif, confirmAction } = useAppContext();
 
   // Solo quien tiene el turno del cronograma (o un pastor) envía a la pantalla.
   // Guardar y borrar videos sí se puede siempre: es preparar, no proyectar.
@@ -78,7 +74,7 @@ export default function ControlVideo() {
   // Los enlaces de YouTube guardados; null mientras cargan
   const [videos, setVideos] = useState(null);
   const fondos = useFondosVideo(userData.groupId);
-  const fondo = useFondoTemplo(userData.groupId);
+  const pantalla = useVideoEnPantalla();
   const listas = useListas(userData.groupId, "videos");
   const borrador = useBorrador(userData.groupId, "videos");
   const delServicio = useVideosDelServicio(userData.groupId);
@@ -97,9 +93,10 @@ export default function ControlVideo() {
   const [porEliminar, setPorEliminar] = useState([]);
   const [eliminando, setEliminando] = useState(null);
 
-  const [enPantalla, setEnPantalla] = useState(null);
-  const [reproduciendo, setReproduciendo] = useState(false);
-  const [posicion, setPosicion] = useState(0);
+  // El video de YouTube que está puesto, leído de la pantalla
+  const enPantalla = pantalla.video.tipo === "youtube" ? pantalla.video : null;
+  const reproduciendo = enPantalla?.estado === "reproduciendo";
+  const posicion = enPantalla?.posicion ?? 0;
 
   // Lista de videos guardados de la iglesia
   useEffect(() => {
@@ -108,10 +105,7 @@ export default function ControlVideo() {
     const unsubscribe = onSnapshot(
       colIglesia(userData.groupId, VIDEOS),
       (snapshot) => {
-        const data = snapshot.docs
-          .map((documento) => ({ id: documento.id, ...documento.data() }))
-          .sort((a, b) => String(a.titulo).localeCompare(String(b.titulo)));
-        setVideos(data);
+        setVideos(snapshot.docs.map((documento) => ({ id: documento.id, ...documento.data() })));
       },
       (error) => {
         console.error("Error al cargar los videos:", error);
@@ -124,106 +118,18 @@ export default function ControlVideo() {
   }, [userData?.groupId]);
 
   // YouTube y fondos, juntos
-  const galeria = [...(videos ?? []).map(elementoYouTube), ...fondos.map(elementoFondo)].map((video) => ({ ...video, clave: claveDe(video) }));
+  const galeria = galeriaDeVideos(videos ?? [], fondos).map((video) => ({ ...video, clave: claveDe(video) }));
 
-  // Manda una orden a la pantalla. La marca de tiempo permite al proyector
-  // calcular el desfase si la orden llega con retraso.
-  const enviarOrden = useCallback(
-    (datos) => {
-      set(ref(database, `displayVideo/${userData.groupId}`), {
-        fuente: "youtube",
-        marcaTiempo: Date.now(),
-        ...datos,
-      });
-    },
-    [userData?.groupId]
-  );
-
-  const encenderVideo = (estado) => {
-    if (!exigirTurno()) return;
-    const nuevoEstado = estado ?? !visibleVideo;
-    setVisibleVideo(nuevoEstado);
-
-    set(ref(database, `displayVisibleVideo/${userData.groupId}`), {
-      visibleVideo: nuevoEstado,
-      timestamp: Date.now(),
-    });
-  };
-
-  // Mandar el video de YouTube a la pantalla y arrancarlo
-  const proyectar = (video) => {
-    if (!exigirTurno()) return;
-    setEnPantalla(video);
-    setPosicion(0);
-    setReproduciendo(true);
-
-    enviarOrden({
-      videoId: video.videoId,
-      titulo: video.titulo,
-      estado: "reproduciendo",
-      posicion: 0,
-    });
-
-    encenderVideo(true);
-    showNotif("success", video.titulo);
-  };
-
-  // Los de YouTube se manejan con los controles de esta sección; tocar el que está
-  // en pantalla lo quita. También lo usan los de la columna derecha.
-  const youTube = {
-    estaAlAire: (video) => Boolean(visibleVideo) && enPantalla?.videoId === video.videoId,
-    alProyectar: (video) => (youTube.estaAlAire(video) ? encenderVideo(false) : proyectar(video)),
-  };
-
-  const fondoAlAire = (video) => videoAlAire(fondo)?.url === video.url;
-  const estaAlAire = (video) => (video.clase === "fondo" ? fondoAlAire(video) : youTube.estaAlAire(video));
-
-  // Un video de fondo queda en bucle detrás del texto; tocarlo otra vez lo quita.
-  const alternarFondo = async (video) => {
-    if (!exigirTurno()) return;
-    try {
-      if (fondoAlAire(video)) {
-        await quitarVideo(userData.groupId, fondo.oscuro);
-        return;
-      }
-      // Imagen y Video se excluyen
-      setVisibleImagen(false);
-      await apagarImagen(userData.groupId);
-      await ponerVideo(userData.groupId, { url: video.url, miniatura: video.miniatura, oscuro: fondo.oscuro });
-    } catch (error) {
-      console.error("Error al proyectar el video:", error);
-      showNotif("error", "Error al proyectar el video");
-    }
-  };
-
-  const tocarVideo = (video) =>
-    video.clase === "fondo" ? alternarFondo(video) : youTube.alProyectar({ id: video.id, titulo: video.nombre, videoId: video.videoId });
+  const tocarVideo = (video) => pantalla.tocar({ ...video, titulo: video.nombre });
 
   const alternarReproduccion = () => {
     if (!enPantalla || !exigirTurno()) return;
-
-    const nuevoEstado = !reproduciendo;
-    setReproduciendo(nuevoEstado);
-
-    enviarOrden({
-      videoId: enPantalla.videoId,
-      titulo: enPantalla.titulo,
-      estado: nuevoEstado ? "reproduciendo" : "pausado",
-      posicion,
-    });
+    ordenarYouTube(userData.groupId, { estado: reproduciendo ? "pausado" : "reproduciendo", posicion: posicionActual(enPantalla) });
   };
 
   const moverA = (segundos) => {
     if (!enPantalla || !exigirTurno()) return;
-
-    setPosicion(segundos);
-
-    enviarOrden({
-      videoId: enPantalla.videoId,
-      titulo: enPantalla.titulo,
-      estado: reproduciendo ? "reproduciendo" : "pausado",
-      posicion: segundos,
-    });
+    ordenarYouTube(userData.groupId, { estado: enPantalla.estado, posicion: segundos });
   };
 
   // Preparar, guardar y borrar no tocan la pantalla, así que no piden turno.
@@ -348,16 +254,12 @@ export default function ControlVideo() {
   };
 
   const borrarVideo = async (video) => {
+    // Un video que se borra no puede seguir puesto en la pantalla.
+    if (esElVideo(pantalla.video, video)) await quitarVideo(userData.groupId);
     if (video.clase === "youtube") {
       await deleteDoc(docIglesia(userData.groupId, VIDEOS, video.id));
-      if (enPantalla?.id === video.id) {
-        setEnPantalla(null);
-        setReproduciendo(false);
-      }
       return;
     }
-    // Un video que se borra no puede seguir de fondo: la pantalla quedaría negra.
-    if (fondo.url === video.url) await quitarVideo(userData.groupId, fondo.oscuro);
     const ficha = fondos.find((f) => f.id === video.id);
     // El archivo puede no existir ya; eso no debe impedir borrar la ficha.
     if (ficha?.storagePath) {
@@ -374,8 +276,8 @@ export default function ControlVideo() {
     const total = elegidosParaEliminar.length;
     const cuales = total === 1 ? "este video" : `estos ${total} videos`;
     if (!(await confirmAction(`¿Eliminar definitivamente ${cuales}?`))) return;
-    // Quitar de la pantalla el que está de fondo sí pide turno.
-    if (elegidosParaEliminar.some((v) => v.clase === "fondo" && v.url === fondo.url) && !exigirTurno()) return;
+    // Quitar de la pantalla el que está puesto sí pide turno.
+    if (elegidosParaEliminar.some((v) => esElVideo(pantalla.video, v)) && !exigirTurno()) return;
 
     const borrados = new Set();
     try {
@@ -428,6 +330,7 @@ export default function ControlVideo() {
       );
       const suyos = new Set(elementos.filter((e) => e.clase === "fondo").map((e) => e.id));
       await Promise.all(fondos.filter((f) => Boolean(f.hoy) !== suyos.has(f.id)).map((f) => marcarParaHoy(userData.groupId, f.id, suyos.has(f.id))));
+      await guardarOrdenDeVideos(userData.groupId, elementos.map(claveDe));
     });
     if (hecho) showNotif("success", `«${lista.nombre}» está en el servicio`);
   };
@@ -493,16 +396,14 @@ export default function ControlVideo() {
   // Pausar y mover el video de YouTube: en el computador, en la columna derecha
   const controlesReproduccion = enPantalla && (
     <div className="flex items-center gap-2">
-      <button type="button" onClick={alternarReproduccion} className="flex items-center gap-1 rounded-xl bg-app-main px-4 py-2 font-bold text-app-cabina">
-        {reproduciendo ? (
-          <>
-            <PauseIcon className="h-5 w-5" /> Pausar
-          </>
-        ) : (
-          <>
-            <PlayIcon className="h-5 w-5" /> Reproducir
-          </>
-        )}
+      <button
+        type="button"
+        onClick={alternarReproduccion}
+        aria-label={reproduciendo ? "Pausar" : "Reproducir"}
+        title={reproduciendo ? "Pausar" : "Reproducir"}
+        className="flex h-10 w-12 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-app-main text-app-cabina"
+      >
+        {reproduciendo ? <PauseIcon className="h-5 w-5" aria-hidden="true" /> : <PlayIcon className="h-5 w-5" aria-hidden="true" />}
       </button>
       <input
         type="range"
@@ -515,23 +416,6 @@ export default function ControlVideo() {
         title="Mover el video"
       />
       <span className="w-12 text-right text-xs text-app-muted">{enMinutos(posicion)}</span>
-    </div>
-  );
-
-  const controlesVideo = (
-    <div data-controles-video className="flex flex-col gap-2">
-      <button
-        type="button"
-        onClick={() => encenderVideo()}
-        aria-pressed={Boolean(visibleVideo)}
-        className={`flex h-10 items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition ${
-          visibleVideo ? "border-app-main bg-app-main/10 text-app-main" : "border-app-border text-app-muted"
-        }`}
-      >
-        <VideoCameraIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-        {visibleVideo ? "Quitar el video" : "Mostrar el video"}
-      </button>
-      {controlesReproduccion}
     </div>
   );
 
@@ -590,7 +474,7 @@ export default function ControlVideo() {
           primeros={accesos}
           marcadas={marcadas}
           paraEliminar={opcion === "eliminar"}
-          estaAlAire={estaAlAire}
+          estaAlAire={pantalla.estaAlAire}
           alProyectar={tocarVideo}
           alMarcar={marcar}
         />
@@ -618,17 +502,17 @@ export default function ControlVideo() {
               <MiniPantalla />
               <BotonesTemplo />
               <SelectorFondo />
-              {controlesVideo}
+              {controlesReproduccion}
             </div>
           </section>
           <div className="flex flex-1 flex-col">{centro}</div>
           {(enBandeja || hayServicio) && (
-            <BandejaHoy titulo={enBandeja ? "Ver lo que llevas" : "Servicio"}>{enBandeja ?? <VideosHoy youTube={youTube} />}</BandejaHoy>
+            <BandejaHoy titulo={enBandeja ? "Ver lo que llevas" : "Servicio"}>{enBandeja ?? <VideosHoy />}</BandejaHoy>
           )}
         </>
       )}
 
-      {enGuia && <BarraDeVista youTube={youTube}>{controlesVideo}</BarraDeVista>}
+      {enGuia && <BarraDeVista>{controlesReproduccion}</BarraDeVista>}
     </div>
   );
 }

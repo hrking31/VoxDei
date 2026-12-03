@@ -58,6 +58,10 @@ const NINGUNO = [];
 export const useVideosDelServicio = (groupId) => useDelRepertorio(groupId, "videos") ?? NINGUNO;
 export const guardarVideosDelServicio = (groupId, videos) => guardarEnRepertorio(groupId, "videos", videos);
 
+// El orden en que se armó el servicio, mezclando YouTube y fondos (claves).
+export const useOrdenDeVideos = (groupId) => useDelRepertorio(groupId, "ordenVideos") ?? NINGUNO;
+export const guardarOrdenDeVideos = (groupId, claves) => guardarEnRepertorio(groupId, "ordenVideos", claves);
+
 // Lo que se está preparando en la barra izquierda: { elementos, editando }, con
 // `editando` = { id, nombre } cuando se corrige un servicio ya guardado. No toca
 // lo que está en el servicio. `medio`: "imagenes" o "videos".

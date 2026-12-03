@@ -70,14 +70,14 @@ describe("ControlDisplay: el fondo que una prédica puso a su pantalla", () => {
 });
 
 describe("ControlDisplay: capas de fondo (video e imagen) y texto encima", () => {
-  const VIDEO = { tipo: "video", url: "https://x.test/v.mp4", miniatura: "https://x.test/v.jpg", oscuro: 40, oculto: false };
+  const VIDEO = { tipo: "fondo", url: "https://x.test/v.mp4", miniatura: "https://x.test/v.jpg", oscuro: 40 };
   const video = () => document.querySelector("[data-fondo]");
   const oscura = () => document.querySelector("[data-oscuro]");
 
   it("el video va detrás del texto y el texto se ve encima, oscurecido", () => {
-    const { container } = abrir({ visibleTexto: true });
+    const { container } = abrir({ visibleTexto: true, visibleVideo: true });
     enviar("displayMessage", { text: "Bienvenidos", display: "mensaje" });
-    enviar("displayFondo", VIDEO);
+    enviar("displayVideo", VIDEO);
     expect(video().querySelector("video").getAttribute("src")).toBe(VIDEO.url);
     expect(container.textContent).toContain("Bienvenidos");
     expect(oscura().style.opacity).toBe("0.4");
@@ -86,26 +86,33 @@ describe("ControlDisplay: capas de fondo (video e imagen) y texto encima", () =>
   });
 
   it("sin texto, el video se ve a todo brillo", () => {
-    abrir({ visibleTexto: false });
+    abrir({ visibleTexto: false, visibleVideo: true });
     enviar("displayMessage", { text: "Bienvenidos", display: "mensaje" });
-    enviar("displayFondo", VIDEO);
+    enviar("displayVideo", VIDEO);
     expect(video()).not.toBeNull();
     expect(oscura()).toBeNull();
   });
 
-  it("«ninguno» o un video escondido lo quitan", () => {
-    abrir({ visibleTexto: true });
-    enviar("displayFondo", VIDEO);
+  it("«ninguno» o un video de YouTube en su lugar lo quitan", () => {
+    abrir({ visibleTexto: true, visibleVideo: true });
+    enviar("displayVideo", VIDEO);
     expect(video()).not.toBeNull();
-    enviar("displayFondo", { ...VIDEO, oculto: true });
+    enviar("displayVideo", { tipo: "youtube", videoId: "abc123xyz00" });
     expect(video()).toBeNull();
-    enviar("displayFondo", { tipo: "ninguno", url: "" });
+    enviar("displayVideo", VIDEO);
+    enviar("displayVideo", { tipo: "ninguno", url: "" });
+    expect(video()).toBeNull();
+  });
+
+  it("con el video escondido no se ve", () => {
+    abrir({ visibleTexto: true, visibleVideo: false });
+    enviar("displayVideo", VIDEO);
     expect(video()).toBeNull();
   });
 
   it("la pantalla de espera lo tapa", () => {
-    abrir({ visibleEspera: true });
-    enviar("displayFondo", VIDEO);
+    abrir({ visibleEspera: true, visibleVideo: true });
+    enviar("displayVideo", VIDEO);
     expect(video()).toBeNull();
   });
 
@@ -113,7 +120,7 @@ describe("ControlDisplay: capas de fondo (video e imagen) y texto encima", () =>
     const { container } = abrir({ visibleImagen: true, visibleTexto: true });
     enviar("displayMessage", { text: "Bienvenidos", display: "mensaje" });
     enviar("displayImage", { type: "single", image: URL_FOTO, modo: "fondo" });
-    enviar("displayFondo", { tipo: "ninguno", url: "", oscuro: 30 });
+    enviar("displayVideo", { tipo: "ninguno", url: "", oscuro: 30 });
     expect(completa().querySelector("[data-imagen-entera]").getAttribute("src")).toBe(URL_FOTO);
     expect(container.textContent).toContain("Bienvenidos");
     expect(oscura().style.opacity).toBe("0.3");

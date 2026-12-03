@@ -4,14 +4,13 @@ import { useAuth } from "../Context/AuthContext";
 import { useAppContext } from "../Context/AppContext";
 import { useTurno } from "../Hooks/useTurno.js";
 import { apagarImagen, cambiarVisible } from "../Predica/accionesPredica.js";
-import { useFondoTemplo } from "../Fondos/useFondoTemplo.js";
+import { useVideoTemplo } from "../Fondos/useVideoTemplo.js";
 import { mostrarVideo, ocultarVideo } from "../Fondos/accionesFondo.js";
-import { videoAlAire } from "../Fondos/utilesFondo.js";
 
 // Qué se ve en el templo: Título, Texto, Imagen, Video, Ticker y Ocultar / Mostrar.
 // Nacieron en Biblia (18-11-2026) y desde el 30-11-2026 son los mismos en todas
 // las vistas con columna derecha (pedido del usuario). «Video» (1-12-2026) muestra
-// o esconde el video de «Videos de hoy», sin olvidar cuál era; va en una segunda
+// o esconde el video puesto (de YouTube o de fondo), sin olvidar cuál era; va en una segunda
 // fila porque seis no caben en una. Cada botón es una capa: Video e Imagen van al
 // fondo (se excluyen entre sí) y Texto, Título y Ticker, encima.
 //
@@ -21,7 +20,7 @@ import { videoAlAire } from "../Fondos/utilesFondo.js";
 export default function BotonesTemplo() {
   const { userData } = useAuth();
   const { exigirTurno } = useTurno();
-  const fondo = useFondoTemplo(userData.groupId);
+  const video = useVideoTemplo(userData.groupId);
   const {
     showNotif,
     visibleTitulo,
@@ -32,29 +31,37 @@ export default function BotonesTemplo() {
     setVisibleImagen,
     visibleTicker,
     setVisibleTicker,
+    visibleVideo,
+    setVisibleVideo,
     antesDeOcultar,
   } = useAppContext();
   const recuerdoLocal = useRef(null);
   const recuerdo = antesDeOcultar || recuerdoLocal;
+
+  // Hay un video elegido (visible u oculto) al que se puede volver.
+  const hayVideoElegido = video.tipo !== "ninguno";
 
   // En los mismos colores que los interruptores de Predicar.
   const botones = [
     { clave: "titulo", nombre: "Título", valor: visibleTitulo, poner: setVisibleTitulo, Icono: BookmarkIcon, encendido: "border-app-accent bg-app-accent/10 text-app-accent" },
     { clave: "texto", nombre: "Texto", valor: visibleTexto, poner: setVisibleTexto, Icono: ChatBubbleLeftRightIcon, encendido: "border-app-main bg-app-main/10 text-app-main" },
     { clave: "imagen", nombre: "Imagen", valor: visibleImagen, poner: setVisibleImagen, Icono: PhotoIcon, encendido: "border-app-azul bg-app-azul/10 text-app-azul" },
-    { clave: "video", nombre: "Video", valor: Boolean(videoAlAire(fondo)), Icono: VideoCameraIcon, encendido: "border-app-agua bg-app-agua/10 text-app-agua" },
+    { clave: "video", nombre: "Video", valor: Boolean(visibleVideo) && hayVideoElegido, Icono: VideoCameraIcon, encendido: "border-app-agua bg-app-agua/10 text-app-agua" },
     { clave: "ticker", nombre: "Ticker", valor: visibleTicker, poner: setVisibleTicker, Icono: TagIcon, encendido: "border-app-success bg-app-success/10 text-app-success" },
   ];
   const enNegro = botones.every((boton) => !boton.valor);
-  // Hay un video elegido (visible u oculto) al que se puede volver.
-  const hayVideoElegido = fondo.tipo === "video";
 
   const cambiar = (boton, valor) => {
     if (boton.clave === "video") {
-      if (!valor) return boton.valor ? ocultarVideo(userData.groupId) : undefined;
+      if (!valor) {
+        if (!boton.valor) return undefined;
+        setVisibleVideo(false);
+        return ocultarVideo(userData.groupId);
+      }
       // Imagen y Video se excluyen: al mostrar el video se apaga la imagen.
       setVisibleImagen(false);
       apagarImagen(userData.groupId);
+      setVisibleVideo(true);
       return mostrarVideo(userData.groupId);
     }
     boton.poner(valor);

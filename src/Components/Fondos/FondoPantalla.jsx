@@ -3,7 +3,7 @@
 // `quieto` (mini pantalla del panel) dibuja el cuadro de portada en vez de
 // reproducirlo. El oscurecido va aparte (CapaOscura): también cubre la imagen.
 export default function FondoPantalla({ fondo, quieto = false }) {
-  if (!fondo || fondo.tipo !== "video") return null;
+  if (!fondo || fondo.tipo !== "fondo") return null;
 
   return (
     <div data-fondo="video" aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden bg-app-negro">

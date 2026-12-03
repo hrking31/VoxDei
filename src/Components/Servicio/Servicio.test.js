@@ -4,7 +4,7 @@ vi.mock("../Firebase/Firebase", () => ({ db: {} }));
 vi.mock("firebase/firestore", () => ({}));
 
 import { mover } from "./listas.js";
-import { elementoFondo, elementoYouTube } from "./elementosVideo.js";
+import { elementoFondo, elementoYouTube, enOrdenDelServicio, galeriaDeVideos } from "./elementosVideo.js";
 import { nombreDeRespaldo, proximosServicios } from "./proximosServicios.js";
 
 describe("mover", () => {
@@ -41,5 +41,18 @@ describe("próximos servicios", () => {
   it("sin cronograma no propone ninguno, y hay un nombre de respaldo", () => {
     expect(proximosServicios([], ahora)).toEqual([]);
     expect(nombreDeRespaldo(ahora)).toMatch(/^Servicio · /);
+  });
+});
+
+describe("orden de los videos", () => {
+  it("la galería los mezcla según se guardaron, y los recién creados quedan al final", () => {
+    const videos = [{ id: "nuevo", videoId: "a" }, { id: "v1", videoId: "b", createdAt: { seconds: 3 } }];
+    const fondos = [{ id: "f1", createdAt: { seconds: 1 } }, { id: "f2", createdAt: { seconds: 5 } }];
+    expect(galeriaDeVideos(videos, fondos).map((v) => v.id)).toEqual(["f1", "v1", "f2", "nuevo"]);
+  });
+
+  it("la columna sigue el orden del servicio; lo no anotado, al final", () => {
+    const videos = [{ clase: "youtube", id: "v1" }, { clase: "fondo", id: "f1" }, { clase: "fondo", id: "f2" }];
+    expect(enOrdenDelServicio(videos, ["fondo-f2", "youtube-v1"]).map((v) => v.id)).toEqual(["f2", "v1", "f1"]);
   });
 });

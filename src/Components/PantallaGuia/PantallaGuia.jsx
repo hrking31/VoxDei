@@ -30,7 +30,7 @@ export default function PantallaGuia({ refRanura }) {
       data-guia-templo
       data-estado-guia={noSeVe || !pantallaAbierta(pantallaTemplo) ? "oculto" : "vivo"}
       aria-label="Guía de la pantalla del templo"
-      className="group/guia scrollbar-custom sticky top-0 flex h-svh w-90 shrink-0 flex-col gap-4 self-start overflow-y-auto overflow-x-clip border-l border-app-border bg-app-light p-5 has-[[data-barra-capitulos]]:pb-0"
+      className="group/guia scrollbar-custom sticky top-0 flex h-svh w-90 shrink-0 flex-col gap-4 self-start overflow-y-auto overflow-x-clip border-l border-app-border bg-app-light p-5"
     >
       {/* La franja del servicio y de la pantalla va arriba de esta columna, de
           borde a borde, como en el púlpito de Prédica (pedido del usuario). Las

@@ -37,6 +37,8 @@ import ImagenesHoy from "../Imagenes/ImagenesHoy.jsx";
 import SelectorFondo from "../Fondos/SelectorFondo.jsx";
 import VideosHoy from "../Fondos/VideosHoy.jsx";
 import ListaRecientes from "../Biblia/ListaRecientes.jsx";
+import SelectorColumna from "../Biblia/SelectorColumna.jsx";
+import SinNada from "../Biblia/SinNada.jsx";
 import PanelHoja from "../Predica/PanelHoja.jsx";
 import { useVersiculosRecientes } from "../Biblia/useVersiculosRecientes.js";
 import { librosDe, libroEnVersion } from "../Biblia/versionesBiblia";
@@ -88,6 +90,8 @@ export default function ControlVersiculos() {
   // La ventana de los versículos recientes del celular (20-11-2026): su botón está en la
   // barra de abajo; antes era una pestaña dentro de la ventana de libros.
   const [recientesAbiertos, setRecientesAbiertos] = useState(false);
+  // Qué muestra la columna derecha del computador: "versiculos" | "imagenes" | "videos"
+  const [vistaColumna, setVistaColumna] = useState("versiculos");
   // A PRUEBA (18-11-2026, pedido del usuario): dos interruptores para ganar
   // espacio. Quien está frente al proyector no necesita ver la mini pantalla; y
   // quien solo proyecta versículos no necesita los cinco botones. Se acuerdan
@@ -440,8 +444,8 @@ export default function ControlVersiculos() {
     </>
   );
   // La fila de capítulos del libro abierto («Génesis 1, Génesis 2…»), que se
-  // desplaza hacia los lados. Va en el encabezado (celular y tableta) o, en el
-  // computador, en la parte de abajo de la columna de la derecha.
+  // desplaza hacia los lados. Solo en el celular y la tableta: en el computador
+  // se quitó (3-12-2026, pedido del usuario) para dejar sitio al oscurecido.
   const filaCapitulos = (
         <div className="col-span-12  overflow-x-auto scrollbar-custom [&::-webkit-scrollbar]:hidden xl:[&::-webkit-scrollbar]:block">
           <div className="flex gap-2 whitespace-nowrap">
@@ -719,8 +723,8 @@ export default function ControlVersiculos() {
   return (
     <div className={`flex flex-col bg-linear-to-b from-app-dark/50 to-app-light/50 ${enGuia ? "h-pantalla overflow-hidden" : "min-h-pantalla"}`}>
       {/* BLOQUE STICKY */}
-      {/* En el computador (con guía) no hay encabezado arriba: la barra de capítulos
-          y los botones van a la columna de la derecha (SelectorLibros). */}
+      {/* En el computador (con guía) no hay encabezado arriba: los botones y los
+          libros van a la columna de la derecha (SelectorLibros). */}
       {!enGuia && (
       <div className="grid grid-cols-12 w-full sticky border-b border-app-main bg-app-dark top-0 z-10 pt-3 pb-4">
         <div className="col-span-12 -mt-3 mb-2 empty:hidden">
@@ -808,30 +812,26 @@ export default function ControlVersiculos() {
           <div data-botones-biblia className="flex min-h-full flex-1 flex-col gap-4">
             {/* Debajo de la pantalla del templo: Título, Texto, Imagen, Ticker y Ocultar / Mostrar */}
             <div data-botones-visibilidad>{interruptoresGuia}</div>
-            {/* TEMPORAL DHH: elegir la Biblia de toda la iglesia */}
-            <SelectorBiblia />
-            {/* Los libros listos para escoger, como en Prédica */}
-            <SelectorLibros
-              libros={libros}
-              version={versionBiblia}
-              alElegirCapitulo={capituloDeLaCuadricula}
-              alElegirVersiculo={versiculoDeLaCuadricula}
-              recientes={recientes}
-              alElegirReciente={irAReciente}
-              alLimpiarRecientes={limpiarRecientes}
-            />
-            <SelectorFondo />
-            <VideosHoy />
-            <ImagenesHoy />
-            {/* La barra de capítulos, en la parte de abajo de la columna y fija ahí
-                aunque la columna se desplace; solo con un capítulo abierto. La
-                columna pierde su relleno de abajo mientras exista (PantallaGuia,
-                has-[…]:pb-0), así que llega justo al borde. */}
-            {libro.capitulos && (
-              <div data-barra-capitulos className="sticky bottom-0 mt-auto -mx-5 border-t border-app-border bg-app-light px-5 pb-1.5 pt-3">
-                {filaCapitulos}
-              </div>
-            )}
+            <SelectorColumna vista={vistaColumna} alElegir={setVistaColumna} />
+            {/* Los libros siguen montados al mirar otra cosa, para no perder el elegido */}
+            <div data-vista-versiculos className={vistaColumna === "versiculos" ? "flex min-h-0 flex-1 flex-col gap-4" : "hidden"}>
+              {/* TEMPORAL DHH: elegir la Biblia de toda la iglesia */}
+              <SelectorBiblia />
+              {/* Los libros listos para escoger, como en Prédica */}
+              <SelectorLibros
+                libros={libros}
+                version={versionBiblia}
+                alElegirCapitulo={capituloDeLaCuadricula}
+                alElegirVersiculo={versiculoDeLaCuadricula}
+                recientes={recientes}
+                alElegirReciente={irAReciente}
+                alLimpiarRecientes={limpiarRecientes}
+              />
+            </div>
+            {/* En «Versículos» no va, para dejar todo el alto a los libros */}
+            {vistaColumna !== "versiculos" && <SelectorFondo />}
+            {vistaColumna === "videos" && <VideosHoy vacio={<SinNada texto="No hay videos en el servicio." />} />}
+            {vistaColumna === "imagenes" && <ImagenesHoy vacio={<SinNada texto="No hay imágenes en el servicio." />} />}
           </div>
         </EnLaGuia>
       )}
