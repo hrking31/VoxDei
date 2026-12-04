@@ -1,4 +1,4 @@
-import { ChevronDownIcon, ChevronUpIcon, XMarkIcon } from "@heroicons/react/24/solid";
+import { ChevronDownIcon, ChevronUpIcon, MusicalNoteIcon, XMarkIcon } from "@heroicons/react/24/solid";
 
 const FLECHA =
   "flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-app-cabina-borde bg-app-cabina-tecla text-app-texto hover:border-app-main disabled:cursor-default disabled:opacity-30";
@@ -13,7 +13,12 @@ export default function PanelLista({ elementos, alMover, alQuitar }) {
         <li key={elemento.clave} className="flex items-center gap-2">
           <span className="w-5 shrink-0 text-center text-sm font-bold text-app-main">{i + 1}</span>
           <span className="block h-12 w-20 shrink-0 overflow-hidden rounded-lg border-2 border-app-cabina-borde bg-app-negro">
-            <img src={elemento.miniatura} alt="" loading="lazy" className="h-full w-full object-cover" />
+            {elemento.miniatura ? (
+              <img src={elemento.miniatura} alt="" loading="lazy" className="h-full w-full object-cover" />
+            ) : (
+              // Las canciones no tienen miniatura
+              <MusicalNoteIcon className="m-auto h-full w-5 text-app-main" aria-hidden="true" />
+            )}
           </span>
           <span className="min-w-0 flex-1 truncate text-xs text-app-muted">{elemento.nombre}</span>
           {alMover && (

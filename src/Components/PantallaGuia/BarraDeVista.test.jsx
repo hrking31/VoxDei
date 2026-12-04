@@ -121,6 +121,23 @@ describe.each(VISTAS)("columna derecha en $nombre", (vista) => {
 describe("lo propio de cada vista", () => {
   const vista = (nombre) => VISTAS.find((v) => v.nombre === nombre);
 
+  it.each([
+    ["Mensajes", ["Imágenes", "Videos"], "Imágenes"],
+    ["Imágenes", ["Imágenes", "Videos"], "Imágenes"],
+    ["Video", ["Imágenes", "Videos"], "Videos"],
+    ["Lista de canciones", ["Canciones", "Imágenes", "Videos"], "Canciones"],
+  ])("%s lleva su selector y abre en lo suyo", (nombre, nombres, abierta) => {
+    const { ranura } = abrir(vista(nombre));
+    const botones = [...within(ranura).getByRole("group", { name: "Qué muestra la columna" }).querySelectorAll("button")];
+    expect(botones.map((b) => b.textContent)).toEqual(nombres);
+    expect(botones.find((b) => b.getAttribute("aria-pressed") === "true").textContent).toBe(abierta);
+  });
+
+  it("Ticker no lleva selector", () => {
+    const { ranura } = abrir(vista("Ticker"));
+    expect(within(ranura).queryByRole("group", { name: "Qué muestra la columna" })).toBeNull();
+  });
+
   it("Mensajes y Ticker conservan lo de escribir en el centro", () => {
     for (const nombre of ["Mensajes", "Ticker"]) {
       const { container, unmount } = abrir(vista(nombre));
@@ -141,19 +158,20 @@ describe("lo propio de cada vista", () => {
   it("Video tiene un solo botón de video en la columna", () => {
     const { ranura } = abrir(vista("Video"), { app: { visibleVideo: true } });
     const nombres = within(ranura).getAllByRole("button").map((b) => b.textContent);
-    expect(nombres.filter((nombre) => /video/i.test(nombre))).toEqual(["Video"]);
+    expect(nombres.filter((nombre) => /video/i.test(nombre))).toEqual(["Video", "Videos"]);
   });
 
-  it("la lista de canciones conserva «+ Canciones» junto al buscador", () => {
+  it("la lista de canciones lleva «Agregar canción» en la barra izquierda", () => {
     const { container } = abrir(vista("Lista de canciones"));
-    fireEvent.click(within(container).getByRole("button", { name: "Canciones" }));
-    expect(screen.getByTestId("ruta").textContent).toBe("/ViewCancionEditar");
+    fireEvent.click(within(container).getByRole("button", { name: "Agregar canción" }));
+    expect(screen.getByPlaceholderText("Título de la canción")).toBeTruthy();
   });
 
-  it("la canción abierta vuelve a la lista desde la columna", () => {
-    const { ranura } = abrir(vista("Canción abierta"));
-    fireEvent.click(within(ranura).getByRole("button", { name: "Ver lista" }));
-    expect(screen.getByTestId("ruta").textContent).toBe("/ViewCanciones");
+  it("la canción abierta lleva la barra de opciones a la izquierda y ningún «Ver lista»", () => {
+    const { ranura, container } = abrir(vista("Canción abierta"));
+    expect(within(ranura).queryByRole("button", { name: "Ver lista" })).toBeNull();
+    expect(within(container).getByRole("group", { name: "Qué quieres hacer" })).toBeTruthy();
+    expect(within(container).getByText("Santo, santo")).toBeTruthy();
   });
 });
 

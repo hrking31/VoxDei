@@ -42,7 +42,6 @@ export function AppProvider({ children }) {
   const [versionBiblia, setVersionBiblia] = useState(VERSION_POR_DEFECTO);
   // Apariencia de la pantalla de proyección
   const [estilos, setEstilos] = useState(ESTILOS_POR_DEFECTO);
-  const [authUser, setAuthUser] = useState(null);
   // Cronograma: servicios (Firestore), ensayo en curso (RTDB) y diferencia
   // entre el reloj del dispositivo y el del servidor. Los llena
   // InicializarEstados; useTurno los combina.
@@ -131,8 +130,6 @@ export function AppProvider({ children }) {
         setVersionBiblia,
         estilos,
         setEstilos,
-        authUser,
-        setAuthUser,
         servicios,
         setServicios,
         cargos,

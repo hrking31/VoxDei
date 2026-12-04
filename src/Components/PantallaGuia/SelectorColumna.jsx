@@ -1,15 +1,9 @@
-// En la columna derecha de Biblia (computador): qué se ve debajo, una cosa a la
-// vez, con el mismo estilo que «Antiguo | Nuevo | Recientes».
-const VISTAS = [
-  ["versiculos", "Versículos"],
-  ["imagenes", "Imágenes"],
-  ["videos", "Videos"],
-];
-
-export default function SelectorColumna({ vista, alElegir }) {
+// En la columna derecha (computador): qué se ve debajo, una cosa a la vez, con el
+// mismo estilo que «Antiguo | Nuevo | Recientes». `vistas`: [clave, nombre].
+export default function SelectorColumna({ vistas, vista, alElegir }) {
   return (
     <div role="group" aria-label="Qué muestra la columna" className="flex shrink-0 rounded-lg border border-app-border p-0.5">
-      {VISTAS.map(([clave, nombre]) => (
+      {vistas.map(([clave, nombre]) => (
         <button
           key={clave}
           type="button"

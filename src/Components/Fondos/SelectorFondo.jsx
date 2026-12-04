@@ -11,7 +11,9 @@ import { fondoAlAire } from "./utilesFondo.js";
 // hay texto encima, para que la letra se lea. Sin texto encima no se aplica: el
 // fondo se ve a todo brillo. Solo aparece si hay un video o una imagen al aire.
 // El fondo se elige con las miniaturas de Videos e Imágenes del servicio.
-export default function SelectorFondo() {
+// `noConYouTube` (pestaña «Videos»): con un video de YouTube seleccionado ahí va
+// su control, no esta barra.
+export default function SelectorFondo({ noConYouTube = false }) {
   const { userData } = useAuth();
   const { visibleImagen, visibleVideo, showNotif } = useAppContext();
   const { exigirTurno } = useTurno();
@@ -19,6 +21,7 @@ export default function SelectorFondo() {
   // Mientras se arrastra la barra solo cambia lo que se ve aquí; se envía al soltar.
   const [arrastre, setArrastre] = useState(null);
 
+  if (noConYouTube && video.tipo === "youtube") return null;
   if (!fondoAlAire(video, visibleVideo) && !visibleImagen) return null;
 
   const oscurecer = async (valor) => {

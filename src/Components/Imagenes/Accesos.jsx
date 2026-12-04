@@ -1,20 +1,19 @@
-import { ArrowLeftIcon, CalendarDaysIcon, RectangleStackIcon } from "@heroicons/react/24/solid";
+import { ArrowLeftIcon, CalendarDaysIcon, RectangleStackIcon, StarIcon } from "@heroicons/react/24/solid";
 
 const ACCESOS = [
+  ["favoritas", "Favoritas", StarIcon],
   ["carruseles", "Carrusel", RectangleStackIcon],
   ["servicios", "Servicios", CalendarDaysIcon],
 ];
 
-const VOLVER = ["fotos", "Volver a galería", ArrowLeftIcon];
-
-// Los dos primeros cuadros de la rejilla de imágenes, del tamaño de una foto. En
+// Los primeros cuadros de las rejillas de Imágenes, Video y Canciones, del tamaño de una foto. En
 // la galería, «Carrusel» y «Servicios» muestran lo creado. Dentro de uno de ellos,
-// «Volver a galería» va siempre de primero (el usuario se orienta por el sitio) y
+// «Volver a galería» (`volver`: cómo se llama) va siempre de primero (el usuario se orienta por el sitio) y
 // de segundo queda el otro. `solo`: los que usa la sección (Video no tiene
-// carruseles).
-export default function Accesos({ ver, alVer, solo = ["carruseles", "servicios"] }) {
+// carruseles; Canciones usa «Favoritas»).
+export default function Accesos({ ver, alVer, solo = ["carruseles", "servicios"], volver: nombreDeVolver = "Volver a galería" }) {
   const suyos = ACCESOS.filter(([id]) => solo.includes(id));
-  const cuadros = ver === "fotos" ? suyos : [VOLVER, ...suyos.filter(([id]) => id !== ver)];
+  const cuadros = ver === "fotos" ? suyos : [["fotos", nombreDeVolver, ArrowLeftIcon], ...suyos.filter(([id]) => id !== ver)];
 
   return cuadros.map(([id, nombre, Icono]) => {
     const volver = id === "fotos";

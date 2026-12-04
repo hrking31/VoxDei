@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AdjustmentsHorizontalIcon, ArrowLeftIcon, BookOpenIcon, BookmarkIcon, ChatBubbleLeftRightIcon, CheckIcon, ChevronLeftIcon, BeakerIcon, ChevronRightIcon, EyeIcon, EyeSlashIcon, LinkIcon, NumberedListIcon, PhotoIcon, ScissorsIcon, TagIcon, TvIcon, XMarkIcon } from "@heroicons/react/24/solid";
+import { AdjustmentsHorizontalIcon, ArrowLeftIcon, BookOpenIcon, BookmarkIcon, ChatBubbleLeftRightIcon, CheckIcon, BeakerIcon, EyeIcon, EyeSlashIcon, LinkIcon, NumberedListIcon, PhotoIcon, ScissorsIcon, TagIcon, TvIcon, XMarkIcon } from "@heroicons/react/24/solid";
 import { useAuth } from "../Context/AuthContext";
 import { useAppContext } from "../Context/AppContext";
 import { useTurno } from "../Hooks/useTurno.js";
@@ -21,6 +21,9 @@ import { cambiarVisible, proyectarPieza } from "./accionesPredica.js";
 import { fondoDePieza } from "./utilesFondosPredica.js";
 import { ALINEACION_RESUMEN, cuantosItems, nivelDe, numerosDePuntos, puntosDelBosquejo, relojDesde, textoDePieza, textoDePunto } from "./utilesPredica.js";
 import { cortesValidos, gruposPorCantidad, lineasConNumeracion, rotuloDeRango, tonoDeLlenado } from "./utilesPuntos.js";
+import BotonesAvance from "../Avance/BotonesAvance.jsx";
+import AyudaAvance from "../Avance/AyudaAvance.jsx";
+import { sentidoDeTecla } from "../Avance/teclasAvance.js";
 
 // El color de la barra de llenado de cada pantalla de puntos (20-11-2026).
 const COLOR_LLENADO = { bien: "bg-app-success", justo: "bg-app-main", error: "bg-app-error", "sin-medir": "bg-app-muted" };
@@ -196,14 +199,11 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
 
   useEffect(() => {
     const alPulsar = (e) => {
-      if (esCampo(e.target) || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) {
-        e.preventDefault();
-        siguiente();
-      } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) {
-        e.preventDefault();
-        anterior();
-      }
+      const sentido = esCampo(e.target) ? 0 : sentidoDeTecla(e);
+      if (!sentido) return;
+      e.preventDefault();
+      if (sentido > 0) siguiente();
+      else anterior();
     };
     window.addEventListener("keydown", alPulsar);
     return () => window.removeEventListener("keydown", alPulsar);
@@ -744,26 +744,7 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
 
   // Anterior y Siguiente: el tamaño cambia con la pantalla.
   const avanzar = (alto) => (
-    <div className="flex gap-3">
-      <button
-        type="button"
-        onClick={anterior}
-        disabled={actual < 0}
-        className={`flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-app-border bg-app-light font-semibold text-app-texto disabled:opacity-40 ${alto.anterior}`}
-      >
-        <ChevronLeftIcon className="h-5 w-5" aria-hidden="true" />
-        Anterior
-      </button>
-      <button
-        type="button"
-        onClick={siguiente}
-        disabled={actual >= piezas.length - 1}
-        className={`flex flex-1 items-center justify-center gap-3 rounded-2xl bg-app-main font-bold text-app-dark shadow-lg disabled:opacity-40 ${alto.siguiente}`}
-      >
-        {actual < 0 && !enPortada ? "Empezar" : "Siguiente"}
-        <ChevronRightIcon className="h-6 w-6" aria-hidden="true" />
-      </button>
-    </div>
+    <BotonesAvance alAnterior={anterior} alSiguiente={siguiente} sinAnterior={actual < 0} sinSiguiente={actual >= piezas.length - 1} empezar={actual < 0 && !enPortada} alto={alto} />
   );
 
   // En el celular, en Pruebas, la barra superior de la app dice «Modo de prueba» en lugar del
@@ -1075,7 +1056,7 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
             </div>
             {avanzar(baja ? { anterior: "h-16 w-44 text-base", siguiente: "h-16 text-xl" } : { anterior: "h-18 w-44 text-base", siguiente: "h-18 text-xl" })}
           </div>
-          <p className="m-0 shrink-0 text-center text-xs text-app-muted">También con las flechas del teclado o la barra espaciadora (sirve un control de presentaciones).</p>
+          <AyudaAvance />
         </div>
       </main>
 

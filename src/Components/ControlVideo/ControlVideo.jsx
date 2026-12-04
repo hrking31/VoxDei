@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { addDoc, deleteDoc, onSnapshot, serverTimestamp } from "firebase/firestore";
 import { ref as storageRef, deleteObject } from "firebase/storage";
 import { httpsCallable } from "firebase/functions";
-import { CalendarDaysIcon, GlobeAltIcon, LinkIcon, PauseIcon, PlayIcon, TrashIcon } from "@heroicons/react/24/solid";
+import { CalendarDaysIcon, GlobeAltIcon, LinkIcon, TrashIcon } from "@heroicons/react/24/solid";
 import { storage, functions } from "../Firebase/Firebase";
 import { colIglesia, docIglesia, FONDOS, VIDEOS } from "../Firebase/RutasIglesia";
 import { idDeYouTube } from "../Video/YouTube";
@@ -44,8 +44,9 @@ import SelectorFondo from "../Fondos/SelectorFondo.jsx";
 import VideosHoy from "../Fondos/VideosHoy.jsx";
 import { useFondosVideo } from "../Fondos/useFondosVideo.js";
 import { useVideoEnPantalla } from "../Fondos/useVideoEnPantalla.js";
-import { marcarParaHoy, ordenarYouTube, quitarVideo } from "../Fondos/accionesFondo.js";
-import { esElVideo, posicionActual } from "../Fondos/utilesFondo.js";
+import { marcarParaHoy, quitarVideo } from "../Fondos/accionesFondo.js";
+import ControlYouTube from "../Video/ControlYouTube.jsx";
+import { esElVideo } from "../Fondos/utilesFondo.js";
 
 const OPCIONES = [
   ["servicio", "Crear servicio", CalendarDaysIcon],
@@ -53,14 +54,6 @@ const OPCIONES = [
   ["internet", "Buscar en internet", GlobeAltIcon],
   ["eliminar", "Eliminar videos", TrashIcon],
 ];
-
-// Convierte segundos a m:ss
-const enMinutos = (segundos) => {
-  const total = Math.max(0, Math.floor(segundos || 0));
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  return `${m}:${String(s).padStart(2, "0")}`;
-};
 
 export default function ControlVideo() {
   const { userData } = useAuth();
@@ -93,11 +86,6 @@ export default function ControlVideo() {
   const [porEliminar, setPorEliminar] = useState([]);
   const [eliminando, setEliminando] = useState(null);
 
-  // El video de YouTube que está puesto, leído de la pantalla
-  const enPantalla = pantalla.video.tipo === "youtube" ? pantalla.video : null;
-  const reproduciendo = enPantalla?.estado === "reproduciendo";
-  const posicion = enPantalla?.posicion ?? 0;
-
   // Lista de videos guardados de la iglesia
   useEffect(() => {
     if (!userData?.groupId) return;
@@ -121,16 +109,6 @@ export default function ControlVideo() {
   const galeria = galeriaDeVideos(videos ?? [], fondos).map((video) => ({ ...video, clave: claveDe(video) }));
 
   const tocarVideo = (video) => pantalla.tocar({ ...video, titulo: video.nombre });
-
-  const alternarReproduccion = () => {
-    if (!enPantalla || !exigirTurno()) return;
-    ordenarYouTube(userData.groupId, { estado: reproduciendo ? "pausado" : "reproduciendo", posicion: posicionActual(enPantalla) });
-  };
-
-  const moverA = (segundos) => {
-    if (!enPantalla || !exigirTurno()) return;
-    ordenarYouTube(userData.groupId, { estado: enPantalla.estado, posicion: segundos });
-  };
 
   // Preparar, guardar y borrar no tocan la pantalla, así que no piden turno.
   const intentar = async (accion) => {
@@ -393,32 +371,6 @@ export default function ControlVideo() {
 
   const marcadas = opcion === "servicio" ? borrador.elementos.map(claveDe) : opcion === "eliminar" ? porEliminar : null;
 
-  // Pausar y mover el video de YouTube: en el computador, en la columna derecha
-  const controlesReproduccion = enPantalla && (
-    <div className="flex items-center gap-2">
-      <button
-        type="button"
-        onClick={alternarReproduccion}
-        aria-label={reproduciendo ? "Pausar" : "Reproducir"}
-        title={reproduciendo ? "Pausar" : "Reproducir"}
-        className="flex h-10 w-12 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-app-main text-app-cabina"
-      >
-        {reproduciendo ? <PauseIcon className="h-5 w-5" aria-hidden="true" /> : <PlayIcon className="h-5 w-5" aria-hidden="true" />}
-      </button>
-      <input
-        type="range"
-        min="0"
-        max="3600"
-        step="5"
-        value={posicion}
-        onChange={(e) => moverA(Number(e.target.value))}
-        className="min-w-0 flex-1 accent-app-main"
-        title="Mover el video"
-      />
-      <span className="w-12 text-right text-xs text-app-muted">{enMinutos(posicion)}</span>
-    </div>
-  );
-
   const opciones = (
     <PanelOpciones opcion={opcion} alElegir={elegir} botones={OPCIONES}>
       {enGuia ? detalle : null}
@@ -502,7 +454,7 @@ export default function ControlVideo() {
               <MiniPantalla />
               <BotonesTemplo />
               <SelectorFondo />
-              {controlesReproduccion}
+              <ControlYouTube />
             </div>
           </section>
           <div className="flex flex-1 flex-col">{centro}</div>
@@ -512,7 +464,7 @@ export default function ControlVideo() {
         </>
       )}
 
-      {enGuia && <BarraDeVista>{controlesReproduccion}</BarraDeVista>}
+      {enGuia && <BarraDeVista pestanas={{ inicial: "videos" }} />}
     </div>
   );
 }

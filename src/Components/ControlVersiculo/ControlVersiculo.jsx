@@ -33,12 +33,9 @@ import BotonesTemplo from "../PantallaGuia/BotonesTemplo.jsx";
 import { useTurno } from "../Hooks/useTurno.js";
 import SelectorBiblia from "../Biblia/SelectorBiblia.jsx";
 import SelectorLibros from "../Biblia/SelectorLibros.jsx";
-import ImagenesHoy from "../Imagenes/ImagenesHoy.jsx";
-import SelectorFondo from "../Fondos/SelectorFondo.jsx";
-import VideosHoy from "../Fondos/VideosHoy.jsx";
 import ListaRecientes from "../Biblia/ListaRecientes.jsx";
-import SelectorColumna from "../Biblia/SelectorColumna.jsx";
-import SinNada from "../Biblia/SinNada.jsx";
+import PestanasColumna from "../PantallaGuia/PestanasColumna.jsx";
+import { useEncenderTexto } from "../Hooks/useEncenderTexto.js";
 import PanelHoja from "../Predica/PanelHoja.jsx";
 import { useVersiculosRecientes } from "../Biblia/useVersiculosRecientes.js";
 import { librosDe, libroEnVersion } from "../Biblia/versionesBiblia";
@@ -91,7 +88,6 @@ export default function ControlVersiculos() {
   // barra de abajo; antes era una pestaña dentro de la ventana de libros.
   const [recientesAbiertos, setRecientesAbiertos] = useState(false);
   // Qué muestra la columna derecha del computador: "versiculos" | "imagenes" | "videos"
-  const [vistaColumna, setVistaColumna] = useState("versiculos");
   // A PRUEBA (18-11-2026, pedido del usuario): dos interruptores para ganar
   // espacio. Quien está frente al proyector no necesita ver la mini pantalla; y
   // quien solo proyecta versículos no necesita los cinco botones. Se acuerdan
@@ -230,6 +226,8 @@ export default function ControlVersiculos() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [versionBiblia]);
 
+  const encenderTexto = useEncenderTexto();
+
   const handleProjectarVersiculo = (versiculo, numero, titulo) => {
     if (!exigirTurno()) return;
     const citaCompleta = `${resultado.libro} ${resultado.capitulo}:${numero}`;
@@ -244,6 +242,7 @@ export default function ControlVersiculos() {
         texto: versiculo,
       });
     }
+    encenderTexto();
     set(ref(database, `displayVersiculo/${userData.groupId}`), {
       titulo: titulo,
       text: versiculo,
@@ -812,26 +811,29 @@ export default function ControlVersiculos() {
           <div data-botones-biblia className="flex min-h-full flex-1 flex-col gap-4">
             {/* Debajo de la pantalla del templo: Título, Texto, Imagen, Ticker y Ocultar / Mostrar */}
             <div data-botones-visibilidad>{interruptoresGuia}</div>
-            <SelectorColumna vista={vistaColumna} alElegir={setVistaColumna} />
-            {/* Los libros siguen montados al mirar otra cosa, para no perder el elegido */}
-            <div data-vista-versiculos className={vistaColumna === "versiculos" ? "flex min-h-0 flex-1 flex-col gap-4" : "hidden"}>
-              {/* TEMPORAL DHH: elegir la Biblia de toda la iglesia */}
-              <SelectorBiblia />
-              {/* Los libros listos para escoger, como en Prédica */}
-              <SelectorLibros
-                libros={libros}
-                version={versionBiblia}
-                alElegirCapitulo={capituloDeLaCuadricula}
-                alElegirVersiculo={versiculoDeLaCuadricula}
-                recientes={recientes}
-                alElegirReciente={irAReciente}
-                alLimpiarRecientes={limpiarRecientes}
-              />
-            </div>
-            {/* En «Versículos» no va, para dejar todo el alto a los libros */}
-            {vistaColumna !== "versiculos" && <SelectorFondo />}
-            {vistaColumna === "videos" && <VideosHoy vacio={<SinNada texto="No hay videos en el servicio." />} />}
-            {vistaColumna === "imagenes" && <ImagenesHoy vacio={<SinNada texto="No hay imágenes en el servicio." />} />}
+            {/* Versículos, imágenes o videos, una cosa a la vez */}
+            <PestanasColumna
+              propia={{
+                clave: "versiculos",
+                nombre: "Versículos",
+                contenido: (
+                  <>
+                  {/* TEMPORAL DHH: elegir la Biblia de toda la iglesia */}
+                  <SelectorBiblia />
+                  {/* Los libros listos para escoger, como en Prédica */}
+                  <SelectorLibros
+                    libros={libros}
+                    version={versionBiblia}
+                    alElegirCapitulo={capituloDeLaCuadricula}
+                    alElegirVersiculo={versiculoDeLaCuadricula}
+                    recientes={recientes}
+                    alElegirReciente={irAReciente}
+                    alLimpiarRecientes={limpiarRecientes}
+                  />
+                  </>
+                ),
+              }}
+            />
           </div>
         </EnLaGuia>
       )}

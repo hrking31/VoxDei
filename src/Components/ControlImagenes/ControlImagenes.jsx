@@ -476,7 +476,7 @@ export default function ControlImagenes() {
         </>
       )}
 
-      {enGuia && <BarraDeVista />}
+      {enGuia && <BarraDeVista pestanas={{ inicial: "imagenes" }} />}
     </div>
   );
 }

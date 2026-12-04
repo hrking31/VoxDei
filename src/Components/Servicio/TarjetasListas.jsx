@@ -1,4 +1,4 @@
-import { PencilSquareIcon, TrashIcon } from "@heroicons/react/24/solid";
+import { MusicalNoteIcon, PencilSquareIcon, TrashIcon } from "@heroicons/react/24/solid";
 import { REJILLA } from "../Imagenes/estilosCabina.js";
 
 const ICONO = "flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-app-cabina-borde bg-app-cabina-tecla";
@@ -25,7 +25,11 @@ export default function TarjetasListas({ titulo, listas, primeros, vacio, alToca
                 className="flex cursor-pointer flex-col gap-1 text-left"
               >
                 <span className="relative block aspect-video w-full overflow-hidden rounded-xl bg-app-negro">
-                  {portada && <img src={portada.miniatura || portada.url} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                  {portada?.miniatura || portada?.url ? (
+                    <img src={portada.miniatura || portada.url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  ) : (
+                    portada && <MusicalNoteIcon className="m-auto h-full w-10 text-app-main" aria-hidden="true" />
+                  )}
                   <span className="absolute left-1.5 top-1.5 rounded-full bg-app-main px-2 py-0.5 text-xs font-bold text-app-cabina">
                     {carrusel ? "Carrusel" : "Servicio"}
                   </span>

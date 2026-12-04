@@ -28,7 +28,8 @@ import {
 import { useAppContext } from "../Context/AppContext";
 import { useAuth } from "../../Components/Context/AuthContext";
 import { normalizar } from "../Canciones/UtilesCanciones";
-import BarraDeVista from "../PantallaGuia/BarraDeVista.jsx";
+import CancionesCabina from "../Canciones/CancionesCabina.jsx";
+import { marcasQueSiguen } from "../Canciones/proyectadas.js";
 import { useEnGuia } from "../PantallaGuia/AccionesGuia.js";
 
 // Cuántas favoritas se muestran: las mismas en ambos casos, pero en el celular
@@ -37,8 +38,8 @@ const TOPE_FAVORITAS = 20;
 
 // Catálogo de canciones y lista del día. Esta pantalla gestiona: las láminas se
 // proyectan desde `ControlCancionProyectar`, en su propia ruta. En el computador
-// lleva en la columna derecha los botones de qué se ve en el templo (30-11-2026).
-export default function ControlCanciones() {
+// (con columna derecha) se pinta `CancionesCabina`, con la forma de Imágenes.
+export default function ControlCanciones({ proyeccion }) {
   const navigate = useNavigate();
   const { userData } = useAuth();
   const { showNotif, confirmAction, isDesktop } = useAppContext();
@@ -46,12 +47,16 @@ export default function ControlCanciones() {
 
   // Catálogo común a todas las iglesias
   const [canciones, setCanciones] = useState([]);
+  // Hasta que llega el catálogo (o falla), para mostrar la carga
+  const [cargando, setCargando] = useState(true);
   // Ids de las canciones que esta iglesia usará hoy
   const [repertorio, setRepertorio] = useState([]);
   // Favoritas de esta iglesia, elegidas a mano con la estrella. Viven en su
   // documento de repertorio y no en la canción: las reglas solo dejan modificar
   // una canción a la iglesia que la subió, así que marcar una ajena fallaría.
   const [favoritas, setFavoritas] = useState([]);
+  // Las del servicio que ya se enviaron al templo
+  const [proyectadas, setProyectadas] = useState([]);
   const [busqueda, setBusqueda] = useState("");
 
   const buscadorRef = useRef(null);
@@ -66,10 +71,12 @@ export default function ControlCanciones() {
           ...documento.data(),
         }));
         setCanciones(data);
+        setCargando(false);
       },
       (error) => {
         console.error("Error al cargar las canciones:", error);
         showNotif("error", "No se pudieron cargar las canciones");
+        setCargando(false);
       }
     );
 
@@ -85,6 +92,7 @@ export default function ControlCanciones() {
       (snapshot) => {
         setRepertorio(snapshot.data()?.canciones || []);
         setFavoritas(snapshot.data()?.favoritas || []);
+        setProyectadas(snapshot.data()?.proyectadas || []);
       },
       (error) => {
         console.error("Error al cargar el repertorio:", error);
@@ -153,7 +161,9 @@ export default function ControlCanciones() {
     }
   };
 
-  const guardarRepertorio = (ids) => guardarEnRepertorio({ canciones: ids });
+  // `reiniciar`: se pone un servicio, así que todas empiezan sin marca
+  const guardarRepertorio = (ids, { reiniciar = false } = {}) =>
+    guardarEnRepertorio({ canciones: ids, proyectadas: reiniciar ? [] : marcasQueSiguen(proyectadas, repertorio, ids) });
 
   const alternarFavorita = (cancion) => {
     const nuevas = esFavorita(cancion)
@@ -203,6 +213,15 @@ export default function ControlCanciones() {
       showNotif("error", "No se pudo eliminar la canción");
     }
   };
+
+  // Borrar varias a la vez (computador): primero el catálogo, y al final se
+  // olvidan del servicio y de las favoritas en una sola escritura.
+  const borrarCancion = (cancion) => deleteDoc(doc(db, CANCIONES, cancion.id));
+  const olvidar = (ids) =>
+    guardarEnRepertorio({
+      canciones: repertorio.filter((id) => !ids.includes(id)),
+      favoritas: favoritas.filter((id) => !ids.includes(id)),
+    });
 
   // Los cuatro botones que acompañan a una canción en el desplegable
   const accionesDe = (cancion) => (
@@ -295,24 +314,39 @@ export default function ControlCanciones() {
     </button>
   );
 
+  if (enGuia) {
+    return (
+      <CancionesCabina
+        canciones={canciones}
+        cargando={cargando}
+        repertorio={repertorio}
+        proyectadas={proyectadas}
+        favoritas={favoritas}
+        esMia={esMia}
+        alternarFavorita={alternarFavorita}
+        guardarRepertorio={guardarRepertorio}
+        borrarCancion={borrarCancion}
+        olvidar={olvidar}
+        proyeccion={proyeccion}
+      />
+    );
+  }
+
   // La pantalla mide lo que la ventana y no se desplaza: cada bloque se
   // desplaza por dentro.
   return (
     <div className="h-pantalla flex flex-col overflow-hidden bg-linear-to-b from-app-dark/50 to-app-light/50">
-      {/* ENCABEZADO. Con la columna derecha (computador) no va: «+ Canciones»
-          pasa junto al buscador. */}
-      {!enGuia && (
-        <div className="shrink-0 border-b border-app-main bg-app-light px-2">
-          <div className="flex items-center justify-between gap-2 py-1">
-            <h1 className="font-bold text-app-main hidden lg:flex items-center gap-1 truncate">
-              <MusicalNoteIcon className="w-5 h-5 shrink-0" />
-              <span className="truncate">Canciones</span>
-            </h1>
+      {/* ENCABEZADO */}
+      <div className="shrink-0 border-b border-app-main bg-app-light px-2">
+        <div className="flex items-center justify-between gap-2 py-1">
+          <h1 className="font-bold text-app-main hidden lg:flex items-center gap-1 truncate">
+            <MusicalNoteIcon className="w-5 h-5 shrink-0" />
+            <span className="truncate">Canciones</span>
+          </h1>
 
-            <div className="flex items-center gap-2 shrink-0 ml-auto">{botonNuevaCancion}</div>
-          </div>
+          <div className="flex items-center gap-2 shrink-0 ml-auto">{botonNuevaCancion}</div>
         </div>
-      )}
+      </div>
 
       <div className="flex-1 min-h-0 flex flex-col gap-2 p-2 sm:p-4">
         {/* Velo que apaga el resto de la pantalla mientras se busca, para que
@@ -413,8 +447,6 @@ export default function ControlCanciones() {
                 canciones de {canciones.length}
               </span>
             )}
-
-            {enGuia && botonNuevaCancion}
           </div>
 
           {/* En el celular la lista ocupa el hueco entero y los recuadros se
@@ -463,7 +495,10 @@ export default function ControlCanciones() {
               {cancionesDelDia.map((cancion, orden) => (
                 <div
                   key={cancion.id}
-                  className="flex items-center gap-2 border border-app-border rounded-lg px-2 sm:px-3 py-1 sm:py-2 hover:border-app-main transition-colors"
+                  data-proyectada={proyectadas.includes(cancion.id) || undefined}
+                  className={`flex items-center gap-2 border border-app-border rounded-lg px-2 sm:px-3 py-1 sm:py-2 hover:border-app-main transition-colors ${
+                    proyectadas.includes(cancion.id) ? "opacity-50" : ""
+                  }`}
                 >
                   <span className="text-app-main font-bold w-5 text-center shrink-0">
                     {orden + 1}
@@ -551,8 +586,6 @@ export default function ControlCanciones() {
           )}
         </div>
       </div>
-
-      {enGuia && <BarraDeVista />}
     </div>
   );
 }

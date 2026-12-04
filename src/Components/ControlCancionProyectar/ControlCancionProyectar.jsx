@@ -8,14 +8,19 @@ import { CANCIONES } from "../Firebase/RutasIglesia";
 import { useAppContext } from "../Context/AppContext";
 import { useAuth } from "../../Components/Context/AuthContext";
 import ModalVisibilidad from "../ModalVisibilidad/ModalVisibilidad.jsx";
-import BarraDeVista from "../PantallaGuia/BarraDeVista.jsx";
+import ControlCanciones from "../ControlCanciones/ControlCanciones.jsx";
+import LaminasCancion from "../Canciones/LaminasCancion.jsx";
+import { marcarProyectada } from "../Canciones/proyectadas.js";
+import { useEncenderTexto } from "../Hooks/useEncenderTexto.js";
 import { useEnGuia } from "../PantallaGuia/AccionesGuia.js";
 import { useVisibleImagen } from "../Hooks/useVisibleImagen.js";
 import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 import { useTurno } from "../Hooks/useTurno.js";
 
 // Pantalla de proyección de una canción. Es la única de las tres pantallas de
-// canciones que toca la del templo: el catálogo y el formulario no la tocan.
+// canciones que toca la del templo: el catálogo y el formulario no la tocan. En
+// el computador (con columna derecha) las láminas van en el centro de Canciones,
+// con su barra izquierda y la lista del servicio para cambiar rápido.
 export default function ControlCancionProyectar() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -26,7 +31,6 @@ export default function ControlCancionProyectar() {
     setVisibleTexto,
     visibleTicker,
     setVisibleTicker,
-    isDesktop,
     showNotif,
   } = useAppContext();
 
@@ -34,10 +38,14 @@ export default function ControlCancionProyectar() {
   const { puedoProyectar, exigirTurno } = useTurno();
   const { toggleVisibleImagen } = useVisibleImagen(exigirTurno);
   const enGuia = useEnGuia();
+  const encenderTexto = useEncenderTexto();
 
-  const [cancion, setCancion] = useState(null);
-  const [cargando, setCargando] = useState(true);
-  const [indiceActual, setIndiceActual] = useState(null);
+  const [leida, setCancion] = useState(null);
+  // Al cambiar de canción, la anterior no vale mientras llega la nueva
+  const cancion = leida?.id === id ? leida : null;
+  // La lámina enviada, de cuál canción: { id, indice }
+  const [enviada, setEnviada] = useState(null);
+  const indiceActual = enviada?.id === id ? enviada.indice : null;
 
   // La canción se lee en vivo: si alguien la corrige mientras está abierta, las
   // láminas se actualizan sin tener que salir.
@@ -52,8 +60,7 @@ export default function ControlCancionProyectar() {
           navigate("/ViewCanciones");
           return;
         }
-        setCancion({ id: snapshot.id, ...snapshot.data() });
-        setCargando(false);
+        setCancion({ ...snapshot.data(), id });
       },
       (error) => {
         console.error("Error al cargar la canción:", error);
@@ -108,49 +115,22 @@ export default function ControlCancionProyectar() {
       if (indice < 0 || indice >= total) return;
       if (!exigirTurno()) return;
 
+      encenderTexto();
       set(ref(database, `displayMessage/${userData.groupId}`), {
         text: cancion.diapositivas[indice],
         display: "mensaje",
         timestamp: Date.now(),
       });
 
-      setIndiceActual(indice);
+      setEnviada({ id: cancion.id, indice });
+      // Basta anotarla con la primera lámina que se envía al abrirla
+      if (indiceActual === null) marcarProyectada(userData.groupId, cancion.id);
     },
     // exigirTurno cambia en cada dibujo; lo que importa es si se puede
     // proyectar, que es de lo que depende su respuesta.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [cancion, userData?.groupId, puedoProyectar]
+    [cancion, indiceActual, userData?.groupId, puedoProyectar, visibleTexto]
   );
-
-  const siguiente = useCallback(() => {
-    if (indiceActual === null) return proyectarDiapositiva(0);
-    proyectarDiapositiva(indiceActual + 1);
-  }, [indiceActual, proyectarDiapositiva]);
-
-  const anterior = useCallback(() => {
-    if (indiceActual === null) return;
-    proyectarDiapositiva(indiceActual - 1);
-  }, [indiceActual, proyectarDiapositiva]);
-
-  // Flechas del teclado, para operar desde el computador sin usar el mouse
-  useEffect(() => {
-    const manejarTecla = (evento) => {
-      const etiqueta = evento.target.tagName;
-      if (etiqueta === "TEXTAREA" || etiqueta === "INPUT") return;
-
-      if (evento.key === "ArrowRight" || evento.key === "ArrowDown") {
-        evento.preventDefault();
-        siguiente();
-      }
-      if (evento.key === "ArrowLeft" || evento.key === "ArrowUp") {
-        evento.preventDefault();
-        anterior();
-      }
-    };
-
-    window.addEventListener("keydown", manejarTecla);
-    return () => window.removeEventListener("keydown", manejarTecla);
-  }, [siguiente, anterior]);
 
   // Visibilidad del texto
   const toggleVisibleTexto = () => {
@@ -200,18 +180,39 @@ export default function ControlCancionProyectar() {
     });
   };
 
-  if (cargando || !cancion) {
-    return (
-      <div className="min-h-pantalla flex items-center justify-center bg-linear-to-b from-app-dark/50 to-app-light/50">
-        <p className="text-app-muted">Cargando la canción...</p>
+  const cargandoCancion = (
+    <div className="min-h-pantalla flex items-center justify-center">
+      <p className="text-app-muted">Cargando la canción...</p>
+    </div>
+  );
+
+  const contador = cancion && (indiceActual === null ? `${cancion.diapositivas.length} láminas` : `${indiceActual + 1} / ${cancion.diapositivas.length}`);
+
+  const laminas = cancion && <LaminasCancion cancion={cancion} indiceActual={indiceActual} alProyectar={proyectarDiapositiva} />;
+
+  if (enGuia) {
+    const centro = cancion ? (
+      <div className="flex h-pantalla flex-col overflow-hidden">
+        <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-4">
+          <h2 className="m-0 flex min-w-0 items-center gap-1 text-lg font-bold text-app-main">
+            <MusicalNoteIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{cancion.titulo}</span>
+          </h2>
+          <span className="shrink-0 text-xs text-app-muted">{contador}</span>
+        </div>
+        <LaminasCancion cancion={cancion} indiceActual={indiceActual} alProyectar={proyectarDiapositiva} conBotones />
       </div>
+    ) : (
+      cargandoCancion
     );
+    return <ControlCanciones proyeccion={{ id, centro }} />;
   }
+
+  if (!cancion) return <div className="bg-linear-to-b from-app-dark/50 to-app-light/50">{cargandoCancion}</div>;
 
   return (
     <div className="min-h-pantalla bg-linear-to-b from-app-dark/50 to-app-light/50">
-      {/* ENCABEZADO (sin columna derecha) */}
-      {!enGuia && (
+      {/* ENCABEZADO */}
       <div className="sticky top-0 border-b border-app-main bg-app-light z-10 px-2">
         <div className="-mx-2">
           <FranjaTurno />
@@ -224,9 +225,7 @@ export default function ControlCancionProyectar() {
 
           {/* Cuántas láminas tiene la canción, o en cuál va */}
           <span className="text-xs text-app-muted shrink-0">
-            {indiceActual === null
-              ? `${cancion.diapositivas.length} láminas`
-              : `${indiceActual + 1} / ${cancion.diapositivas.length}`}
+            {contador}
           </span>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -249,50 +248,8 @@ export default function ControlCancionProyectar() {
           </div>
         </div>
       </div>
-      )}
 
-      {/* LÁMINAS */}
-      <div className="p-2 sm:p-4">
-        {isDesktop && (
-          <p className="text-xs text-app-muted mb-2 text-center">
-            Usa las flechas del teclado para avanzar y retroceder.
-          </p>
-        )}
-
-        <div className="mx-auto w-full max-w-6xl grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 md:gap-3 justify-items-center">
-          {cancion.diapositivas.map((bloque, indice) => (
-            <button
-              key={indice}
-              onClick={() => proyectarDiapositiva(indice)}
-              className={`w-full text-center p-3 md:p-5 rounded-lg border-2 transition-colors whitespace-pre-wrap ${
-                indiceActual === indice
-                  ? "border-app-success bg-app-success/10"
-                  : "border-app-border hover:border-app-main"
-              }`}
-            >
-              <span className="block text-xs font-bold text-app-main mb-1">
-                Lámina {indice + 1}
-                {indiceActual === indice && " · en pantalla"}
-              </span>
-              <span className="text-sm md:text-base lg:text-lg text-app-muted leading-relaxed">
-                {bloque}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {enGuia && (
-        <BarraDeVista>
-          <button
-            type="button"
-            onClick={() => navigate("/ViewCanciones")}
-            className="h-10 shrink-0 rounded-xl border border-app-border text-xs font-semibold text-app-muted transition hover:border-app-main hover:text-app-main"
-          >
-            Ver lista
-          </button>
-        </BarraDeVista>
-      )}
+      {laminas}
     </div>
   );
 }

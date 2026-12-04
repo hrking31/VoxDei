@@ -101,7 +101,7 @@ describe("ControlVersiculo: dónde van los botones", () => {
     abrir({ ranura });
     const derecha = within(ranura);
     const grupo = within(derecha.getByRole("group", { name: "Qué muestra la columna" }));
-    const versiculos = () => ranura.querySelector("[data-vista-versiculos]").className;
+    const versiculos = () => ranura.querySelector("[data-vista-propia]").className;
     expect(grupo.getByRole("button", { name: "Versículos" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(grupo.getByRole("button", { name: "Imágenes" }));
     expect(derecha.getByText("No hay imágenes en el servicio.")).toBeTruthy();

@@ -476,7 +476,7 @@ export default function ControlMenssage() {
         </Centro>
       </DosColumnas>
 
-      {enGuia && <BarraDeVista />}
+      {enGuia && <BarraDeVista pestanas={{ inicial: "imagenes" }} />}
     </div>
   );
 }

@@ -16,3 +16,9 @@ export const normalizar = (texto) =>
     .toLowerCase()
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "");
+
+// «1 lámina», «6 láminas»
+export const cuantasLaminas = (cancion) => {
+  const n = cancion.diapositivas?.length ?? 0;
+  return `${n} ${n === 1 ? "lámina" : "láminas"}`;
+};

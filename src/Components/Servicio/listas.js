@@ -64,8 +64,8 @@ export const guardarOrdenDeVideos = (groupId, claves) => guardarEnRepertorio(gro
 
 // Lo que se está preparando en la barra izquierda: { elementos, editando }, con
 // `editando` = { id, nombre } cuando se corrige un servicio ya guardado. No toca
-// lo que está en el servicio. `medio`: "imagenes" o "videos".
-const CAMPO_BORRADOR = { imagenes: "borradorImagenes", videos: "borradorVideos" };
+// lo que está en el servicio. `medio`: "imagenes", "videos" o "canciones".
+const CAMPO_BORRADOR = { imagenes: "borradorImagenes", videos: "borradorVideos", canciones: "borradorCanciones" };
 export const BORRADOR_VACIO = { elementos: [], editando: null };
 export const useBorrador = (groupId, medio) => useDelRepertorio(groupId, CAMPO_BORRADOR[medio]) ?? BORRADOR_VACIO;
 export const guardarBorrador = (groupId, medio, borrador) => guardarEnRepertorio(groupId, CAMPO_BORRADOR[medio], borrador);
