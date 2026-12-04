@@ -44,7 +44,6 @@ import {
   relojDesde,
   resumenPiezas,
   romano,
-  textoBase,
   textoDePieza,
   TIPOS_PIEZA,
 } from "./utilesPredica.js";
@@ -59,22 +58,15 @@ const PIEZAS = [
 // Los renglones del resumen de un grupo de puntos, con la numeración que traen en el bosquejo.
 const lineas = (puntos, estilo, niveles) => lineasConNumeracion(puntos, numerosDePuntos(puntos, estilo, niveles));
 
-describe("prédicas antiguas y nuevas", () => {
-  it("una de los 5 slots se lee con nombre y con sus piezas", () => {
-    const p = normalizarPredica("predica3", {
-      items: [{ tipo: "titulo", contenido: "Gracia", timestamp: 111 }, { tipo: "mensaje", contenido: "Hola", timestamp: 222 }],
-    });
-    expect(p).toMatchObject({ id: "predica3", titulo: "Prédica guardada 3", estado: "borrador", antigua: true, fecha: "" });
-    expect(p.piezas).toEqual([
-      { id: "111", tipo: "titulo", contenido: "Gracia" },
-      { id: "222", tipo: "mensaje", contenido: "Hola" },
-    ]);
+describe("leer y guardar una prédica", () => {
+  it("se lee tal cual", () => {
+    const p = normalizarPredica("x1", { titulo: "La fe", fecha: "2026-11-15", serie: "Héroes", estado: "predicada", piezas: PIEZAS });
+    expect(p).toMatchObject({ titulo: "La fe", fecha: "2026-11-15", serie: "Héroes", estado: "predicada", base: "" });
+    expect(p.piezas).toBe(PIEZAS);
   });
 
-  it("una nueva se lee tal cual", () => {
-    const p = normalizarPredica("x1", { titulo: "La fe", fecha: "2026-11-15", serie: "Héroes", estado: "predicada", piezas: PIEZAS });
-    expect(p).toMatchObject({ titulo: "La fe", fecha: "2026-11-15", serie: "Héroes", estado: "predicada", antigua: false });
-    expect(p.piezas).toBe(PIEZAS);
+  it("un documento sin datos se lee vacío", () => {
+    expect(normalizarPredica("x2")).toMatchObject({ titulo: "Sin título", estado: "borrador", base: "", piezas: [] });
   });
 
   it("al guardar queda la forma nueva, sin campos de más", () => {
@@ -102,11 +94,9 @@ describe("bosquejo", () => {
     expect([1, 4, 9, 14, 40].map(romano)).toEqual(["I", "IV", "IX", "XIV", "XL"]);
   });
 
-  it("cuenta puntos, versículos y mensajes, y el texto base es el primer versículo", () => {
+  it("cuenta puntos, versículos y mensajes", () => {
     expect(resumenPiezas(PIEZAS)).toEqual({ puntos: 2, versiculos: 1, mensajes: 1, imagenes: 0 });
     expect(resumenPiezas([{ tipo: "imagen", contenido: { url: "u" } }]).imagenes).toBe(1);
-    expect(textoBase(PIEZAS)).toBe("Hebreos 11:1");
-    expect(textoBase([])).toBe("");
   });
 
   it("subir, bajar y quitar", () => {
@@ -115,8 +105,8 @@ describe("bosquejo", () => {
     expect(quitar(PIEZAS, "c").map((p) => p.id)).toEqual(["a", "b", "d"]);
   });
 
-  it("versículo base: dato propio; las de antes toman el primer versículo; se reconoce la cita", () => {
-    expect(normalizarPredica("x", { piezas: PIEZAS }).base).toBe("Hebreos 11:1");
+  it("versículo base: dato propio, no se deduce de los ítems; se reconoce la cita", () => {
+    expect(normalizarPredica("x", { piezas: PIEZAS }).base).toBe("");
     expect(normalizarPredica("x", { base: "Juan 3:16", piezas: PIEZAS }).base).toBe("Juan 3:16");
     expect(normalizarPredica("x", { base: "", piezas: PIEZAS }).base).toBe("");
     expect(documentoDePredica({ titulo: "x", fecha: "", serie: "", base: " Juan 3:16 ", estado: "borrador", piezas: [] }).base).toBe("Juan 3:16");

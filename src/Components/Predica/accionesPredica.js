@@ -32,7 +32,7 @@ export async function crearPredica(groupId, datos = {}) {
   return nuevo.id;
 }
 
-// Guarda la prédica completa (sin merge: una antigua deja atrás sus `items`).
+// Guarda la prédica completa (sin merge: no quedan campos de más).
 export function guardarPredica(groupId, predica) {
   return setDoc(docIglesia(groupId, PREDICAS, predica.id), {
     ...documentoDePredica(predica),

@@ -53,8 +53,8 @@ describe("videoValido", () => {
     expect(videoValido(DE_YOUTUBE)).toMatchObject(DE_YOUTUBE);
   });
 
-  it("sin «tipo» pero con videoId (envíos de antes) es de YouTube", () => {
-    expect(videoValido({ videoId: "abc123xyz00" }).tipo).toBe("youtube");
+  it("sin «tipo» no es ningún video, aunque traiga videoId", () => {
+    expect(videoValido({ videoId: "abc123xyz00" }).tipo).toBe("ninguno");
   });
 
   it("sin nodo o con datos que no sirven: ningún video y el oscurecido de arranque", () => {

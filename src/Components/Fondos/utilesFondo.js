@@ -9,13 +9,12 @@ const comoTexto = (valor) => (typeof valor === "string" ? valor : "");
 // SIEMPRE devuelve algo, porque el oscurecido vale aunque no haya video (también
 // oscurece la imagen de atrás). Si se ve o no, lo dice `displayVisibleVideo`.
 //   tipo      "youtube" (en el centro, con sonido), "fondo" (detrás del texto,
-//             en bucle y sin sonido) o "ninguno". Sin `tipo` pero con `videoId`
-//             (envíos de antes) es de YouTube.
+//             en bucle y sin sonido) o "ninguno".
 //   oscuro    cuánto se oscurece el fondo (video o imagen) cuando hay texto encima
 // La pantalla del templo y el panel leen el nodo con esto, así que ven lo mismo.
 export function videoValido(datos) {
   const esFondo = datos?.tipo === "fondo" && esHttps(datos.url);
-  const esYouTube = !esFondo && datos?.tipo !== "fondo" && datos?.tipo !== "ninguno" && Boolean(comoTexto(datos?.videoId));
+  const esYouTube = datos?.tipo === "youtube" && Boolean(comoTexto(datos.videoId));
   return {
     tipo: esFondo ? "fondo" : esYouTube ? "youtube" : "ninguno",
     url: esFondo ? datos.url : "",

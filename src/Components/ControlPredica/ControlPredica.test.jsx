@@ -105,6 +105,7 @@ const LA_FE = {
   id: "fe",
   data: {
     titulo: "La fe que se atreve",
+    base: "Hebreos 11:1",
     fecha: "2099-11-15",
     serie: "Héroes de la fe",
     estado: "borrador",
@@ -115,8 +116,8 @@ const LA_FE = {
     ],
   },
 };
-// Una de los 5 slots de antes: sin título y con `items`.
-const ANTIGUA = { id: "predica2", data: { items: [{ tipo: "mensaje", contenido: "Hola iglesia", timestamp: 5 }] } };
+// Una segunda prédica, con un solo mensaje.
+const SEGUNDA = { id: "predica2", data: { titulo: "Prédica guardada 2", piezas: [{ id: "5", tipo: "mensaje", contenido: "Hola iglesia" }] } };
 
 function abrir({ isDesktop = true, versionBiblia, app: extra = {} } = {}) {
   // Un computador de pruebas mide 1700 × 900 (de 1600 px en adelante, el diseño completo); los más angostos llevan el
@@ -139,7 +140,7 @@ function abrir({ isDesktop = true, versionBiblia, app: extra = {} } = {}) {
 }
 
 beforeEach(() => {
-  fb.docs = [LA_FE, ANTIGUA];
+  fb.docs = [LA_FE, SEGUNDA];
   fb.guardados = [];
   fb.creados = [];
   fb.borrados = [];
@@ -173,7 +174,7 @@ const abrirPuntos = () => fireEvent.click(document.querySelector("[data-abrir-pu
 const cambiarEst = () => document.querySelector("[data-marcar-terminada]");
 
 describe("Mis prédicas", () => {
-  it("lista todas, también las de los slots de antes, y cuenta sin límite", () => {
+  it("lista todas y cuenta sin límite", () => {
     abrir();
     expect(screen.getByText("La fe que se atreve")).toBeTruthy();
     expect(screen.getByText("Prédica guardada 2")).toBeTruthy();
@@ -1176,14 +1177,13 @@ describe("Preparar", () => {
     expect(document.querySelector("[data-versiculo-elegido]")).toBeNull();
   });
 
-  it("una de las antiguas se guarda con la forma nueva al editarla", async () => {
+  it("al editar otra de la lista se guarda en su documento", async () => {
     abrir();
     fireEvent.click(screen.getByText("Prédica guardada 2"));
     fireEvent.change(screen.getByLabelText("Título de la prédica"), { target: { value: "Saludo" } });
     await waitFor(() => expect(fb.guardados).toHaveLength(1), { timeout: 3000 });
     expect(fb.guardados[0].ruta).toBe("iglesias/g1/predicas/predica2");
     expect(fb.guardados[0].datos).toMatchObject({ titulo: "Saludo", piezas: [{ id: "5", tipo: "mensaje", contenido: "Hola iglesia" }] });
-    expect(fb.guardados[0].datos.items).toBeUndefined();
   });
 });
 
@@ -2458,7 +2458,7 @@ describe("celular: Preparar con todo a mano", () => {
 
   it("Punto: la primera vez pregunta la numeración, crea el punto al escoger y después crea sin preguntar", async () => {
     // Firestore avisa de la nueva antes de que addDoc termine; el falso solo si se le dice.
-    fb.docs = [LA_FE, ANTIGUA, { id: "nueva", data: { titulo: "Nueva prédica", fecha: "", serie: "", estado: "borrador", piezas: [] } }];
+    fb.docs = [LA_FE, SEGUNDA, { id: "nueva", data: { titulo: "Nueva prédica", fecha: "", serie: "", estado: "borrador", piezas: [] } }];
     abrir({ isDesktop: false });
     fireEvent.click(document.querySelector("[data-nueva-predica]"));
     fireEvent.click(boton("Punto"));

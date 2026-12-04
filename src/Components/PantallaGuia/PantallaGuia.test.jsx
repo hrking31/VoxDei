@@ -143,7 +143,7 @@ describe("PantallaGuia", () => {
 
   it("el video aparece como su miniatura", () => {
     abrir({ visibleVideo: true });
-    enviar("displayVideo", { videoId: "abc123", titulo: "Alabanza" });
+    enviar("displayVideo", { tipo: "youtube", videoId: "abc123", titulo: "Alabanza" });
     expect(guia().querySelector("img").getAttribute("src")).toContain("abc123");
   });
 

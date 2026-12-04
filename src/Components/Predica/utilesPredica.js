@@ -10,8 +10,6 @@ import { fondosParaGuardar, fondosValidos } from "./utilesFondosPredica.js";
 //   { id, tipo: "titulo",    contenido: "La fe ve lo invisible" }   ← un «punto»
 //   { id, tipo: "mensaje",   contenido: "…" }
 //   { id, tipo: "versiculo", contenido: { cita, texto } }
-// Las 5 antiguas (predica1..predica5, con `items` y sin título) se leen igual
-// y pasan a la forma nueva la primera vez que se guardan.
 
 // Tres estados (11 de noviembre de 2026, pedido del usuario; antes, solo
 // borrador y predicada): toda prédica nace «borrador», el botón de arriba del
@@ -47,26 +45,16 @@ export const nuevoId = () => `${Date.now().toString(36)}${(contador++).toString(
 
 export const nuevaPieza = (tipo, contenido) => ({ id: nuevoId(), tipo, contenido });
 
-// Documento de Firestore → prédica con la forma de siempre.
+// Documento de Firestore → prédica.
 export function normalizarPredica(id, datos = {}) {
-  const antigua = !Array.isArray(datos.piezas);
-  const piezas = antigua
-    ? (datos.items || []).map((item, i) => ({
-        id: String(item.timestamp ?? `${id}-${i}`),
-        tipo: item.tipo,
-        contenido: item.contenido,
-      }))
-    : datos.piezas;
-  const numero = /^predica(\d)$/.exec(id)?.[1];
+  const piezas = Array.isArray(datos.piezas) ? datos.piezas : [];
   return {
     id,
-    titulo: datos.titulo || (numero ? `Prédica guardada ${numero}` : "Sin título"),
+    titulo: datos.titulo || "Sin título",
     fecha: datos.fecha || "",
     serie: datos.serie || "",
-    // El versículo base es un dato propio desde el 12-11-2026 (pedido del
-    // usuario: solo se muestra arriba, no es un ítem). Las de antes, sin el
-    // campo, toman el primer versículo del bosquejo, como se veía entonces.
-    base: typeof datos.base === "string" ? datos.base : textoBase(piezas),
+    // El versículo base solo se muestra arriba: no es un ítem.
+    base: typeof datos.base === "string" ? datos.base : "",
     numeracion: numeracionValida(datos.numeracion),
     numeracionNiveles: nivelesValidos(datos.numeracionNiveles),
     // Los cortes manuales de las pantallas de puntos (20-11-2026): ids de los puntos antes de los
@@ -76,13 +64,12 @@ export function normalizarPredica(id, datos = {}) {
     fondos: fondosValidos(datos.fondos),
     estado: estadoValido(datos.estado),
     piezas,
-    antigua,
     creado: datos.creado ?? null,
     actualizado: datos.actualizado ?? null,
   };
 }
 
-// Lo que se guarda: la forma nueva completa (una antigua pierde `items`).
+// Lo que se guarda: la prédica completa.
 // Nunca un recuadro vacío ni una imagen sin foto (piezaCompleta), aunque se
 // guarde justo mientras se escribe uno nuevo.
 export const documentoDePredica = ({ titulo, fecha, serie, base, numeracion, numeracionNiveles, cortesPuntos, fondos, estado, piezas }) => {
@@ -283,11 +270,6 @@ export function resumenPiezas(piezas) {
 // «9 ítems» / «1 ítem» en Mis prédicas (antes decía «piezas»; pedido del
 // usuario, 11-11-2026).
 export const cuantosItems = (n) => `${n} ${n === 1 ? "ítem" : "ítems"}`;
-
-// El primer versículo es el «texto base» de la prédica.
-// El primer versículo del bosquejo: solo para las prédicas guardadas antes
-// de que el versículo base fuera un dato propio (normalizarPredica).
-export const textoBase = (piezas) => piezas.find((p) => p.tipo === "versiculo")?.contenido?.cita || "";
 
 // ---------- Mover y quitar ----------
 
