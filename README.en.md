@@ -10,20 +10,14 @@
 <p align="center"><strong>Your church screen, controlled from your phone.</strong></p>
 
 <p align="center">
-  <a href="https://voxdei-ec499.web.app/"><strong>Open the app</strong></a>
+  <a href="https://voxdei-ec499.web.app/"><strong>Open the app →</strong></a>
 </p>
 
 VOXDEI is a web projection app for churches. The sanctuary screen is run from a phone, a tablet or a computer: Bible verses, songs, messages, announcements, images, videos and the sermon. Whatever you pick shows up instantly. The app itself is in Spanish.
 
 > **Status:** in development.
 
-## How it works
-
-1. On the device connected to the projector, tap **Proyectar** (Project).
-2. On that device or another one, tap **Administrar** (Manage).
-3. Choose what to show. The church sees it right away.
-
-## Main features
+## Features
 
 | | |
 |---|---|
@@ -45,7 +39,13 @@ Each church has its own space: its sermons, messages and images are never mixed 
 - **Server and data:** Firebase (Authentication, Firestore, Realtime Database, Storage, Cloud Functions and Hosting) and Node.js
 - **Testing:** Vitest and Testing Library
 
-## Development setup
+## How it works
+
+1. On the device connected to the projector, tap **Proyectar** (Project).
+2. On that device or another one, tap **Administrar** (Manage).
+3. Choose what to show. The church sees it right away.
+
+## Run locally
 
 You need [Node.js](https://nodejs.org/) 24 and a Firebase project of your own.
 
@@ -80,10 +80,10 @@ The server functions live in `functions/` and are installed separately (`cd func
 
 ## Tests
 
-```bash
-npm test        # run the tests
-npm run lint    # check the code
-```
+| Command | What it does |
+|---|---|
+| `npm test` | Run the tests |
+| `npm run lint` | Check the code |
 
 ## License
 

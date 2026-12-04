@@ -10,20 +10,14 @@
 <p align="center"><strong>La pantalla de tu iglesia, controlada desde tu celular.</strong></p>
 
 <p align="center">
-  <a href="https://voxdei-ec499.web.app/"><strong>Abrir la aplicación</strong></a>
+  <a href="https://voxdei-ec499.web.app/"><strong>Abrir la aplicación →</strong></a>
 </p>
 
 VOXDEI es una aplicación web de proyección para iglesias. Desde un celular, una tablet o un computador se maneja la pantalla del templo: versículos, canciones, mensajes, anuncios, imágenes, videos y la prédica. Lo que eliges aparece al instante.
 
 > **Estado:** en desarrollo.
 
-## Cómo funciona
-
-1. En el equipo conectado al proyector, toca **Proyectar**.
-2. Desde ese equipo o desde otro, toca **Administrar**.
-3. Elige qué mostrar. La iglesia lo ve al momento.
-
-## Funciones principales
+## Funciones
 
 | | |
 |---|---|
@@ -45,7 +39,13 @@ Cada iglesia tiene su propio espacio: sus prédicas, mensajes e imágenes no se 
 - **Servidor y datos:** Firebase (Authentication, Firestore, Realtime Database, Storage, Cloud Functions y Hosting) y Node.js
 - **Pruebas:** Vitest y Testing Library
 
-## Instalación para desarrollo
+## Cómo funciona
+
+1. En el equipo conectado al proyector, toca **Proyectar**.
+2. Desde ese equipo o desde otro, toca **Administrar**.
+3. Elige qué mostrar. La iglesia lo ve al momento.
+
+## Probar en local
 
 Necesitas [Node.js](https://nodejs.org/) 24 y un proyecto propio de Firebase.
 
@@ -80,10 +80,10 @@ Las funciones del servidor están en `functions/` y tienen su propia instalació
 
 ## Pruebas
 
-```bash
-npm test        # correr las pruebas
-npm run lint    # revisar el código
-```
+| Comando | Para qué sirve |
+|---|---|
+| `npm test` | Correr las pruebas |
+| `npm run lint` | Revisar el código |
 
 ## Licencia
 
