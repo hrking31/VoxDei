@@ -2,8 +2,8 @@
 
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="src/assets/voxdei-logo-horizontal-fondo-oscuro.svg">
-    <img alt="VOXDEI" src="src/assets/voxdei-logo-horizontal-fondo-claro.svg" width="420">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-oscuro.svg">
+    <img alt="VOXDEI" src="docs/logo/logo-claro.svg" width="420">
   </picture>
 </h1>
 
@@ -13,7 +13,7 @@
   <a href="https://voxdei-ec499.web.app/"><strong>Open the app →</strong></a>
 </p>
 
-VOXDEI is a web projection app for churches. The sanctuary screen is run from a phone, a tablet or a computer: Bible verses, songs, messages, announcements, images, videos and the sermon. Whatever you pick shows up instantly. The app itself is in Spanish.
+VOXDEI is a web projection app for churches: the sanctuary screen is run from a phone, a tablet or a computer. Verses, songs, announcements, images, videos and the sermon show up instantly (the app itself is in Spanish).
 
 > **Status:** in development.
 
@@ -24,7 +24,7 @@ VOXDEI is a web projection app for churches. The sanctuary screen is run from a 
 | 📖 **Bible** | Find and show verses |
 | 🎵 **Songs** | Show lyrics during worship |
 | 💬 **Messages and Ticker** | Large text and announcements scrolling along the bottom |
-| 🖼️ **Images and Video** | Photos and YouTube videos |
+| 🖼️ **Images and Video** | Photos, carousels, YouTube and background videos, with online search |
 | 🎤 **Sermon** | Prepare it, rehearse it and step through it |
 | 🗓️ **Service order and Schedule** | Organize the service and who serves |
 | 👥 **Team** | Accounts for pastors, leaders and operators |
@@ -32,12 +32,11 @@ VOXDEI is a web projection app for churches. The sanctuary screen is run from a 
 
 Each church has its own space: its sermons, messages and images are never mixed with those of others. Only the song catalog is shared.
 
+Coming soon: Android app.
+
 ## Technologies
 
-- **Language:** JavaScript (JSX), with HTML and CSS
-- **Interface:** React, Vite and Tailwind CSS
-- **Server and data:** Firebase (Authentication, Firestore, Realtime Database, Storage, Cloud Functions and Hosting) and Node.js
-- **Testing:** Vitest and Testing Library
+JavaScript · React · Vite · Tailwind CSS · Firebase (Authentication, Firestore, Realtime Database, Storage, Cloud Functions and Hosting) · Node.js · Vitest · Testing Library
 
 ## How it works
 
@@ -78,6 +77,14 @@ npm run build   # build the version to publish
 
 The server functions live in `functions/` and are installed separately (`cd functions && npm install`).
 
+## Environment variables
+
+The app does not use a `.env` file. The server functions need a Firebase secret to search images and videos on Pixabay:
+
+| Name | How to set it |
+|---|---|
+| `PIXABAY_KEY` | `firebase functions:secrets:set PIXABAY_KEY` |
+
 ## Tests
 
 | Command | What it does |
@@ -87,7 +94,9 @@ The server functions live in `functions/` and are installed separately (`cd func
 
 ## License
 
-© 2026 Hernando Rey. **All rights reserved.** The code may be viewed, but copying, modifying, distributing or using it without the author's written permission is not allowed.
+The code is released under the [MIT](LICENSE) license. © 2026 Hernando Rey.
+
+The license does not cover Bible texts, song lyrics or other third-party content. The snow effect keeps [its own license](src/Components/Navidad/Nieve/LICENCIA.txt).
 
 ---
 

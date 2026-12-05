@@ -293,7 +293,7 @@ Ese claim lo asigna `crearUsuarioAdmin`, la única vía de creación de usuarios
 
 Reorganizados el 2 de diciembre de 2026 (pedido del usuario):
 
-- **`README.md`**: portada según las convenciones de GitHub (qué es, funciones, tecnologías, instalación, ayuda, licencia «Todos los derechos reservados») y la firma de marca del usuario al final. No crece con cada cambio. **No enlaza el manual.**
+- **`README.md`**: portada según las convenciones de GitHub (qué es, funciones, tecnologías, instalación, ayuda, licencia **MIT** desde el 5 de diciembre de 2026, con `LICENSE` en la raíz) y la firma de marca del usuario al final. El logo animado del README está en `docs/logo/`. No crece con cada cambio. **No enlaza el manual.**
 - **No hay registro de novedades** (el usuario pidió borrarlo): no anotes cambios en ningún documento de cara al público. Se empezará uno nuevo y corto cuando la aplicación esté terminada, desde la versión 1.0, si el usuario lo pide.
 - **`docs/Manual.md`**: **borrador sin revisar, no tocarlo** hasta que el usuario diga que la aplicación está terminada y lo haya leído. Su destino es la sección **Ayuda** de la aplicación. Estilo pedido: qué hace cada pantalla, dónde está y cómo se usa, textos cortos, habla humana, sin términos técnicos.
 

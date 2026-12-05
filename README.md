@@ -2,8 +2,8 @@
 
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="src/assets/voxdei-logo-horizontal-fondo-oscuro.svg">
-    <img alt="VOXDEI" src="src/assets/voxdei-logo-horizontal-fondo-claro.svg" width="420">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-oscuro.svg">
+    <img alt="VOXDEI" src="docs/logo/logo-claro.svg" width="420">
   </picture>
 </h1>
 
@@ -13,7 +13,7 @@
   <a href="https://voxdei-ec499.web.app/"><strong>Abrir la aplicación →</strong></a>
 </p>
 
-VOXDEI es una aplicación web de proyección para iglesias. Desde un celular, una tablet o un computador se maneja la pantalla del templo: versículos, canciones, mensajes, anuncios, imágenes, videos y la prédica. Lo que eliges aparece al instante.
+VOXDEI es una aplicación web de proyección para iglesias: desde un celular, una tablet o un computador se maneja la pantalla del templo. Los versículos, canciones, anuncios, imágenes, videos y la prédica aparecen al instante.
 
 > **Estado:** en desarrollo.
 
@@ -24,7 +24,7 @@ VOXDEI es una aplicación web de proyección para iglesias. Desde un celular, un
 | 📖 **Biblia** | Buscar y mostrar versículos |
 | 🎵 **Canciones** | Mostrar la letra durante la alabanza |
 | 💬 **Mensajes y Ticker** | Textos en grande y anuncios que pasan por abajo |
-| 🖼️ **Imágenes y Video** | Fotos y videos de YouTube |
+| 🖼️ **Imágenes y Video** | Fotos, carruseles, videos de YouTube y de fondo, con búsqueda en internet |
 | 🎤 **Prédica** | Prepararla, ensayarla y pasarla paso a paso |
 | 🗓️ **Orden del culto y Cronograma** | Organizar el servicio y quién sirve |
 | 👥 **Equipo** | Cuentas para pastores, líderes y operadores |
@@ -32,12 +32,11 @@ VOXDEI es una aplicación web de proyección para iglesias. Desde un celular, un
 
 Cada iglesia tiene su propio espacio: sus prédicas, mensajes e imágenes no se mezclan con los de otras. Solo el catálogo de canciones se comparte.
 
+Próximamente: aplicación para Android.
+
 ## Tecnologías
 
-- **Lenguaje:** JavaScript (JSX), con HTML y CSS
-- **Interfaz:** React, Vite y Tailwind CSS
-- **Servidor y datos:** Firebase (Authentication, Firestore, Realtime Database, Storage, Cloud Functions y Hosting) y Node.js
-- **Pruebas:** Vitest y Testing Library
+JavaScript · React · Vite · Tailwind CSS · Firebase (Authentication, Firestore, Realtime Database, Storage, Cloud Functions y Hosting) · Node.js · Vitest · Testing Library
 
 ## Cómo funciona
 
@@ -78,6 +77,14 @@ npm run build   # preparar la versión para publicar
 
 Las funciones del servidor están en `functions/` y tienen su propia instalación (`cd functions && npm install`).
 
+## Variables de entorno
+
+La aplicación no usa archivo `.env`. Las funciones del servidor necesitan un secreto de Firebase para buscar imágenes y videos en Pixabay:
+
+| Nombre | Cómo se configura |
+|---|---|
+| `PIXABAY_KEY` | `firebase functions:secrets:set PIXABAY_KEY` |
+
 ## Pruebas
 
 | Comando | Para qué sirve |
@@ -87,7 +94,9 @@ Las funciones del servidor están en `functions/` y tienen su propia instalació
 
 ## Licencia
 
-© 2026 Hernando Rey. **Todos los derechos reservados.** El código se puede consultar, pero no se permite copiarlo, modificarlo, distribuirlo ni usarlo sin autorización escrita del autor.
+El código se publica bajo la licencia [MIT](LICENSE). © 2026 Hernando Rey.
+
+La licencia no cubre los textos bíblicos, las letras de canciones ni otro contenido de terceros. El efecto de nieve conserva [su propia licencia](src/Components/Navidad/Nieve/LICENCIA.txt).
 
 ---
 
