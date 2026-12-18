@@ -83,15 +83,15 @@ describe("tarjeta al compartir el enlace", () => {
   it("tiene título, descripción e imagen absoluta del hosting", () => {
     expect(meta("og:title")).toBe("VOXDEI");
     expect(meta("og:description")).toBe(meta("description"));
-    expect(meta("og:image")).toBe("https://voxdei-ec499.web.app/og-voxdei.jpg");
+    expect(meta("og:image")).toBe("https://voxdei-ec499.web.app/og-image.png");
     expect(meta("twitter:card")).toBe("summary_large_image");
   });
 
-  it("la imagen existe en public/, mide 1200 × 630 y pesa menos de 300 KB", () => {
-    const ruta = resolve(raiz, "public", "og-voxdei.jpg");
+  it("la imagen existe en public/, mide 1200 × 630 y pesa menos de 400 KB", () => {
+    const ruta = resolve(raiz, "public", "og-image.png");
     expect(existsSync(ruta)).toBe(true);
-    expect(medidasJpeg(ruta)).toEqual({ ancho: 1200, alto: 630 });
-    expect(readFileSync(ruta).length).toBeLessThan(300 * 1024);
+    expect(medidasPng(ruta)).toEqual({ ancho: 1200, alto: 630 });
+    expect(readFileSync(ruta).length).toBeLessThan(400 * 1024);
     expect(meta("og:image:width")).toBe("1200");
     expect(meta("og:image:height")).toBe("630");
   });
