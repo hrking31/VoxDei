@@ -98,8 +98,8 @@ describe("el botón Video", () => {
     expect(set.mock.calls.at(-1)).toEqual(visible(true));
   });
 
-  it("sin turno no escribe nada", () => {
-    abrir({ role: "Operador" });
+  it("el operador con una prédica en pantalla no escribe nada", () => {
+    abrir({ role: "Operador", app: { predicaAlAire: true } });
     alAire(VIDEO);
     fireEvent.click(boton());
     expect(set).not.toHaveBeenCalled();

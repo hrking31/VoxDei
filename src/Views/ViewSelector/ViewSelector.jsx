@@ -71,10 +71,10 @@ export default function ViewSelector() {
             numero={conProyectar ? 2 : null}
             titulo="Administrar"
             lineas={[
-              "Gestiona versículos, canciones, prédicas, mensajes, tickers, imágenes, videos, cronograma, usuarios y estilos",
+              "Gestiona versículos, canciones, prédicas, mensajes, tickers, imágenes, videos, usuarios y estilos",
               "Desde este dispositivo o desde otro",
             ]}
-            onClick={() => navigate("/ViewInicio")}
+            onClick={() => navigate("/ViewCulto")}
           >
             <IlustracionAdministrar />
           </FichaPaso>

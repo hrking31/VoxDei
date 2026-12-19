@@ -27,7 +27,6 @@ import {
 import { useAuth } from "../Context/AuthContext";
 import { useAppContext } from "../Context/AppContext";
 import { useTurno } from "../Hooks/useTurno.js";
-import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 import { obtenerVersiculo } from "../FuncionesControlPredica/FuncionesControlPredica";
 import {
   INICIO,
@@ -190,7 +189,6 @@ export default function OrdenCulto() {
         </div>
       </div>
 
-      <FranjaTurno />
 
       <div className="flex-1 min-h-0 overflow-y-auto scrollbar-custom p-2 sm:p-4">
         <div className="max-w-3xl mx-auto flex flex-col gap-3">

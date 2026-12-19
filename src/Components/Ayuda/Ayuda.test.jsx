@@ -29,36 +29,16 @@ describe("Ayuda", () => {
     expect(screen.getAllByText("Proyectar").length).toBeGreaterThan(0);
   });
 
-  it("explica quién puede proyectar con la franja de verdad, según quién entra", () => {
+  it("explica quién puede proyectar y qué pasa con el operador mientras hay una prédica", () => {
     montar(<Ayuda />);
-    expect(screen.getByRole("heading", { name: "¿Quién puede proyectar?" })).toBeTruthy();
-    const ejemplos = [...document.querySelectorAll("[data-ejemplo-turno]")];
-    expect(ejemplos).toHaveLength(8);
-    const franja = (i) => ejemplos[i].querySelector("[data-franja-turno]");
-    expect(franja(0).textContent).toContain("Turno de Laura");
-    expect(franja(0).dataset.franjaTurno).toBe("puedo");
-    // Solo el título se ve: el color dice si se puede.
-    expect(franja(0).querySelector("p > :not(.sr-only)").textContent).toBe("Turno de Laura · 14:00 – 16:00");
-    expect(franja(1).textContent).toContain("Tu turno");
-    expect(franja(2).dataset.franjaTurno).toBe("no-puedo");
-    expect(franja(4).textContent).toContain("Iniciar ensayo");
-    expect(franja(6).textContent).toContain("Tomar ensayo");
-    // Son dibujos: nada se puede pulsar ni se anuncia como estado.
-    expect(screen.queryByRole("button", { name: /Iniciar ensayo|Tomar ensayo|Terminar/ })).toBeNull();
-    expect(ejemplos.every((li) => !li.querySelector('p[role="status"]'))).toBe(true);
+    const seccion = screen.getByRole("heading", { name: "¿Quién puede proyectar?" }).closest("section");
+    expect(seccion.textContent).toContain("solo puede usar Ticker");
+    expect(seccion.textContent).toContain("Terminar y marcar como predicada");
   });
 
   it("los consejos llevan a su sección", () => {
     montar(<Ayuda />, { ruta: "/ViewAyuda" });
     fireEvent.click(screen.getByRole("button", { name: "Ir al Orden del culto" }));
     expect(screen.getByTestId("ruta").textContent).toBe("/ViewCulto");
-  });
-
-  it("los botones «Ir a Cronograma» van a Cronograma", () => {
-    montar(<Ayuda />, { ruta: "/ViewAyuda" });
-    const botones = screen.getAllByRole("button", { name: "Ir a Cronograma" });
-    expect(botones.length).toBeGreaterThan(0);
-    fireEvent.click(botones[0]);
-    expect(screen.getByTestId("ruta").textContent).toBe("/ViewCronograma");
   });
 });

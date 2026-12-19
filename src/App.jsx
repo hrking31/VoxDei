@@ -2,7 +2,6 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import {
   ViewLogin,
   ViewSelector,
-  ViewInicio,
   ViewImagenes,
   ViewDisplay,
   ViewStylos,
@@ -19,8 +18,6 @@ import {
   VistaNoAutorizada,
   ViewRegister,
   ViewEliminarCuenta,
-  ViewCronograma,
-  ViewServicioEditar,
   ViewCulto,
   ViewAyuda,
 } from "./Views/index";
@@ -68,15 +65,6 @@ export default function App() {
         {/* Pantallas del panel: en el computador llevan la barra lateral.
             Cada una conserva su dirección y su protección por rol. */}
         <Route element={<MarcoPanel />}>
-          <Route
-            path="/ViewInicio"
-            element={
-              <ProtectedRoutes>
-                <ViewInicio />
-              </ProtectedRoutes>
-            }
-          />
-
           <Route
             path="/ViewImagenes"
             element={
@@ -204,35 +192,6 @@ export default function App() {
             element={
               <ProtectedRoutes rolesPermitidos={ROLES_PROYECCION}>
                 <ViewVideo />
-              </ProtectedRoutes>
-            }
-          />
-
-          {/* Cronograma: lo ve todo el equipo; los servicios solo los crean y
-              editan pastor y pastora */}
-          <Route
-            path="/ViewCronograma"
-            element={
-              <ProtectedRoutes rolesPermitidos={ROLES_PROYECCION}>
-                <ViewCronograma />
-              </ProtectedRoutes>
-            }
-          />
-
-          <Route
-            path="/ViewServicioEditar"
-            element={
-              <ProtectedRoutes rolesPermitidos={ROLES_PASTORES}>
-                <ViewServicioEditar />
-              </ProtectedRoutes>
-            }
-          />
-
-          <Route
-            path="/ViewServicioEditar/:id"
-            element={
-              <ProtectedRoutes rolesPermitidos={ROLES_PASTORES}>
-                <ViewServicioEditar />
               </ProtectedRoutes>
             }
           />

@@ -130,10 +130,9 @@ describe("escriturasDePaso", () => {
     expect(versiculo.datos.version).toBe("RVR1960"); // el aviso del templo: siempre la RVR1960
   });
 
-  it("enciende lo que hace falta para que se vea y quita la pantalla de espera", () => {
-    expect(nodos(escriturasDePaso(pasos[0], 0, 1))).toEqual(["displayMessage", "displayVisibleTexto", "displayEspera"]);
-    expect(nodos(escriturasDePaso({ tipo: "titulo", texto: "La fe" }, 0, 1))).toEqual(["displayTitulo", "displayVisibleTitulo", "displayEspera"]);
-    expect(escriturasDePaso(pasos[0], 0, 1).at(-1).datos).toEqual({ activa: false });
+  it("enciende lo que hace falta para que se vea", () => {
+    expect(nodos(escriturasDePaso(pasos[0], 0, 1))).toEqual(["displayMessage", "displayVisibleTexto"]);
+    expect(nodos(escriturasDePaso({ tipo: "titulo", texto: "La fe" }, 0, 1))).toEqual(["displayTitulo", "displayVisibleTitulo"]);
   });
 
   it("un anuncio va al ticker y lo enciende, sin tocar el centro", () => {

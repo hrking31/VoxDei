@@ -3,7 +3,7 @@ import { TAMANOS_PANTALLA } from "../ControlDisplay/tamanosPantalla.js";
 import { MEDIDAS_POR_DEFECTO, aContenedor, evaluarCabida, fondoDePieza, imagenDeFondo, imagenesDeNodo, medidasDeTemplo, miniaturaDeVideo, piezaDelCentro, rutaConGuia, seVeAlgo } from "./utilesGuia.js";
 
 const sinNada = { display: "", mensaje: "", mensajePredica: "", alineacion: null, versiculo: "", cita: "", titulo: "", ticker: "", imagenes: [], video: null };
-const todoApagado = { titulo: false, texto: false, ticker: false, imagen: false, video: false, espera: false };
+const todoApagado = { titulo: false, texto: false, ticker: false, imagen: false, video: false };
 
 describe("rutaConGuia", () => {
   it("las secciones que proyectan la llevan, sin importar mayúsculas", () => {
@@ -12,7 +12,7 @@ describe("rutaConGuia", () => {
     }
   });
   it("Prédica, el editor de canciones y las demás no", () => {
-    for (const ruta of ["/ViewPredica", "/ViewCancionEditar", "/ViewCancionEditar/abc", "/ViewInicio", "/ViewCronograma", "/ViewUsers", "/ViewStylos", "/ViewAyuda", "/VOXDEI", "", undefined]) {
+    for (const ruta of ["/ViewPredica", "/ViewCancionEditar", "/ViewCancionEditar/abc", "/ViewUsers", "/ViewStylos", "/ViewAyuda", "/VOXDEI", "", undefined]) {
       expect(rutaConGuia(ruta), String(ruta)).toBe(false);
     }
   });
@@ -52,9 +52,8 @@ describe("piezaDelCentro", () => {
     const versiculo = { ...sinNada, display: "versiculo", versiculo: "Porque…", fondoVersiculo: fondo };
     expect(fondoDePieza(predica, v)).toEqual(fondo);
     expect(fondoDePieza(versiculo, v)).toEqual(fondo);
-    // Sin texto, con la espera, con el video de YouTube o con una imagen que es pieza, no se ve.
+    // Sin texto, con el video de YouTube o con una imagen que es pieza, no se ve.
     expect(fondoDePieza(predica, { ...v, texto: false })).toBeNull();
-    expect(fondoDePieza(predica, { ...v, espera: true })).toBeNull();
     expect(fondoDePieza({ ...predica, video: { videoId: "a" } }, { ...v, video: true })).toBeNull();
     expect(fondoDePieza({ ...predica, imagenes: ["a.jpg"], imagenEsPieza: true }, { ...v, imagen: true })).toBeNull();
     // Un mensaje normal no lleva fondo de prédica.
@@ -72,11 +71,10 @@ describe("piezaDelCentro", () => {
     const v = { ...todoApagado, texto: false, imagen: true };
     expect(piezaDelCentro(espejo, v, 0)).toMatchObject({ tipo: "imagen", contenido: { url: "a.jpg" } });
   });
-  it("una imagen que es pieza no es capa de fondo, ni con la espera ni con el video de YouTube", () => {
+  it("una imagen que es pieza no es capa de fondo, ni con el video de YouTube", () => {
     const base = { ...sinNada, imagenes: ["a.jpg"] };
     const v = { ...todoApagado, imagen: true };
     expect(imagenDeFondo({ ...base, imagenEsPieza: true }, v)).toBeNull();
-    expect(imagenDeFondo(base, { ...v, espera: true })).toBeNull();
     expect(imagenDeFondo({ ...base, video: { videoId: "abc" } }, { ...v, video: true })).toBeNull();
     expect(imagenDeFondo(base, { ...v, imagen: false })).toBeNull();
   });
@@ -85,10 +83,6 @@ describe("piezaDelCentro", () => {
     const pieza = piezaDelCentro(espejo, { ...todoApagado, imagen: true, video: true });
     expect(pieza.contenido.url).toBe(miniaturaDeVideo("abc123"));
     expect(pieza.contenido.nombre).toBe("Mi video");
-  });
-  it("la espera manda sobre todo", () => {
-    const espejo = { ...sinNada, display: "mensaje", mensaje: "Hola", video: { videoId: "x" } };
-    expect(piezaDelCentro(espejo, { ...todoApagado, texto: true, video: true, espera: true }).contenido).toBe("Pantalla de espera");
   });
 });
 
@@ -99,9 +93,6 @@ describe("seVeAlgo", () => {
     expect(seVeAlgo(null, { ...sinNada, titulo: "T" }, todoApagado)).toBe(false);
     expect(seVeAlgo(null, { ...sinNada, ticker: "K" }, { ...todoApagado, ticker: true })).toBe(true);
     expect(seVeAlgo(null, { ...sinNada, ticker: "" }, { ...todoApagado, ticker: true })).toBe(false);
-  });
-  it("en la espera el título no sale", () => {
-    expect(seVeAlgo(null, { ...sinNada, titulo: "T" }, { ...todoApagado, titulo: true, espera: true })).toBe(false);
   });
 });
 

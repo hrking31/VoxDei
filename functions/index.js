@@ -318,6 +318,7 @@ const NODOS_PROYECCION = [
   "speedTicker",
   "turnoEnsayo",
   "displayEspera",
+  "predicaAlAire",
   "pantallaTemplo",
 ];
 

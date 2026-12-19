@@ -21,7 +21,6 @@ import { useAuth } from "../../Components/Context/AuthContext";
 import ModalVisibilidad from "../ModalVisibilidad/ModalVisibilidad.jsx";
 import BotonImagen from "../ModalVisibilidad/BotonImagen.jsx";
 import { useVisibleImagen } from "../Hooks/useVisibleImagen.js";
-import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 import EnLaGuia from "../PantallaGuia/EnLaGuia.jsx";
 import MiniPantalla from "../PantallaGuia/MiniPantalla.jsx";
 import InterruptoresDeVista from "../PantallaGuia/InterruptoresDeVista.jsx";
@@ -727,7 +726,6 @@ export default function ControlVersiculos() {
       {!enGuia && (
       <div className="grid grid-cols-12 w-full sticky border-b border-app-main bg-app-dark top-0 z-10 pt-3 pb-4">
         <div className="col-span-12 -mt-3 mb-2 empty:hidden">
-          <FranjaTurno />
         </div>
         {/* Fila de capítulos */}
         {filaCapitulos}

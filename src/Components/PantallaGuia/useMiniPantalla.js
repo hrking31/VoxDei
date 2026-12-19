@@ -14,7 +14,7 @@ import { fondoDePieza, imagenDeFondo, piezaDelCentro, seVeAlgo } from "./utilesG
 // Solo lee.
 export function useMiniPantalla() {
   const { userData } = useAuth();
-  const { estilos: delContexto, visibleTitulo, visibleTexto, visibleTicker, visibleImagen, visibleVideo, visibleEspera, pantallaTemplo } = useAppContext();
+  const { estilos: delContexto, visibleTitulo, visibleTexto, visibleTicker, visibleImagen, visibleVideo, pantallaTemplo } = useAppContext();
   const espejo = useEspejoTemplo(userData?.groupId);
   const medidas = useMedidasTemplo(userData?.groupId);
   const estilos = delContexto || ESTILOS_POR_DEFECTO;
@@ -26,7 +26,6 @@ export function useMiniPantalla() {
     ticker: Boolean(visibleTicker),
     imagen: Boolean(visibleImagen),
     video: Boolean(visibleVideo),
-    espera: Boolean(visibleEspera),
   };
 
   // El carrusel rota como en el templo.
@@ -41,9 +40,9 @@ export function useMiniPantalla() {
   }, [visibles.imagen, total, espejo.intervalo]);
 
   const centro = piezaDelCentro(espejo, visibles, indice);
-  // Las capas de fondo: el video de hoy y una imagen de fondo. Con la espera o el
-  // video de YouTube, que ocupan la pantalla, el templo no las pinta.
-  const ocupada = visibles.espera || (visibles.video && Boolean(espejo.video?.videoId));
+  // Las capas de fondo: el video de hoy y una imagen de fondo. Con el
+  // video de YouTube, que ocupa la pantalla, el templo no las pinta.
+  const ocupada = visibles.video && Boolean(espejo.video?.videoId);
   const fondo = ocupada ? null : fondoAlAire(espejo.video, visibles.video);
   const imagenDeLosBotones = imagenDeFondo(espejo, visibles, indice);
   // La imagen que la prédica puso detrás de esta pantalla va más al fondo todavía: se ve sola si

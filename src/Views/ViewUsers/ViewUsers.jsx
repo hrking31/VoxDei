@@ -14,7 +14,6 @@ import PanelNuevaPersona from "../../Components/Usuarios/PanelNuevaPersona.jsx";
 import { agruparEquipo } from "../../Components/Usuarios/utilesUsuarios.js";
 import {
   ROLES_PASTORES,
-  ROL_LIDER,
   ROL_OPERADOR,
   ROL_POR_DEFECTO,
   esDuenoDeLaIglesia,
@@ -63,12 +62,12 @@ export default function ViewUsers() {
     (u) => normalizarRol(u.role) === rolPareja
   );
 
-  // Todo pastor puede crear Operadores y Líderes (25-11-2026). Mientras falte la
-  // pareja pastoral, el dueño puede elegir además a ella.
+  // Todo pastor puede crear Operadores. Mientras falte la pareja pastoral, el
+  // dueño puede elegir además a ella.
   const rolesDisponibles =
     soyElDueno && !parejaYaExiste
-      ? [rolPareja, ROL_LIDER, ROL_OPERADOR]
-      : [ROL_LIDER, ROL_OPERADOR];
+      ? [rolPareja, ROL_OPERADOR]
+      : [ROL_OPERADOR];
   const puedeElegirRol = rolesDisponibles.length > 1;
 
   // ¿Puedo eliminar a esta persona? Nunca a mí mismo ni a quien registró la

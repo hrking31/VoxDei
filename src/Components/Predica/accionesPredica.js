@@ -1,5 +1,5 @@
 import { addDoc, deleteDoc, setDoc, serverTimestamp } from "firebase/firestore";
-import { ref, set } from "firebase/database";
+import { ref, set, onDisconnect } from "firebase/database";
 import { database } from "../Firebase/Firebase";
 import { colIglesia, docIglesia, PREDICAS } from "../Firebase/RutasIglesia";
 import { documentoDePredica, proximoDomingo } from "./utilesPredica.js";
@@ -101,6 +101,22 @@ export async function proyectarPieza(groupId, pieza, { imagenEncendida = false, 
     ...(pieza.alineacion ? { alineacion: pieza.alineacion } : {}),
     timestamp,
   });
+}
+
+// Mientras haya una pieza de prédica en pantalla, el operador solo puede usar
+// Ticker (ver Hooks/useTurno.js). El nodo lo pone el púlpito al proyectar y lo
+// quita «Terminar y marcar como predicada»; si el pastor cierra la pestaña o
+// pierde la conexión, `onDisconnect` lo quita solo y nadie queda bloqueado.
+export async function ponerPredicaAlAire(groupId, uid) {
+  const nodo = ref(database, `predicaAlAire/${groupId}`);
+  await onDisconnect(nodo).remove();
+  return set(nodo, { activa: true, por: uid || "", timestamp: Date.now() });
+}
+
+export async function quitarPredicaAlAire(groupId) {
+  const nodo = ref(database, `predicaAlAire/${groupId}`);
+  await onDisconnect(nodo).cancel();
+  return set(nodo, null);
 }
 
 const camposDeFondo = (fondo) => ({ fondoUrl: fondo?.url || "", fondoOscuro: fondo ? limitarOscuro(fondo.oscuro) : 0 });

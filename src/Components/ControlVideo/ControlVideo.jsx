@@ -11,7 +11,6 @@ import AgregarVideo from "../Video/AgregarVideo.jsx";
 import PanelAgregar from "../Video/PanelAgregar.jsx";
 import { useAppContext } from "../Context/AppContext";
 import { useAuth } from "../../Components/Context/AuthContext";
-import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 import { useTurno } from "../Hooks/useTurno.js";
 import BarraDeVista from "../PantallaGuia/BarraDeVista.jsx";
 import BotonesTemplo from "../PantallaGuia/BotonesTemplo.jsx";
@@ -447,7 +446,6 @@ export default function ControlVideo() {
       ) : (
         <>
           <div className="sticky top-0 z-10">
-            <FranjaTurno />
           </div>
           <section aria-label="En el templo" className="flex flex-col gap-2 border-b border-app-cabina-borde bg-app-cabina-lado p-3">
             <div className="mx-auto flex w-full max-w-sm flex-col gap-2">

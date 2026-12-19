@@ -1,6 +1,5 @@
 import ViewLogin from "./ViewLogin/ViewLogin";
 import ViewSelector from "./ViewSelector/ViewSelector";
-import ViewInicio from "./ViewInicio/ViewInicio.jsx";
 import ViewImagenes from "./ViewImagenes/ViewImagenes";
 import ViewDisplay from "./ViewDisplay/ViewDisplay";
 import ViewStylos from "./ViewStylos/ViewStylos";
@@ -17,14 +16,11 @@ import ViewUsers from "./ViewUsers/ViewUsers.jsx";
 import ViewRegister from "./ViewRegister/ViewRegister.jsx";
 import VistaNoAutorizada from "./VistaNoAutorizada/VistaNoAutorizada.jsx";
 import ViewEliminarCuenta from "./ViewEliminarCuenta/ViewEliminarCuenta.jsx";
-import ViewCronograma from "./ViewCronograma/ViewCronograma.jsx";
-import ViewServicioEditar from "./ViewServicioEditar/ViewServicioEditar.jsx";
 import ViewCulto from "./ViewCulto/ViewCulto.jsx";
 import ViewAyuda from "./ViewAyuda/ViewAyuda.jsx";
 
 export {
   ViewLogin,
-  ViewInicio,
   ViewImagenes,
   ViewSelector,
   ViewDisplay,
@@ -42,8 +38,6 @@ export {
   ViewRegister,
   VistaNoAutorizada,
   ViewEliminarCuenta,
-  ViewCronograma,
-  ViewServicioEditar,
   ViewCulto,
   ViewAyuda,
 };

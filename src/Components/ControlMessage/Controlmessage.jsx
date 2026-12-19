@@ -17,7 +17,6 @@ import { useEspejoTemplo, useMedidasTemplo } from "../PantallaGuia/useEspejoTemp
 import { useVisibleImagen } from "../Hooks/useVisibleImagen.js";
 import FavoritosTexto from "../Favoritos/FavoritosTexto.jsx";
 import { TEMA_GENERAL, siguienteNumero, temaValido, temasDe } from "../Favoritos/temas.js";
-import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 import { useTurno } from "../Hooks/useTurno.js";
 import { FACTOR_PARTE, dividirTexto, estadoDeTexto } from "../ControlDisplay/ajusteTexto.js";
 import AccionesTexto from "../TextoProyectable/AccionesTexto.jsx";
@@ -333,7 +332,6 @@ export default function ControlMenssage() {
           computador la columna derecha ya lo trae y no hay encabezado. */}
       {!enGuia && (
         <div className="sticky top-0 border-b border-app-cabina-borde bg-app-cabina-lado z-10">
-          <FranjaTurno />
           <div className="flex items-center gap-2 p-2">
             <h1 className="font-bold text-app-main hidden lg:flex items-center gap-1">
               <ChatBubbleLeftRightIcon className="w-5 h-5 shrink-0" />

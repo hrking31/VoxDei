@@ -64,10 +64,10 @@ describe("OrdenCulto · pestaña Culto", () => {
     expect(screen.getByText("«Santo» · lámina 2 de 2")).toBeTruthy();
   });
 
-  it("enciende el texto y quita la pantalla de espera al proyectar", async () => {
+  it("enciende el texto al proyectar", async () => {
     montar(<OrdenCulto />, { auth: pastor });
     fireEvent.click(boton(/Empezar el culto/));
-    await waitFor(() => expect(estado.escritos.map((e) => e.ruta)).toEqual(["displayMessage/g1", "displayVisibleTexto/g1", "displayEspera/g1"]));
+    await waitFor(() => expect(estado.escritos.map((e) => e.ruta)).toEqual(["displayMessage/g1", "displayVisibleTexto/g1"]));
   });
 
   it("tocar un paso salta a él", async () => {
@@ -76,10 +76,10 @@ describe("OrdenCulto · pestaña Culto", () => {
     await waitFor(() => expect(mensajes()).toEqual(["L1"]));
   });
 
-  it("sin turno no proyecta nada y avisa", async () => {
-    const { app } = montar(<OrdenCulto />, { auth: { userData: { name: "Luis", role: "Operador", groupId: "g1" } } });
+  it("el operador con una prédica en pantalla no proyecta nada y avisa", async () => {
+    const { app } = montar(<OrdenCulto />, { auth: { userData: { name: "Luis", role: "Operador", groupId: "g1" } }, app: { predicaAlAire: true } });
     fireEvent.click(boton(/Empezar el culto/));
-    expect(app.showNotif).toHaveBeenCalledWith("warning", expect.stringContaining("ensayo"));
+    expect(app.showNotif).toHaveBeenCalledWith("warning", expect.stringContaining("predicando"));
     expect(estado.escritos).toEqual([]);
   });
 

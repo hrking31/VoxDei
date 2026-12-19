@@ -4,7 +4,6 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Squares2X2Icon } from "@heroicons/react/24/solid";
 import InterruptoresDeVista from "./InterruptoresDeVista.jsx";
-import { INICIO } from "../Navegacion/Secciones.js";
 
 afterEach(cleanup);
 
@@ -57,12 +56,10 @@ describe("InterruptoresDeVista", () => {
     expect(document.querySelectorAll("[role='group'] button")).toHaveLength(1);
   });
 
-  it("el ícono de los botones no es el de Inicio del menú (los cuatro cuadritos), con el que se confundía", () => {
+  it("el ícono de los botones no es el de los cuatro cuadritos, con el que se confundía", () => {
     abrir();
     const icono = document.querySelector("[data-alternar-botones] svg");
     const cuadritos = renderToStaticMarkup(createElement(Squares2X2Icon, { className: "h-5 w-5" }));
-    // El de Inicio en la barra lateral es ese mismo ícono
-    expect(INICIO.Icono).toBe(Squares2X2Icon);
     const pathsDelMenu = [...cuadritos.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
     const pathsPropios = [...icono.querySelectorAll("path")].map((p) => p.getAttribute("d"));
     expect(pathsPropios.length).toBeGreaterThan(0);

@@ -1,6 +1,5 @@
 import {
   BookOpenIcon,
-  CalendarDaysIcon,
   ChatBubbleLeftRightIcon,
   HomeIcon,
   MicrophoneIcon,
@@ -9,12 +8,11 @@ import {
   PhotoIcon,
   QuestionMarkCircleIcon,
   QueueListIcon,
-  Squares2X2Icon,
   TagIcon,
   UserGroupIcon,
   VideoCameraIcon,
 } from "@heroicons/react/24/solid";
-import { esPastor } from "../Roles/Roles.js";
+import { ROL_OPERADOR, esPastor, tieneRol } from "../Roles/Roles.js";
 
 // Lista única de las secciones del panel. La usa la barra lateral, fija en el
 // computador y desplegable con el botón de menú en el celular: una sección
@@ -31,12 +29,6 @@ export const GRUPOS = [
   { id: "proyectar", nombre: "Proyectar" },
   { id: "administrar", nombre: "Administrar" },
 ];
-
-export const INICIO = {
-  ruta: "/ViewInicio",
-  nombre: "Inicio",
-  Icono: Squares2X2Icon,
-};
 
 // La entrada (Proyectar / Administrar). Está fuera del panel: se llega con el
 // logo de la barra lateral, también en el celular.
@@ -61,13 +53,6 @@ export const SECCIONES = [
     nombre: "Orden del culto",
     Icono: QueueListIcon,
     grupo: "organizar",
-  },
-  {
-    ruta: "/ViewCronograma",
-    nombre: "Cronograma",
-    Icono: CalendarDaysIcon,
-    grupo: "organizar",
-    tambien: ["/ViewServicioEditar"],
   },
   { ruta: "/ViewVersiculo", nombre: "Biblia", Icono: BookOpenIcon, grupo: "proyectar" },
   {
@@ -94,14 +79,33 @@ export const SECCIONES = [
 
 // Prédica es solo de pastor y pastora: se oculta en vez de dejar que el
 // operador entre y choque con la pantalla de acceso denegado.
-export function seccionesPara(userData) {
-  return SECCIONES.filter((s) => !s.soloPastores || esPastor(userData));
+//
+// Con `soloTicker` (el operador mientras el pastor tiene una prédica en
+// pantalla) el menú queda solo con Ticker.
+export function seccionesPara(userData, soloTicker = false) {
+  const visibles = SECCIONES.filter((s) => !s.soloPastores || esPastor(userData));
+  return soloTicker ? visibles.filter((s) => s.ruta === RUTA_TICKER) : visibles;
 }
 
-// A qué entrada del panel pertenece una dirección (sección, Inicio o Ayuda).
+export const RUTA_TICKER = "/ViewTicker";
+
+// ¿El operador está limitado a Ticker? Sí mientras el pastor tiene una pieza de
+// prédica en pantalla (nodo predicaAlAire).
+export function limitadoPorPredica(userData, predicaAlAire) {
+  return Boolean(predicaAlAire) && tieneRol(userData, [ROL_OPERADOR]);
+}
+
+// Mientras el operador está limitado a Ticker, solo estas direcciones se abren:
+// Ticker y la Ayuda. Cualquier otra lo devuelve a Ticker.
+export function rutaDelOperadorLimitado(pathname) {
+  const actual = pathname.toLowerCase();
+  return actual === RUTA_TICKER.toLowerCase() || actual === AYUDA.ruta.toLowerCase();
+}
+
+// A qué entrada del panel pertenece una dirección (sección o Ayuda).
 // La usan el título de la pestaña y la barra de arriba del celular.
 export function seccionDeRuta(pathname) {
-  return [INICIO, ...SECCIONES, AYUDA].find((s) => estaActiva(s, pathname));
+  return [...SECCIONES, AYUDA].find((s) => estaActiva(s, pathname));
 }
 
 // Las rutas de React Router no distinguen mayúsculas (App registra

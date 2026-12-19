@@ -25,7 +25,6 @@ import { BORRADOR_VACIO, borrarLista, guardarBorrador, guardarLista, mover, useB
 import DosColumnas from "../TextoProyectable/DosColumnas.jsx";
 import { ocultarVideo } from "../Fondos/accionesFondo.js";
 import SelectorFondo from "../Fondos/SelectorFondo.jsx";
-import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 import { useTurno } from "../Hooks/useTurno.js";
 import { useVisibleImagen } from "../Hooks/useVisibleImagen.js";
 import BotonImagen from "../ModalVisibilidad/BotonImagen.jsx";
@@ -454,7 +453,6 @@ export default function ControlImagenes() {
       ) : (
         <>
           <div className="sticky top-0 z-10">
-            <FranjaTurno />
           </div>
           <section aria-label="En el templo" className="flex flex-col gap-2 border-b border-app-cabina-borde bg-app-cabina-lado p-3">
             <div className="mx-auto w-full max-w-sm">

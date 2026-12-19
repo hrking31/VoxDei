@@ -130,11 +130,10 @@ export function descripcionPaso(paso, lamina = 0) {
 // Las mismas formas que ya escribe cada sección (Mensajes, Canciones,
 // Biblia, Prédica, Ticker), para que ControlDisplay no necesite cambios.
 // Además se asegura de que se vea: enciende el texto, el título o el ticker
-// según el paso, y apaga la pantalla de espera, que taparía todo.
+// según el paso.
 // Devuelve [{ nodo, modo: "set" | "update", datos }].
 
 export function escriturasDePaso(paso, lamina, ahora) {
-  const quitarEspera = { nodo: "displayEspera", modo: "set", datos: { activa: false } };
   const mostrarTexto = {
     nodo: "displayVisibleTexto",
     modo: "update",
@@ -155,7 +154,6 @@ export function escriturasDePaso(paso, lamina, ahora) {
           },
         },
         mostrarTexto,
-        quitarEspera,
       ];
     case "versiculo":
       return [
@@ -166,7 +164,6 @@ export function escriturasDePaso(paso, lamina, ahora) {
           datos: { text: paso.texto, cita: paso.cita, display: "versiculo", version: "RVR1960", timestamp: ahora },
         },
         mostrarTexto,
-        quitarEspera,
       ];
     case "titulo":
       return [
@@ -180,7 +177,6 @@ export function escriturasDePaso(paso, lamina, ahora) {
           modo: "update",
           datos: { visibleTitulo: true, timestamp: ahora },
         },
-        quitarEspera,
       ];
     case "ticker":
       return [

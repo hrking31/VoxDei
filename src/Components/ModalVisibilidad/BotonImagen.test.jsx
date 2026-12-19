@@ -116,8 +116,8 @@ describe.each(VISTAS)("el botón Imagen en $nombre", (vista) => {
     expect(escritoEnImagen()).toEqual([false]);
   });
 
-  it("sin turno no cambia nada", () => {
-    const { app } = abrir(vista, {}, { userData: { name: "Beto", role: "Operador", groupId: "g1" } });
+  it("el operador con una prédica en pantalla no cambia nada", () => {
+    const { app } = abrir(vista, { predicaAlAire: true }, { userData: { name: "Beto", role: "Operador", groupId: "g1" } });
     set.mockClear();
     tocarImagen(vista);
     expect(app.setVisibleImagen).not.toHaveBeenCalled();

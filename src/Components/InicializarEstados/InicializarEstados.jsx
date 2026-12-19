@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { onSnapshot, query, where } from "firebase/firestore";
+import { onSnapshot } from "firebase/firestore";
 import { database } from "../../Components/Firebase/Firebase";
 import {
   colIglesia,
@@ -8,9 +8,6 @@ import {
   MESSAGES,
   CONFIGURACION,
   ESTILOS,
-  CRONOGRAMA,
-  CARGOS,
-  PROGRAMACION,
   PERFIL,
   PERFIL_DATOS,
   BIBLIA_ELEGIDA,
@@ -28,7 +25,6 @@ import { ref, onValue } from "firebase/database";
 import { useAppContext } from "../../Components/Context/AppContext";
 import { useAuth } from "../../Components/Context/AuthContext";
 import { esBaja, esEscritorio, formatoDe } from "../Hooks/formatoPantalla";
-import { fechaISO } from "../Cronograma/UtilesCronograma.js";
 import { ritmoValido } from "../TickerAnimacion/ritmoTicker.js";
 
 export default function InicializarEstados() {
@@ -45,18 +41,13 @@ export default function InicializarEstados() {
     setVisibleTicker,
     setVisibleImagen,
     setVisibleVideo,
-    setVisibleEspera,
+    setPredicaAlAire,
     setPantallaTemplo,
     setAvisoPantalla,
     setIglesia,
     setVersionBiblia,
     setRitmoTicker,
     setEstilos,
-    setServicios,
-    setCargos,
-    setProgramacion,
-    setEnsayo,
-    setDesfaseReloj,
   } = useAppContext();
 
   // Detectar tamaño de pantalla
@@ -203,10 +194,10 @@ export default function InicializarEstados() {
       (error) => console.error("Error al cargar la Biblia elegida:", error)
     );
 
-    // Pantalla de espera antes del servicio. Sin nodo, apagada.
-    const visibleEspera = onValue(
-      ref(database, `displayEspera/${userData.groupId}`),
-      (snapshot) => setVisibleEspera(snapshot.val()?.activa === true)
+    // Prédica al aire: el pastor tiene una pieza en pantalla. Sin nodo, no.
+    const predicaAlAire = onValue(
+      ref(database, `predicaAlAire/${userData.groupId}`),
+      (snapshot) => setPredicaAlAire(snapshot.val()?.activa === true)
     );
 
     // Speed Ticker
@@ -215,62 +206,7 @@ export default function InicializarEstados() {
       (snapshot) => setRitmoTicker(ritmoValido(snapshot.val()?.ritmo))
     );
 
-    // Cronograma: servicios, ensayo en curso y la hora del servidor. Con los
-    // tres, useTurno decide quién puede proyectar en cada momento.
-    const cronograma = onSnapshot(
-      colIglesia(groupId, CRONOGRAMA),
-      (snapshot) => {
-        setServicios(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
-      },
-      (error) => {
-        console.error("Error al cargar el cronograma:", error);
-      }
-    );
-
-    // Cargos del servicio y programación de las fechas que vienen (desde ayer, para
-    // cubrir un servicio que cruza la medianoche): con ellos useTurno sabe quién tiene
-    // el cargo que proyecta en cada servicio.
-    const cargosEscucha = onSnapshot(
-      colIglesia(groupId, CARGOS),
-      (snapshot) => setCargos(snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))),
-      (error) => console.error("Error al cargar los cargos:", error)
-    );
-    const ayer = new Date();
-    ayer.setDate(ayer.getDate() - 1);
-    const desde = fechaISO(ayer);
-    const programacionEscucha = onSnapshot(
-      query(colIglesia(groupId, PROGRAMACION), where("fecha", ">=", desde)),
-      (snapshot) => {
-        const mapa = {};
-        snapshot.docs.forEach((d) => {
-          mapa[d.id] = { id: d.id, ...d.data() };
-        });
-        setProgramacion(mapa);
-      },
-      (error) => console.error("Error al cargar la programación:", error)
-    );
-
-    const turnoEnsayo = onValue(
-      ref(database, `turnoEnsayo/${groupId}`),
-      (snapshot) => setEnsayo(snapshot.val())
-    );
-
-    // Diferencia entre el reloj de este dispositivo y el del servidor: así
-    // todos cambian de turno a la vez aunque un celular esté adelantado.
-    const desfase = onValue(ref(database, ".info/serverTimeOffset"), (snap) =>
-      setDesfaseReloj(snap.val() || 0)
-    );
-
     return () => {
-      cronograma();
-      cargosEscucha();
-      programacionEscucha();
-      turnoEnsayo();
-      desfase();
-      setServicios([]);
-      setCargos([]);
-      setProgramacion({});
-      setEnsayo(null);
       loadTickers();
       loadMessage();
       imagenesDeHoy();
@@ -280,7 +216,6 @@ export default function InicializarEstados() {
       visibleTicker();
       visibleImagen();
       visibleVideo();
-      visibleEspera();
       pantalla();
       datosIglesia();
       bibliaElegida();
@@ -289,6 +224,8 @@ export default function InicializarEstados() {
       setAvisoPantalla(null);
       setIglesia(null);
       estilosIglesia();
+      predicaAlAire();
+      setPredicaAlAire(false);
       speedTicker();
     };
   }, [loading, user, userData?.groupId]);

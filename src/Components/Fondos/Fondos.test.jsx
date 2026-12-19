@@ -168,8 +168,8 @@ describe("VideosHoy", () => {
     { id: "pixabay-1", data: () => ({ url: "https://x.test/1.mp4", miniatura: "https://x.test/1.jpg", hoy: true, createdAt: { seconds: 1 } }) },
     { id: "pixabay-2", data: () => ({ url: "https://x.test/2.mp4", miniatura: "https://x.test/2.jpg", createdAt: { seconds: 2 } }) },
   ];
-  const abrir = ({ role = "Pastor", docs = GUARDADOS, visibleVideo = false } = {}) => {
-    const dibujo = montar(<VideosHoy />, { auth: { userData: { name: "Ana", role, groupId: "g1" } }, app: { setVisibleImagen: vi.fn(), setVisibleVideo: vi.fn(), visibleVideo } });
+  const abrir = ({ role = "Pastor", docs = GUARDADOS, visibleVideo = false, predicaAlAire = false } = {}) => {
+    const dibujo = montar(<VideosHoy />, { auth: { userData: { name: "Ana", role, groupId: "g1" } }, app: { setVisibleImagen: vi.fn(), setVisibleVideo: vi.fn(), visibleVideo, predicaAlAire } });
     act(() => oyentes["iglesias/g1/fondos"]({ docs }));
     return dibujo;
   };
@@ -233,8 +233,8 @@ describe("VideosHoy", () => {
     expect(screen.getByRole("button", { name: "Proyectar video 1" }).getAttribute("aria-pressed")).toBe("false");
   });
 
-  it("sin turno no envía nada", () => {
-    abrir({ role: "Operador" });
+  it("el operador con una prédica en pantalla no envía nada", () => {
+    abrir({ role: "Operador", predicaAlAire: true });
     fireEvent.click(screen.getByRole("button", { name: "Proyectar video 1" }));
     expect(set).not.toHaveBeenCalled();
     expect(update).not.toHaveBeenCalled();
@@ -242,8 +242,8 @@ describe("VideosHoy", () => {
 });
 
 describe("SelectorFondo (oscurecer el fondo)", () => {
-  const abrir = ({ role = "Pastor", visibleImagen = false, visibleVideo = true } = {}) =>
-    montar(<SelectorFondo />, { auth: { userData: { name: "Ana", role, groupId: "g1" } }, app: { visibleImagen, visibleVideo } });
+  const abrir = ({ role = "Pastor", visibleImagen = false, visibleVideo = true, predicaAlAire = false } = {}) =>
+    montar(<SelectorFondo />, { auth: { userData: { name: "Ana", role, groupId: "g1" } }, app: { visibleImagen, visibleVideo, predicaAlAire } });
   const seccion = () => screen.queryByRole("region", { name: "Oscurecer el fondo" });
 
   it("sin video ni imagen al aire no ocupa sitio", () => {
@@ -280,8 +280,8 @@ describe("SelectorFondo (oscurecer el fondo)", () => {
     expect(set).not.toHaveBeenCalled();
   });
 
-  it("sin turno no envía nada", () => {
-    abrir({ role: "Operador" });
+  it("el operador con una prédica en pantalla no envía nada", () => {
+    abrir({ role: "Operador", predicaAlAire: true });
     alAire(VIDEO);
     fireEvent.pointerUp(screen.getByRole("slider"));
     expect(update).not.toHaveBeenCalled();

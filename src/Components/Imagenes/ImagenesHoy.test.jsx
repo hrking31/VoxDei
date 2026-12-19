@@ -62,8 +62,8 @@ describe("Imágenes del servicio", () => {
     expect(set.mock.calls[0][1]).toMatchObject({ type: "single", image: FOTOS[0].url });
   });
 
-  it("sin turno no envía nada", () => {
-    const { app } = abrir({ role: "Operador" });
+  it("el operador con una prédica en pantalla no envía nada", () => {
+    const { app } = abrir({ role: "Operador", app: { predicaAlAire: true } });
     fireEvent.click(screen.getByRole("button", { name: "Proyectar imagen 2" }));
     expect(app.setVisibleImagen).not.toHaveBeenCalled();
     expect(set).not.toHaveBeenCalled();

@@ -12,14 +12,13 @@ const ruta = () => screen.getByTestId("ruta").textContent;
 describe("BarraLateral", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("muestra Inicio y los grupos Organizar, Proyectar y Administrar, en ese orden y con sus secciones", () => {
+  it("muestra los grupos Organizar, Proyectar y Administrar, en ese orden y con sus secciones", () => {
     montar(<BarraLateral />);
-    expect(boton("Inicio")).toBeTruthy();
     const grupos = within(barra()).getAllByRole("group");
     expect(grupos.map((g) => g.getAttribute("aria-label"))).toEqual(["Organizar", "Proyectar", "Administrar"]);
     const nombresDe = (grupo) =>
       within(grupo).getAllByRole("button").map((b) => b.getAttribute("aria-label") || b.textContent.trim());
-    expect(nombresDe(grupos[0])).toEqual(["Orden del culto", "Cronograma"]);
+    expect(nombresDe(grupos[0])).toEqual(["Orden del culto"]);
     expect(nombresDe(grupos[1])).toEqual(["Biblia", "Canciones", "Mensajes", "Ticker", "Imágenes", "Video", "Prédica"]);
     expect(nombresDe(grupos[2])).toEqual(["Usuarios", "Estilos y colores"]);
   });
@@ -104,8 +103,8 @@ describe("BarraLateral", () => {
 
   it("encogida también navega con un solo clic", () => {
     montar(<BarraLateral />);
-    fireEvent.click(boton("Cronograma"));
-    expect(ruta()).toBe("/ViewCronograma");
+    fireEvent.click(boton("Biblia"));
+    expect(ruta()).toBe("/ViewVersiculo");
   });
 
   it("se encoge con Escape y al tocar fuera", () => {
@@ -164,6 +163,17 @@ describe("BarraLateral en el celular", () => {
       auth: { userData: { name: "Luis", role: "Operador" } },
     });
     expect(within(barra()).queryByText("Prédica")).toBeNull();
+  });
+
+  it("al operador con una prédica en pantalla solo le deja Ticker", () => {
+    montar(<BarraLateral movil abierta onCerrar={() => {}} />, {
+      auth: { userData: { name: "Luis", role: "Operador" } },
+      app: { predicaAlAire: true },
+    });
+    const grupos = within(barra()).getAllByRole("group");
+    expect(grupos.map((g) => g.getAttribute("aria-label"))).toEqual(["Proyectar"]);
+    expect(within(grupos[0]).getAllByRole("button").map((b) => b.textContent.trim())).toEqual(["Ticker"]);
+    expect(within(barra()).getByText("Ayuda")).toBeTruthy();
   });
 
   it("elegir una sección navega y pide cerrar el menú", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AYUDA, GRUPOS, INICIO, SECCIONES, estaActiva, seccionDeRuta, seccionesPara } from "./Secciones.js";
+import { AYUDA, GRUPOS, SECCIONES, estaActiva, limitadoPorPredica, rutaDelOperadorLimitado, seccionDeRuta, seccionesPara } from "./Secciones.js";
 
 const seccion = (nombre) => SECCIONES.find((s) => s.nombre === nombre);
 
@@ -21,6 +21,31 @@ describe("seccionesPara", () => {
   it("sin ficha no concede Prédica", () => {
     expect(seccionesPara(undefined).map((s) => s.nombre)).not.toContain("Prédica");
   });
+
+  it("limitado a Ticker (el operador con una prédica en pantalla) solo deja Ticker", () => {
+    expect(seccionesPara({ role: "Operador" }, true).map((s) => s.nombre)).toEqual(["Ticker"]);
+  });
+});
+
+describe("limitadoPorPredica", () => {
+  it("solo limita al operador, y solo mientras hay una prédica en pantalla", () => {
+    expect(limitadoPorPredica({ role: "Operador" }, true)).toBe(true);
+    expect(limitadoPorPredica({ role: "Operador" }, false)).toBe(false);
+    expect(limitadoPorPredica({ role: "Pastor" }, true)).toBe(false);
+    expect(limitadoPorPredica({ role: "Pastora" }, true)).toBe(false);
+    expect(limitadoPorPredica(null, true)).toBe(false);
+  });
+});
+
+describe("rutaDelOperadorLimitado", () => {
+  it("solo Ticker y la Ayuda, sin distinguir mayúsculas", () => {
+    expect(rutaDelOperadorLimitado("/ViewTicker")).toBe(true);
+    expect(rutaDelOperadorLimitado("/viewticker")).toBe(true);
+    expect(rutaDelOperadorLimitado("/ViewAyuda")).toBe(true);
+    for (const ruta of ["/ViewVersiculo", "/ViewMessage", "/ViewImagenes", "/ViewCanciones", "/ViewUsers", "/ViewCulto"]) {
+      expect(rutaDelOperadorLimitado(ruta), ruta).toBe(false);
+    }
+  });
 });
 
 describe("estaActiva", () => {
@@ -39,20 +64,11 @@ describe("estaActiva", () => {
     expect(estaActiva(seccion("Canciones"), "/ViewCancionEditar/abc123")).toBe(true);
   });
 
-  it("al editar un servicio sigue encendido Cronograma", () => {
-    expect(estaActiva(seccion("Cronograma"), "/ViewServicioEditar/x")).toBe(true);
-  });
-
-  it("Inicio solo se enciende en Inicio", () => {
-    expect(estaActiva(INICIO, "/ViewInicio")).toBe(true);
-    expect(estaActiva(INICIO, "/ViewUsers")).toBe(false);
-  });
 });
 
 describe("seccionDeRuta", () => {
-  it("reconoce secciones, Inicio y Ayuda", () => {
+  it("reconoce secciones y Ayuda", () => {
     expect(seccionDeRuta("/ViewCancion/abc")).toBe(seccion("Canciones"));
-    expect(seccionDeRuta("/ViewInicio")).toBe(INICIO);
     expect(seccionDeRuta("/ViewAyuda")).toBe(AYUDA);
   });
 

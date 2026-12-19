@@ -1,11 +1,9 @@
 import { useState } from "react";
-import { useAppContext } from "../Context/AppContext";
 import { TECLA_PROYECTAR, tecla } from "../Imagenes/estilosCabina.js";
 import MarcoLateral from "./MarcoLateral.jsx";
 import PanelLista from "./PanelLista.jsx";
-import { nombreDeRespaldo, proximosServicios } from "./proximosServicios.js";
+import { nombreDeRespaldo } from "./nombreServicio.js";
 
-const OTRO = "__otro";
 const CAMPO = "min-h-11 w-full rounded-xl border border-app-cabina-borde bg-app-cabina-tecla px-3 text-sm text-app-texto focus:border-app-main focus:outline-none";
 
 // «Preparar servicio»: lo elegido y, al pie, crear el servicio. El nombre
@@ -13,58 +11,23 @@ const CAMPO = "min-h-11 w-full rounded-xl border border-app-cabina-borde bg-app-
 // escribirlo. `editando` = { id, nombre } cuando se corrige uno ya guardado.
 // Montarlo con `key={editando?.id}` para que el nombre empiece de nuevo.
 export default function PanelServicio({ elementos, alMover, alQuitar, alFondo, editando, alGuardar, alCancelar, ayuda }) {
-  const { servicios = [], desfaseReloj = 0 } = useAppContext();
-  const [ahora] = useState(() => Date.now() + desfaseReloj);
-  const sugerencias = proximosServicios(servicios, ahora);
+  const [ahora] = useState(() => Date.now());
   const [nombre, setNombre] = useState(editando?.nombre ?? "");
-  const [otro, setOtro] = useState(false);
-  const escribiendo = otro || !sugerencias.length || Boolean(nombre && !sugerencias.includes(nombre));
-  const nombreFinal = nombre.trim() || sugerencias[0] || nombreDeRespaldo(ahora);
+  const nombreFinal = nombre.trim() || nombreDeRespaldo(ahora);
   const hay = elementos.length > 0;
 
   const pie = (
     <>
       <label className="flex flex-col gap-1 text-xs font-bold text-app-muted">
         Servicio
-        {escribiendo ? (
-          <input
-            type="text"
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            placeholder={sugerencias[0] || nombreDeRespaldo(ahora)}
-            className={CAMPO}
-          />
-        ) : (
-          <select
-            value={nombre || sugerencias[0]}
-            onChange={(e) => {
-              setOtro(e.target.value === OTRO);
-              setNombre(e.target.value === OTRO ? "" : e.target.value);
-            }}
-            className={CAMPO}
-          >
-            {sugerencias.map((texto) => (
-              <option key={texto} value={texto}>
-                {texto}
-              </option>
-            ))}
-            <option value={OTRO}>Escribir otro nombre…</option>
-          </select>
-        )}
+        <input
+          type="text"
+          value={nombre}
+          onChange={(e) => setNombre(e.target.value)}
+          placeholder={nombreDeRespaldo(ahora)}
+          className={CAMPO}
+        />
       </label>
-      {escribiendo && sugerencias.length > 0 && (
-        <button
-          type="button"
-          onClick={() => {
-            setOtro(false);
-            setNombre("");
-          }}
-          className="cursor-pointer self-start text-xs text-app-muted underline hover:text-app-main"
-        >
-          Elegir del cronograma
-        </button>
-      )}
-
       <button type="button" disabled={!hay} onClick={() => alGuardar(nombreFinal)} className={TECLA_PROYECTAR}>
         {editando ? "Guardar cambios" : "Crear servicio"}
       </button>

@@ -22,7 +22,7 @@ function archivos(dir) {
   });
 }
 
-// `ref(database, \`displayEspera/${...}\`)` y similares. Se ignoran las rutas
+// `ref(database, \`predicaAlAire/${...}\`)` y similares. Se ignoran las rutas
 // especiales como `.info/serverTimeOffset`.
 const usados = new Set(
   archivos(resolve(raiz, "src"))
@@ -60,7 +60,7 @@ usados.add(NODO_PANTALLA);
 describe("nodos de proyección en Realtime Database", () => {
   it("encuentra los nodos que usa la app", () => {
     expect(usados.has("displayMessage")).toBe(true);
-    expect(usados.has("displayEspera")).toBe(true);
+    expect(usados.has("predicaAlAire")).toBe(true);
   });
 
   it.each([...usados])("%s está permitido en database.rules.json", (nodo) => {

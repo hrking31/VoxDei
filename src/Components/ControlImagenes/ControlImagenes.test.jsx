@@ -31,10 +31,10 @@ import { ESTILOS_POR_DEFECTO } from "../Estilos/EstilosProyeccion.js";
 
 const foto = (n) => ({ id: `f${n}`, data: () => ({ url: `https://x.test/${n}.jpg`, name: `foto${n}.jpg`, createdAt: { seconds: 10 - n } }) });
 
-const abrir = ({ role = "Pastor", borrador, listas = [] } = {}) => {
+const abrir = ({ role = "Pastor", borrador, listas = [], app = {} } = {}) => {
   const dibujo = montar(<ControlImagenes />, {
     auth: { userData: { name: "Ana", role, groupId: "g1" } },
-    app: { isDesktop: false, estilos: ESTILOS_POR_DEFECTO, imagenesHoy: [], setVisibleImagen: vi.fn(), visibleImagen: false },
+    app: { isDesktop: false, estilos: ESTILOS_POR_DEFECTO, imagenesHoy: [], setVisibleImagen: vi.fn(), visibleImagen: false, ...app },
   });
   act(() => {
     oyentes.imagenes({ forEach: (hacer) => [foto(1), foto(2)].forEach(hacer) });
@@ -64,8 +64,8 @@ describe("Imágenes", () => {
     await waitFor(() => expect(set).toHaveBeenCalledWith("displayImage/g1", expect.objectContaining({ images: ["https://x.test/1.jpg"] })));
   });
 
-  it("sin turno no proyecta", () => {
-    abrir({ role: "Operador" });
+  it("el operador con una prédica en pantalla no proyecta", () => {
+    abrir({ role: "Operador", app: { predicaAlAire: true } });
     pulsar("Proyectar foto1.jpg");
     expect(set).not.toHaveBeenCalled();
   });

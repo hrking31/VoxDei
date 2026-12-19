@@ -6,6 +6,7 @@ vi.mock("../Firebase/Firebase", () => ({ db: {}, database: {} }));
 vi.mock("firebase/database", () => ({
   ref: (_db, ruta) => ruta,
   set: vi.fn(async (ruta, datos) => fb.escrito.push({ ruta, datos })),
+  onDisconnect: (ruta) => ({ remove: async () => fb.escrito.push({ ruta, datos: "onDisconnect.remove" }), cancel: async () => fb.escrito.push({ ruta, datos: "onDisconnect.cancel" }) }),
   // Proyectar o encender una imagen esconde el video proyectado solo (Fondos/accionesFondo.js).
   update: vi.fn(async () => {}),
 }));
@@ -21,7 +22,7 @@ vi.mock("firebase/firestore", () => ({
   serverTimestamp: () => "ahora",
 }));
 
-import { apagarImagen, cambiarVisible, crearPredica, encenderImagen, proyectarPieza } from "./accionesPredica.js";
+import { apagarImagen, cambiarVisible, crearPredica, encenderImagen, ponerPredicaAlAire, proyectarPieza, quitarPredicaAlAire } from "./accionesPredica.js";
 
 beforeEach(() => {
   fb.escrito = [];
@@ -94,6 +95,31 @@ describe("proyectarPieza: qué se escribe en la pantalla y en qué orden", () =>
       ["displayVisibleImagen/g1", true],
       ["displayVisibleVideo/g1", false],
       ["displayVisibleImagen/g1", false],
+    ]);
+  });
+});
+
+describe("prédica al aire", () => {
+  it("ponerla anota el nodo y deja que Firebase lo quite solo si se corta la conexión", async () => {
+    await ponerPredicaAlAire("g1", "u1");
+    expect(fb.escrito.map((e) => [e.ruta, e.datos === "onDisconnect.remove" ? e.datos : e.datos.activa])).toEqual([
+      ["predicaAlAire/g1", "onDisconnect.remove"],
+      ["predicaAlAire/g1", true],
+    ]);
+    expect(fb.escrito[1].datos).toMatchObject({ por: "u1" });
+    expect(Object.values(fb.escrito[1].datos)).not.toContain(undefined);
+  });
+
+  it("sin uid no escribe undefined", async () => {
+    await ponerPredicaAlAire("g1");
+    expect(Object.values(fb.escrito[1].datos)).not.toContain(undefined);
+  });
+
+  it("quitarla borra el nodo y cancela el aviso de desconexión", async () => {
+    await quitarPredicaAlAire("g1");
+    expect(fb.escrito).toEqual([
+      { ruta: "predicaAlAire/g1", datos: "onDisconnect.cancel" },
+      { ruta: "predicaAlAire/g1", datos: null },
     ]);
   });
 });

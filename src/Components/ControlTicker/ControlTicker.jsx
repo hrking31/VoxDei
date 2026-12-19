@@ -13,7 +13,6 @@ import { useEspejoTemplo, useMedidasTemplo } from "../PantallaGuia/useEspejoTemp
 import { useVisibleImagen } from "../Hooks/useVisibleImagen.js";
 import FavoritosTexto from "../Favoritos/FavoritosTexto.jsx";
 import { TEMA_GENERAL, siguienteNumero, temaValido, temasDe } from "../Favoritos/temas.js";
-import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 import { useTurno } from "../Hooks/useTurno.js";
 import { TAMANOS_PANTALLA, aPx } from "../ControlDisplay/tamanosPantalla.js";
 import { RITMOS, VUELTA_LARGA, estadoDeVuelta, segundosPorVuelta, velocidadTicker } from "../TickerAnimacion/ritmoTicker.js";
@@ -45,6 +44,9 @@ export default function ControlTicker() {
   // Solo quien tiene el turno del cronograma (o un pastor) envía a la pantalla.
   // Escribir y guardar favoritos sí se puede siempre.
   const { exigirTurno } = useTurno();
+  // Con una prédica en pantalla, el operador solo puede usar Ticker: sus envíos piden permiso
+  // como ticker; el botón Imagen (más abajo) sigue con el permiso común.
+  const exigirTicker = () => exigirTurno({ ticker: true });
   const [ticker, setTicker] = useState("");
   // La plantilla que se está corrigiendo en la franja (ninguna al empezar), su
   // borrador y la marca de urgente
@@ -100,7 +102,7 @@ export default function ControlTicker() {
   // Escribe un anuncio en la pantalla. Devuelve si se envió.
   const enviar = (texto, timestamp) => {
     if (!texto.trim()) return false;
-    if (!exigirTurno()) return false;
+    if (!exigirTicker()) return false;
 
     set(ref(database, `displayTicker/${userData.groupId}`), {
       text: texto,
@@ -187,7 +189,7 @@ export default function ControlTicker() {
 
   // Visibilidad del titulo
   const toggleVisibleTitulo = () => {
-    if (!exigirTurno()) return;
+    if (!exigirTicker()) return;
     const nuevoEstado = !visibleTitulo;
     setVisibleTitulo(nuevoEstado);
 
@@ -199,7 +201,7 @@ export default function ControlTicker() {
 
   // Visibilidad del texto
   const toggleVisibleTexto = () => {
-    if (!exigirTurno()) return;
+    if (!exigirTicker()) return;
     const nuevoEstado = !visibleTexto;
     setVisibleTexto(nuevoEstado);
 
@@ -211,7 +213,7 @@ export default function ControlTicker() {
 
   // Visibilidad del ticker
   const toggleVisibleTicker = () => {
-    if (!exigirTurno()) return;
+    if (!exigirTicker()) return;
     const nuevoEstado = !visibleTicker;
     setVisibleTicker(nuevoEstado);
 
@@ -223,7 +225,7 @@ export default function ControlTicker() {
 
   // Visibilidad solo ticker
   const setAllVisible = () => {
-    if (!exigirTurno()) return;
+    if (!exigirTicker()) return;
     setVisibleTicker(true);
     setVisibleTitulo(false);
     setVisibleTexto(false);
@@ -247,7 +249,7 @@ export default function ControlTicker() {
 
   // Cambia la velocidad del ticker en el templo
   const cambiarRitmo = (ritmo) => {
-    if (!exigirTurno()) return;
+    if (!exigirTicker()) return;
     setRitmoTicker(ritmo);
     set(ref(database, `speedTicker/${userData.groupId}`), { ritmo });
   };
@@ -328,7 +330,6 @@ export default function ControlTicker() {
           computador la columna derecha ya lo trae y no hay encabezado. */}
       {!enGuia && (
         <div className="sticky top-0 border-b border-app-cabina-borde bg-app-cabina-lado z-10">
-          <FranjaTurno />
           <div className="flex items-center gap-2 p-2">
             <h1 className="font-bold text-app-main hidden lg:flex items-center gap-1">
               <TagIcon className="w-5 h-5 shrink-0" />

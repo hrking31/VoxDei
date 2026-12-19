@@ -16,7 +16,6 @@ import { useFondosCanciones } from "../Servicio/listas.js";
 import { useEncenderTexto } from "../Hooks/useEncenderTexto.js";
 import { useEnGuia } from "../PantallaGuia/AccionesGuia.js";
 import { useVisibleImagen } from "../Hooks/useVisibleImagen.js";
-import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 import { useTurno } from "../Hooks/useTurno.js";
 
 // Pantalla de proyección de una canción. Es la única de las tres pantallas de
@@ -228,7 +227,6 @@ export default function ControlCancionProyectar() {
       {/* ENCABEZADO */}
       <div className="sticky top-0 border-b border-app-main bg-app-light z-10 px-2">
         <div className="-mx-2">
-          <FranjaTurno />
         </div>
         <div className="flex items-center justify-between gap-2 py-1">
           <h1 className="font-bold text-app-main flex items-center gap-1 truncate">

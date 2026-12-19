@@ -68,8 +68,8 @@ describe("Mensajes: escribir", () => {
     expect(screen.getByRole("textbox", { name: "Mensaje" }).value).toBe("");
   });
 
-  it("sin turno no envía", () => {
-    abrir({ auth: { userData: { name: "Beto", role: "Operador", groupId: "g1" } } });
+  it("el operador con una prédica en pantalla no envía", () => {
+    abrir({ app: { predicaAlAire: true }, auth: { userData: { name: "Beto", role: "Operador", groupId: "g1" } } });
     escribir("Hola");
     pulsar("Proyectar");
     expect(set).not.toHaveBeenCalled();

@@ -110,12 +110,6 @@ describe("ControlDisplay: capas de fondo (video e imagen) y texto encima", () =>
     expect(video()).toBeNull();
   });
 
-  it("la pantalla de espera lo tapa", () => {
-    abrir({ visibleEspera: true, visibleVideo: true });
-    enviar("displayVideo", VIDEO);
-    expect(video()).toBeNull();
-  });
-
   it("una imagen de fondo va detrás del texto, que se ve encima, oscurecido", () => {
     const { container } = abrir({ visibleImagen: true, visibleTexto: true });
     enviar("displayMessage", { text: "Bienvenidos", display: "mensaje" });

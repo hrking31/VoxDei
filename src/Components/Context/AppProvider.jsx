@@ -24,9 +24,9 @@ export function AppProvider({ children }) {
   // Lo que estaba encendido antes de «Ocultar», para que «Mostrar» lo devuelva
   // aunque se haya cambiado de sección. No se dibuja: es una ref.
   const antesDeOcultar = useRef(null);
-  // Pantalla de espera antes del servicio (logo + cuenta regresiva). Nodo
-  // displayEspera de RTDB; se enciende desde Cronograma.
-  const [visibleEspera, setVisibleEspera] = useState(false);
+  // ¿Hay una pieza de prédica en pantalla? Nodo predicaAlAire de RTDB: mientras
+  // lo hay, el operador solo puede usar Ticker (ver Hooks/useTurno.js).
+  const [predicaAlAire, setPredicaAlAire] = useState(false);
   // Pantalla del templo: "apagada" | "oculta" | "ventana" | "maximizada" |
   // "encendida" (ver PantallaTemplo/presencia.js); null
   // mientras no se sabe. La llena InicializarEstados con la presencia.
@@ -42,16 +42,6 @@ export function AppProvider({ children }) {
   const [versionBiblia, setVersionBiblia] = useState(VERSION_POR_DEFECTO);
   // Apariencia de la pantalla de proyección
   const [estilos, setEstilos] = useState(ESTILOS_POR_DEFECTO);
-  // Cronograma: servicios (Firestore), ensayo en curso (RTDB) y diferencia
-  // entre el reloj del dispositivo y el del servidor. Los llena
-  // InicializarEstados; useTurno los combina.
-  const [servicios, setServicios] = useState([]);
-  // Cargos del servicio (catálogo) y programación de las próximas fechas, como mapa
-  // { [servicioId_AAAA-MM-DD]: documento } (25-11-2026; ver Cronograma/programacion.js).
-  const [cargos, setCargos] = useState([]);
-  const [programacion, setProgramacion] = useState({});
-  const [ensayo, setEnsayo] = useState(null);
-  const [desfaseReloj, setDesfaseReloj] = useState(0);
   const [notif, setNotif] = useState({
     open: false,
     type: "info",
@@ -118,8 +108,8 @@ export function AppProvider({ children }) {
         visibleVideo,
         setVisibleVideo,
         antesDeOcultar,
-        visibleEspera,
-        setVisibleEspera,
+        predicaAlAire,
+        setPredicaAlAire,
         pantallaTemplo,
         setPantallaTemplo,
         avisoPantalla,
@@ -130,16 +120,6 @@ export function AppProvider({ children }) {
         setVersionBiblia,
         estilos,
         setEstilos,
-        servicios,
-        setServicios,
-        cargos,
-        setCargos,
-        programacion,
-        setProgramacion,
-        ensayo,
-        setEnsayo,
-        desfaseReloj,
-        setDesfaseReloj,
         notif,
         setNotif,
         showNotif,

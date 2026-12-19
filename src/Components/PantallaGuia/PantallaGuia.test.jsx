@@ -153,14 +153,6 @@ describe("PantallaGuia", () => {
     expect([activa("titulo"), activa("texto"), activa("ticker")]).toEqual(["true", "false", "true"]);
   });
 
-  it("lleva la franja del servicio y la pantalla arriba, de borde a borde", () => {
-    abrir();
-    const arriba = guia().firstElementChild;
-    expect(arriba.className).toContain("-mx-5");
-    expect(arriba.className).toContain("-mt-5");
-    expect(arriba.querySelector("[data-franja-turno]")).not.toBeNull();
-  });
-
   it("deja una ranura debajo para los botones de cada sección", () => {
     abrir();
     const ranura = guia().querySelector("[data-acciones-guia]");

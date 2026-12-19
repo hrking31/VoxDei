@@ -16,7 +16,6 @@ import { cargarApiYouTube, TOLERANCIA_SEGUNDOS } from "../Video/YouTube";
 import { ArrowsPointingOutIcon } from "@heroicons/react/24/outline";
 import { Simbolo } from "../Logo/Logo.jsx";
 import { avisoBiblia } from "../LibrosBiblia/avisosBiblia.js";
-import PantallaEspera from "../PantallaEspera/PantallaEspera.jsx";
 import { alineacionValida, bloqueDeMensaje } from "./alineacionMensaje.js";
 import ResumenPuntos from "./ResumenPuntos.jsx";
 import ImagenCompleta from "./ImagenCompleta.jsx";
@@ -68,7 +67,6 @@ export default function DisplayView() {
     visibleTicker,
     visibleImagen,
     visibleVideo,
-    visibleEspera,
     ritmoTicker,
     estilos,
   } = useAppContext();
@@ -363,17 +361,14 @@ export default function DisplayView() {
   }, [visibleImagen, imagenes, intervaloImagen]);
 
   const imagenActual = imagenes[indiceImagen];
-  // La pantalla de espera manda sobre todo lo del centro (video, imagen,
-  // texto) y sobre el título; el ticker sigue a su aire.
-  const enEspera = Boolean(visibleEspera);
-  const hayVideo = Boolean(visibleVideo && youTube) && !enEspera;
-  const hayImagen = Boolean(visibleImagen && imagenActual) && !enEspera && !hayVideo;
+  const hayVideo = Boolean(visibleVideo && youTube);
+  const hayImagen = Boolean(visibleImagen && imagenActual) && !hayVideo;
   // Capas de fondo: el video de fondo y la imagen (Imagen y Video se
   // excluyen, así que casi nunca hay las dos). Con texto encima se oscurecen.
-  const videoFondo = enEspera ? null : fondoAlAire(video, visibleVideo);
+  const videoFondo = fondoAlAire(video, visibleVideo);
   // Solo una imagen que es pieza (la de una prédica) tapa el texto; la de fondo, no.
   const imagenTapaTexto = hayImagen && imagenEsPieza;
-  const hayTexto = Boolean(visibleTexto) && !enEspera && !hayVideo && !imagenTapaTexto;
+  const hayTexto = Boolean(visibleTexto) && !hayVideo && !imagenTapaTexto;
   const hayFondo = Boolean(videoFondo) || (hayImagen && !imagenEsPieza);
   // El fondo de la pantalla de prédica que se ve ahora: solo con su texto (se va con él).
   const fondoPieza = hayTexto ? (display === "mensajePredica" ? fondoMensajePredica : display === "versiculo" ? fondoVersiculo : null) : null;
@@ -423,8 +418,8 @@ export default function DisplayView() {
 
       {/* CAPAS DE FONDO (1-12-2026): el video y la imagen, a pantalla completa y
           fuera del margen de seguridad, detrás del texto (cada botón es una capa:
-          Texto, Título y Ticker van encima). No van con la espera ni con el video
-          de YouTube, que ocupan la pantalla. Antes del contenedor, para que el
+          Texto, Título y Ticker van encima). No van con el video
+          de YouTube, que ocupa la pantalla. Antes del contenedor, para que el
           título quede encima. */}
       {/* El fondo que la prédica puso a esta pantalla: el más de atrás, con su propia sombra. */}
       {fondoPieza && (
@@ -451,15 +446,8 @@ export default function DisplayView() {
         className="absolute inset-0 flex flex-col"
         style={{ padding: `${estilos.legibilidad.margen}%` }}
       >
-        {/* PANTALLA DE ESPERA: logo, iglesia y cuenta regresiva */}
-        {enEspera && (
-          <div className="flex-1 overflow-hidden">
-            <PantallaEspera tamanos={style} />
-          </div>
-        )}
-
         {/* TÍTULO ( si está visible) */}
-        {visibleTitulo && !enEspera && (
+        {visibleTitulo && (
           <div className="pb-1 px-6">
             <h1
               style={{
@@ -575,9 +563,8 @@ export default function DisplayView() {
         )}
       </div>
 
-      {/* MARCA DE AGUA: el símbolo tenue en una esquina, encima del ticker.
-          En la pantalla de espera sobra: el logo ya está en grande. */}
-      {estilos.marcaAgua.visible && !enEspera && (
+      {/* MARCA DE AGUA: el símbolo tenue en una esquina, encima del ticker. */}
+      {estilos.marcaAgua.visible && (
         <Simbolo
           alt=""
           className="h-auto"

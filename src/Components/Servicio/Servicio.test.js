@@ -5,7 +5,7 @@ vi.mock("firebase/firestore", () => ({}));
 
 import { mover } from "./listas.js";
 import { elementoFondo, elementoYouTube, enOrdenDelServicio, galeriaDeVideos } from "./elementosVideo.js";
-import { nombreDeRespaldo, proximosServicios } from "./proximosServicios.js";
+import { nombreDeRespaldo } from "./nombreServicio.js";
 
 describe("mover", () => {
   it("corre un elemento un lugar, sin salirse de la lista", () => {
@@ -22,25 +22,10 @@ describe("videos que se preparan", () => {
   });
 });
 
-describe("próximos servicios", () => {
-  // Miércoles 2 de diciembre de 2026, 12:00
-  const ahora = new Date(2026, 11, 2, 12, 0).getTime();
-  const servicios = [
-    { id: "a", nombre: "Oración", dias: [3], inicio: "07:00", fin: "08:00" },
-    { id: "b", nombre: "Culto", dias: [3], inicio: "19:00", fin: "21:00" },
-    { id: "c", nombre: "Dominical", dias: [0], inicio: "10:00", fin: "12:00" },
-  ];
-
-  it("empieza por el de hoy que aún no termina, y sigue en orden", () => {
-    const nombres = proximosServicios(servicios, ahora, 3);
-    expect(nombres[0]).toMatch(/^Culto · /);
-    expect(nombres[1]).toMatch(/^Dominical · /);
-    expect(nombres[2]).toMatch(/^Oración · /);
-  });
-
-  it("sin cronograma no propone ninguno, y hay un nombre de respaldo", () => {
-    expect(proximosServicios([], ahora)).toEqual([]);
-    expect(nombreDeRespaldo(ahora)).toMatch(/^Servicio · /);
+describe("nombre de un servicio nuevo", () => {
+  it("se propone el día de hoy", () => {
+    // Miércoles 2 de diciembre de 2026, 12:00
+    expect(nombreDeRespaldo(new Date(2026, 11, 2, 12, 0).getTime())).toMatch(/^Servicio · /);
   });
 });
 

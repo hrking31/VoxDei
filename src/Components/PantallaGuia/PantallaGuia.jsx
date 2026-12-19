@@ -1,5 +1,4 @@
 import PantallaPrevia from "../Predica/PantallaPrevia.jsx";
-import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 import { useMiniPantalla } from "./useMiniPantalla.js";
 import { pantallaAbierta } from "../PantallaTemplo/presencia.js";
 
@@ -32,13 +31,6 @@ export default function PantallaGuia({ refRanura }) {
       aria-label="Guía de la pantalla del templo"
       className="group/guia scrollbar-custom sticky top-0 flex h-svh w-90 shrink-0 flex-col gap-4 self-start overflow-y-auto overflow-x-clip border-l border-app-border bg-app-light p-5"
     >
-      {/* La franja del servicio y de la pantalla va arriba de esta columna, de
-          borde a borde, como en el púlpito de Prédica (pedido del usuario). Las
-          secciones con guía ya no la pintan en su encabezado. */}
-      <div className="-mx-5 -mt-5">
-        <FranjaTurno enGuia />
-      </div>
-
       <PantallaPrevia
         estilos={estilos}
         medidas={medidas}
@@ -49,7 +41,7 @@ export default function PantallaGuia({ refRanura }) {
         etiqueta="En el templo ahora"
         oculta={noSeVe}
         estadoPantalla={pantallaTemplo}
-        titulo={visibles.titulo && !visibles.espera ? espejo.titulo : ""}
+        titulo={visibles.titulo ? espejo.titulo : ""}
         ticker={visibles.ticker ? espejo.ticker : ""}
         textoVacio="Sin texto en pantalla"
       />

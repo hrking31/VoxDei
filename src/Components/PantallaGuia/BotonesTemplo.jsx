@@ -69,7 +69,7 @@ export default function BotonesTemplo() {
   };
 
   const alternar = (boton) => {
-    if (!exigirTurno()) return;
+    if (!exigirTurno({ ticker: boton.clave === "ticker" })) return;
     if (boton.clave === "video" && !boton.valor && !hayVideoElegido) {
       showNotif("info", "Toca un video del servicio para proyectarlo");
       return;

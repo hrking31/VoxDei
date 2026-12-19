@@ -45,10 +45,10 @@ describe("ViewSelector · los dos pasos", () => {
     expect(ficha("1Proyectar")).toBeTruthy();
   });
 
-  it("Administrar entra al panel, a Inicio", () => {
+  it("Administrar entra al panel, al Orden del culto", () => {
     entrar({ pantallaTemplo: "encendida" });
     fireEvent.click(ficha("Administrar"));
-    expect(screen.getByTestId("ruta").textContent).toBe("/ViewInicio");
+    expect(screen.getByTestId("ruta").textContent).toBe("/ViewCulto");
   });
 
   it("saluda con el primer nombre", () => {

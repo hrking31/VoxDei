@@ -75,8 +75,8 @@ describe("el control de YouTube en «Videos»", () => {
     expect(screen.getByRole("region", { name: "Oscurecer el fondo" })).toBeTruthy();
   });
 
-  it("sin turno no escribe", () => {
-    abrir(YOUTUBE, "Operador");
+  it("el operador con una prédica en pantalla no escribe", () => {
+    abrir(YOUTUBE, "Operador", { predicaAlAire: true });
     fireEvent.click(screen.getByRole("button", { name: "Reproducir" }));
     expect(update).not.toHaveBeenCalled();
   });

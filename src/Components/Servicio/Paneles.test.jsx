@@ -17,7 +17,6 @@ afterEach(cleanup);
 
 // Miércoles 2 de diciembre de 2026, 12:00
 const AHORA = new Date(2026, 11, 2, 12, 0).getTime();
-const SERVICIOS = [{ id: "a", nombre: "Culto", dias: [3], inicio: "19:00", fin: "21:00" }];
 const boton = (nombre) => screen.getByRole("button", { name: nombre });
 
 describe("PanelServicio", () => {
@@ -25,8 +24,7 @@ describe("PanelServicio", () => {
     const alGuardar = vi.fn();
     vi.useFakeTimers({ now: AHORA, toFake: ["Date"] });
     montar(
-      <PanelServicio elementos={[]} ayuda="Toca algo" alMover={vi.fn()} alQuitar={vi.fn()} alGuardar={alGuardar} alCancelar={vi.fn()} {...props} />,
-      { app: { servicios: SERVICIOS, desfaseReloj: 0 } }
+      <PanelServicio elementos={[]} ayuda="Toca algo" alMover={vi.fn()} alQuitar={vi.fn()} alGuardar={alGuardar} alCancelar={vi.fn()} {...props} />
     );
     vi.useRealTimers();
     return { alGuardar };
@@ -39,15 +37,14 @@ describe("PanelServicio", () => {
     expect(screen.getByText("Toca algo")).toBeTruthy();
   });
 
-  it("propone el próximo servicio del cronograma", () => {
+  it("propone el día de hoy como nombre", () => {
     const { alGuardar } = abrir({ elementos: [{ clave: "1", nombre: "foto", miniatura: "u" }] });
     fireEvent.click(boton("Crear servicio"));
-    expect(alGuardar.mock.calls[0][0]).toMatch(/^Culto · /);
+    expect(alGuardar.mock.calls[0][0]).toMatch(/^Servicio · miércoles, 2 de diciembre/);
   });
 
   it("deja escribir otro nombre", () => {
     const { alGuardar } = abrir({ elementos: [{ clave: "1", nombre: "foto", miniatura: "u" }] });
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: "__otro" } });
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Boda" } });
     fireEvent.click(boton("Crear servicio"));
     expect(alGuardar).toHaveBeenCalledWith("Boda");

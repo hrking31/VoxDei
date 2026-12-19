@@ -14,10 +14,9 @@ import { useLoQueSeVe } from "./useLoQueSeVe.js";
 import { useMedidasTemplo } from "../PantallaGuia/useEspejoTemplo.js";
 import { useAnchoReducido, useAnchoSoloIconos, useApaisado } from "../Hooks/formatoPantalla.js";
 import { ESTILOS_POR_DEFECTO } from "../Estilos/EstilosProyeccion.js";
-import FranjaTurno from "../Cronograma/FranjaTurno.jsx";
 // TEMPORAL DHH (12-11-2026): el botón RVR1960 / DHH también al predicar.
 import SelectorBiblia from "../Biblia/SelectorBiblia.jsx";
-import { cambiarVisible, proyectarPieza } from "./accionesPredica.js";
+import { cambiarVisible, ponerPredicaAlAire, proyectarPieza } from "./accionesPredica.js";
 import { fondoDePieza } from "./utilesFondosPredica.js";
 import { ALINEACION_RESUMEN, cuantosItems, nivelDe, numerosDePuntos, puntosDelBosquejo, relojDesde, textoDePieza, textoDePunto } from "./utilesPredica.js";
 import { cortesValidos, gruposPorCantidad, lineasConNumeracion, rotuloDeRango, tonoDeLlenado } from "./utilesPuntos.js";
@@ -30,9 +29,9 @@ const COLOR_LLENADO = { bien: "bg-app-success", justo: "bg-app-main", error: "bg
 
 // Lo que el púlpito escribe en el templo. En el modo de prueba (18-11-2026, pedido
 // del usuario) no se escribe nada: lo que se ve vive solo en este púlpito.
-const ACCIONES = { cambiarVisible, proyectarPieza };
+const ACCIONES = { cambiarVisible, proyectarPieza, ponerPredicaAlAire };
 const nada = () => Promise.resolve();
-const ACCIONES_DE_PRUEBA = { cambiarVisible: nada, proyectarPieza: nada };
+const ACCIONES_DE_PRUEBA = { cambiarVisible: nada, proyectarPieza: nada, ponerPredicaAlAire: nada };
 const SIN_TURNO = () => true;
 
 const esCampo = (el) => el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
@@ -145,13 +144,14 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
     (pieza, { tituloArriba = null, fondo = null } = {}) => {
       const esImagen = pieza.tipo === "imagen";
       if (prueba && tituloArriba !== null) setTituloDePrueba(tituloArriba);
+      acc.ponerPredicaAlAire(groupId, userData?.uid).catch((error) => console.error("No se pudo marcar la prédica al aire:", error));
       acc.proyectarPieza(groupId, pieza, { imagenEncendida: Boolean(visibleImagen), tituloArriba, fondo }).catch((error) => {
         console.error("No se pudo proyectar:", error);
         showNotif("error", "No se pudo enviar a la pantalla. Revisa la conexión.");
       });
       if (esImagen || visibleImagen) setVisibleImagen?.(esImagen);
     },
-    [acc, prueba, groupId, visibleImagen, setVisibleImagen, showNotif]
+    [acc, prueba, groupId, userData?.uid, visibleImagen, setVisibleImagen, showNotif]
   );
 
   const proyectar = useCallback(
@@ -1064,15 +1064,11 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
         // Sin barra de desplazamiento visible (20-11-2026, pedido del usuario: nada de scroll en esta
         // vista); el desplazamiento queda solo como último recurso en pantallas muy bajas.
         <aside className="scrollbar-oculta flex min-h-0 w-90 shrink-0 flex-col gap-4 overflow-y-auto border-l border-app-border bg-app-light p-5">
-          {/* El turno y la pantalla del templo, solo sobre esta columna en el
-              computador (antes, de todo el ancho; 12-11-2026, pedido del
-              usuario), con su diseño de siempre: pegada arriba, de borde a borde. */}
-          <div className="-mx-5 -mt-5"><FranjaTurno /></div>
           {/* El reloj, centrado y más grande (12-11-2026, pedido del usuario), con su propio espacio
               (20-11-2026, opción 2 elegida por el usuario): una franja de borde a borde, con fondo propio
-              y una línea fina debajo, pegada a la barra verde del turno (`-mt-4` cierra el hueco de la
-              columna) para que no parezca uno más de los elementos de abajo. */}
-          <div data-franja-reloj className="-mx-5 -mt-4 border-b border-app-border bg-app-aviso px-5 py-3">
+              y una línea fina debajo, pegada arriba (`-mt-5` cierra el relleno de la columna) para que no
+              parezca uno más de los elementos de abajo. */}
+          <div data-franja-reloj className="-mx-5 -mt-5 border-b border-app-border bg-app-aviso px-5 py-3">
             {/* Como un despertador digital (20-11-2026, el usuario mandó una foto de referencia): cuerpo claro,
                 pantalla oscura y números de siete segmentos (ver RelojSegmentos). */}
             <p data-reloj className="m-0 flex items-center justify-center gap-3">
@@ -1081,8 +1077,7 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
             </p>
           </div>
           {/* El resumen de puntos se abre AQUÍ, dentro de la columna, en lugar del versículo espontáneo
-              (20-11-2026, pedido del usuario): así siguen a la vista el turno (la barra verde de
-              arriba), el reloj y «Volver a preparar», que antes tapaba una capa fija. («Terminar y
+              (20-11-2026, pedido del usuario): así siguen a la vista el reloj y «Volver a preparar», que antes tapaba una capa fija. («Terminar y
               marcar como predicada» ya no está en esta columna: está al final de la lista de ítems.)
               El versículo espontáneo no se desmonta (solo se oculta) para no perder lo que se estaba
               buscando. Se abre con «Puntos»; se cierra con su X, con Escape o con el mismo botón. Tocar

@@ -5,33 +5,29 @@
 // usuarios que él cree después heredan ese groupId y solo ven los datos de su
 // propia iglesia.
 //
-// Tres niveles (el Líder se añadió el 25 de noviembre de 2026):
+// Dos niveles y tres roles:
 //   Pastor / Pastora  → todos los permisos, incluida la gestión de cuentas
-//   Líder             → programa los servicios (asigna los cargos de cada
-//                       domingo) y proyecta siempre; nada de cuentas ni de prédicas
-//   Operador          → maneja la proyección cuando le toca; nada de cuentas
-//                       ni de prédicas
+//   Operador          → maneja la proyección; nada de cuentas ni de prédicas, y
+//                       mientras el pastor tiene una prédica en pantalla, solo
+//                       puede usar Ticker (ver Hooks/useTurno.js)
 //
-// Se eliminaron "administrador" (nivel intermedio que no se usaba) y el nombre
-// "Asistente", sustituido por "Operador" porque describe lo que hace.
+// El rol «Líder» (25 de noviembre de 2026) se retiró de la app el 18 de
+// diciembre de 2026, junto con el Cronograma. El servidor y las reglas todavía
+// lo aceptan (functions/roles.js), a propósito: la rama respaldo-cronograma-y-roles
+// lo sigue usando. Una cuenta con ese rol ya no entra a la app.
 
 export const ROL_PASTOR = "Pastor";
 export const ROL_PASTORA = "Pastora";
-export const ROL_LIDER = "Líder";
 export const ROL_OPERADOR = "Operador";
 
 // Todos los roles válidos de la aplicación.
-export const ROLES = [ROL_PASTOR, ROL_PASTORA, ROL_LIDER, ROL_OPERADOR];
+export const ROLES = [ROL_PASTOR, ROL_PASTORA, ROL_OPERADOR];
 
 // Mandan en la iglesia: gestionan cuentas, prédicas y todo lo demás.
 export const ROLES_PASTORES = [ROL_PASTOR, ROL_PASTORA];
 
-// Pueden programar los servicios: asignar los cargos de cada fecha y editar el
-// catálogo de cargos. Los crea solo un pastor o pastora.
-export const ROLES_PROGRAMACION = [...ROLES_PASTORES, ROL_LIDER];
-
 // Pueden manejar el proyector: ticker, mensajes, versículos, imágenes, estilos.
-export const ROLES_PROYECCION = [...ROLES_PROGRAMACION, ROL_OPERADOR];
+export const ROLES_PROYECCION = [...ROLES_PASTORES, ROL_OPERADOR];
 
 // Rol con el que nace cualquier usuario adicional de la iglesia.
 export const ROL_POR_DEFECTO = ROL_OPERADOR;
@@ -67,11 +63,6 @@ export function tieneRol(userData, rolesPermitidos = []) {
 // ¿Es pastor o pastora? Es lo que habilita gestionar cuentas y prédicas.
 export function esPastor(userData) {
   return tieneRol(userData, ROLES_PASTORES);
-}
-
-// ¿Puede programar los servicios? Pastor, pastora y líder.
-export function puedeProgramar(userData) {
-  return tieneRol(userData, ROLES_PROGRAMACION);
 }
 
 // ¿Es la cuenta que registró la iglesia? Su uid es el groupId, así que las

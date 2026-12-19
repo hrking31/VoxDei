@@ -144,11 +144,11 @@ describe("Ticker", () => {
     expect(enviadosA("speedTicker")).toEqual([{ ritmo: "lento" }]);
   });
 
-  it("sin turno no cambia la velocidad ni envía", () => {
-    const { app } = abrir({ auth: { userData: { name: "Beto", role: "Operador", groupId: "g1" } } });
+  it("el operador, aun con una prédica en pantalla, sí cambia la velocidad del ticker", () => {
+    const { app } = abrir({ app: { predicaAlAire: true }, auth: { userData: { name: "Beto", role: "Operador", groupId: "g1" } } });
     pulsar("Más rápido");
-    expect(app.setRitmoTicker).not.toHaveBeenCalled();
-    expect(set).not.toHaveBeenCalled();
+    expect(app.setRitmoTicker).toHaveBeenCalled();
+    expect(enviadosA("speedTicker")).toHaveLength(1);
   });
 
   const caja = () => screen.getByRole("textbox", { name: "Anuncio" });

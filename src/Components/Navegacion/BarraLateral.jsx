@@ -4,7 +4,7 @@ import { ArrowLeftStartOnRectangleIcon, UserIcon } from "@heroicons/react/24/sol
 import { useAuth } from "../Context/AuthContext";
 import { useAppContext } from "../Context/AppContext";
 import LogoDeLaIglesia from "../Logo/LogoDeLaIglesia.jsx";
-import { AYUDA, GRUPOS, INICIO, MENU_INICIAL, estaActiva, seccionesPara } from "./Secciones.js";
+import { AYUDA, GRUPOS, MENU_INICIAL, estaActiva, limitadoPorPredica, seccionesPara } from "./Secciones.js";
 
 // Barra lateral del panel en el computador. Encogida muestra solo íconos;
 // al pulsar el símbolo se abre por encima del contenido con los nombres y,
@@ -21,7 +21,7 @@ import { AYUDA, GRUPOS, INICIO, MENU_INICIAL, estaActiva, seccionesPara } from "
 export default function BarraLateral({ movil = false, abierta: abiertaMovil = false, onCerrar }) {
   const [abiertaPropia, setAbiertaPropia] = useState(false);
   const { userData, logout } = useAuth();
-  const { confirmAction } = useAppContext();
+  const { confirmAction, predicaAlAire } = useAppContext();
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
@@ -50,7 +50,7 @@ export default function BarraLateral({ movil = false, abierta: abiertaMovil = fa
     if (await confirmAction("¿Cerrar sesión?")) await logout();
   };
 
-  const secciones = seccionesPara(userData);
+  const secciones = seccionesPara(userData, limitadoPorPredica(userData, predicaAlAire));
 
   // Cerrada en el celular no hay nada que pintar.
   if (movil && !abierta) return null;
@@ -90,13 +90,6 @@ export default function BarraLateral({ movil = false, abierta: abiertaMovil = fa
             <LogoDeLaIglesia className="h-9 w-9" alt="" />
           )}
         </button>
-
-        <Opcion
-          seccion={INICIO}
-          activa={estaActiva(INICIO, pathname)}
-          abierta={abierta}
-          onClick={() => ir(INICIO.ruta)}
-        />
 
         {/* La pantalla del templo no se abre desde aquí: se abre una sola vez,
             en el dispositivo del proyector, desde la entrada (Proyectar). */}

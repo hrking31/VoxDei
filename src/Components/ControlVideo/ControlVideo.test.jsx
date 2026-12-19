@@ -47,10 +47,10 @@ import { ESTILOS_POR_DEFECTO } from "../Estilos/EstilosProyeccion.js";
 const YOUTUBE = { id: "v1", data: () => ({ titulo: "Alabanza del domingo", videoId: "abc123xyz00" }) };
 const FONDO = { id: "pixabay-1", data: () => ({ url: "https://x.test/1.mp4", miniatura: "https://x.test/1.jpg", storagePath: "fondos/g1/pixabay-1.mp4", createdAt: { seconds: 1 } }) };
 
-const abrir = ({ role = "Pastor", visibleVideo = false } = {}) => {
+const abrir = ({ role = "Pastor", visibleVideo = false, app = {} } = {}) => {
   const dibujo = montar(<ControlVideo />, {
     auth: { userData: { name: "Ana", role, groupId: "g1" } },
-    app: { isDesktop: false, estilos: ESTILOS_POR_DEFECTO, visibleVideo, setVisibleVideo: vi.fn(), visibleImagen: false, setVisibleImagen: vi.fn() },
+    app: { isDesktop: false, estilos: ESTILOS_POR_DEFECTO, visibleVideo, setVisibleVideo: vi.fn(), visibleImagen: false, setVisibleImagen: vi.fn(), ...app },
   });
   act(() => {
     oyentes["iglesias/g1/videos"]({ docs: [YOUTUBE] });
@@ -109,14 +109,14 @@ describe("Video", () => {
     expect(etiquetas[0].textContent).toBe("Alabanza del domingo");
   });
 
-  it("tocar el de YouTube lo proyecta; sin turno, no", () => {
+  it("tocar el de YouTube lo proyecta", () => {
     abrir();
     pulsar("Proyectar Alabanza del domingo");
     expect(update).toHaveBeenCalledWith("displayVideo/g1", expect.objectContaining({ tipo: "youtube", videoId: "abc123xyz00", estado: "reproduciendo" }));
   });
 
-  it("sin turno no envía nada", () => {
-    abrir({ role: "Operador" });
+  it("el operador con una prédica en pantalla no envía nada", () => {
+    abrir({ role: "Operador", app: { predicaAlAire: true } });
     pulsar("Proyectar Alabanza del domingo");
     expect(set).not.toHaveBeenCalled();
     expect(update).not.toHaveBeenCalled();

@@ -44,8 +44,8 @@ describe("IconoPestana", () => {
     expect(document.title).toBe("VOXDEI · Canciones");
   });
 
-  it("al operador sin turno le pone el punto rojo", () => {
-    montar(<IconoPestana />, { auth: { userData: { name: "Luis", role: "Operador" } } });
+  it("al operador con una prédica en pantalla le pone el punto rojo, y al operador libre el verde", () => {
+    montar(<IconoPestana />, { auth: { userData: { name: "Luis", role: "Operador" } }, app: { predicaAlAire: true } });
     expect(decodificar(enlace.getAttribute("href"))).toContain('fill="#ef4444"');
   });
 

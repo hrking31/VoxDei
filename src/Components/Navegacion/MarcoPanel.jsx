@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../Context/AuthContext";
 import { useAppContext } from "../Context/AppContext";
 import BarraLateral from "./BarraLateral.jsx";
@@ -8,6 +8,7 @@ import IconoPestana from "./IconoPestana.jsx";
 import PantallaGuia from "../PantallaGuia/PantallaGuia.jsx";
 import { AccionesGuiaContext } from "../PantallaGuia/AccionesGuia.js";
 import { rutaConGuia } from "../PantallaGuia/utilesGuia.js";
+import { RUTA_TICKER, limitadoPorPredica, rutaDelOperadorLimitado } from "./Secciones.js";
 
 // Marco de las pantallas del panel. En App.jsx es una ruta sin dirección
 // propia que agrupa a las demás: cada una conserva su URL y su protección por
@@ -20,7 +21,7 @@ import { rutaConGuia } from "../PantallaGuia/utilesGuia.js";
 // menú, que despliega esa misma barra lateral; el relleno de arriba le deja
 // sitio.
 export default function MarcoPanel() {
-  const { isDesktop } = useAppContext();
+  const { isDesktop, predicaAlAire } = useAppContext();
   const { user, userData, correoVerificado } = useAuth();
   const [menuAbierto, setMenuAbierto] = useState(false);
   const { pathname } = useLocation();
@@ -29,6 +30,13 @@ export default function MarcoPanel() {
   const [ranuraGuia, setRanuraGuia] = useState(null);
 
   if (!user || !userData || !correoVerificado) return <Outlet />;
+
+  // El pastor tiene una prédica en pantalla: el operador solo puede estar en
+  // Ticker (o en la Ayuda). Si está en otra sección, vuelve a Ticker.
+  if (limitadoPorPredica(userData, predicaAlAire) && !rutaDelOperadorLimitado(pathname)) {
+    return <Navigate to={RUTA_TICKER} replace />;
+  }
+
 
   if (!isDesktop) {
     return (

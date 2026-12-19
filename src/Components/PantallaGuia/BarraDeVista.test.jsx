@@ -195,8 +195,8 @@ describe("Ocultar y Mostrar", () => {
     ]);
   });
 
-  it("sin turno no escribe nada", () => {
-    montar(<BotonesTemplo />, { auth: { userData: { name: "Beto", role: "Operador", groupId: "g1" } }, app: appBase() });
+  it("el operador con una prédica en pantalla no escribe nada", () => {
+    montar(<BotonesTemplo />, { auth: { userData: { name: "Beto", role: "Operador", groupId: "g1" } }, app: { ...appBase(), predicaAlAire: true } });
     fireEvent.click(screen.getByRole("button", { name: "Ocultar" }));
     expect(set).not.toHaveBeenCalled();
   });

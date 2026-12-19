@@ -16,7 +16,7 @@ function DondeEstoy() {
 
 // Monta un componente con sesión, contexto de la app y enrutador falsos.
 // Por defecto: pastor con sesión lista, en computador, que confirma todo.
-export function montar(ui, { ruta = "/ViewInicio", auth = {}, app = {} } = {}) {
+export function montar(ui, { ruta = "/ViewCulto", auth = {}, app = {} } = {}) {
   const valorAuth = {
     user: { uid: "u1" },
     userData: { name: "Ana Gómez", role: "Pastor" },
@@ -28,10 +28,6 @@ export function montar(ui, { ruta = "/ViewInicio", auth = {}, app = {} } = {}) {
     isDesktop: true,
     confirmAction: vi.fn().mockResolvedValue(true),
     showNotif: vi.fn(),
-    // Cronograma vacío: sin servicio ni ensayo, solo los pastores proyectan.
-    servicios: [],
-    ensayo: null,
-    desfaseReloj: 0,
     ...app,
   };
   const resultado = render(

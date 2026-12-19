@@ -26,8 +26,8 @@ VOXDEI es una aplicación web de proyección para iglesias: desde un celular, un
 | 💬 **Mensajes y Ticker** | Textos en grande y anuncios que pasan por abajo |
 | 🖼️ **Imágenes y Video** | Fotos, carruseles, videos de YouTube y de fondo, con búsqueda en internet |
 | 🎤 **Prédica** | Prepararla, ensayarla y pasarla paso a paso |
-| 🗓️ **Orden del culto y Cronograma** | Organizar el servicio y quién sirve |
-| 👥 **Equipo** | Cuentas para pastores, líderes y operadores |
+| 🗓️ **Orden del culto** | Organizar el servicio paso a paso |
+| 👥 **Equipo** | Cuentas para pastores y operadores |
 | 🎨 **Estilos y colores** | Dar a la pantalla el estilo de cada iglesia |
 
 Cada iglesia tiene su propio espacio: sus prédicas, mensajes e imágenes no se mezclan con los de otras. Solo el catálogo de canciones se comparte.

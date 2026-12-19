@@ -5,6 +5,7 @@ import { EyeSlashIcon, TrashIcon } from "@heroicons/react/24/solid";
 // Firebase de mentira: las prédicas llegan por onSnapshot; lo que se guarda,
 // crea y proyecta queda anotado.
 const fb = vi.hoisted(() => ({
+  alAire: [],
   docs: [],
   guardados: [],
   creados: [],
@@ -70,7 +71,9 @@ vi.mock("firebase/database", () => ({
     alCambiar({ val: () => fb.rtdb[ruta] ?? null });
     return () => {};
   },
-  set: vi.fn(async (ruta, datos) => fb.proyectado.push({ ruta, datos })),
+  // «Prédica al aire» (predicaAlAire) se anota aparte: no es lo que se ve en el templo.
+  set: vi.fn(async (ruta, datos) => (ruta.startsWith("predicaAlAire/") ? fb.alAire : fb.proyectado).push({ ruta, datos })),
+  onDisconnect: () => ({ remove: async () => {}, cancel: async () => {} }),
   update: vi.fn(async () => {}),
   remove: vi.fn(async () => {}),
   serverTimestamp: () => "ahora",
@@ -145,6 +148,7 @@ beforeEach(() => {
   fb.creados = [];
   fb.borrados = [];
   fb.proyectado = [];
+  fb.alAire = [];
   fb.rtdb = {};
   medidor.ultimo = null;
   medidor.decidir = () => ({});
@@ -1194,24 +1198,20 @@ describe("Predicar", () => {
     irAPredicar();
   };
 
-  it("la franja del turno sale solo al predicar, no en Mis prédicas ni en Preparar", () => {
-    const franja = () => document.querySelector("[data-franja-turno]");
+  it("el reloj sale solo al predicar, no en Mis prédicas ni en Preparar", () => {
+    const reloj = () => document.querySelector("[data-reloj]");
     abrir();
-    expect(franja()).toBeNull();
+    expect(reloj()).toBeNull();
     fireEvent.click(screen.getByText("La fe que se atreve"));
-    expect(franja()).toBeNull();
+    expect(reloj()).toBeNull();
     irAPredicar();
-    expect(franja()).not.toBeNull();
-    // En el computador, solo en la columna derecha del púlpito, con su diseño de siempre.
-    expect(document.querySelectorAll("[data-franja-turno]")).toHaveLength(1);
-    const derecha = franja().closest("aside");
-    expect(derecha).not.toBeNull();
-    expect(derecha.querySelector("[data-reloj]")).not.toBeNull();
-    expect(franja().className).toContain("border-b");
-    expect(franja().className).not.toContain("rounded");
+    expect(reloj()).not.toBeNull();
+    // En el computador, solo en la columna derecha del púlpito.
+    expect(document.querySelectorAll("[data-reloj]")).toHaveLength(1);
+    expect(reloj().closest("aside")).not.toBeNull();
   });
 
-  it("celular: ya no hay franja del turno al predicar (va en la barra de arriba de la app)", () => {
+  it("celular: no hay franja del turno al predicar", () => {
     abrir({ isDesktop: false });
     fireEvent.click(screen.getByText("La fe que se atreve"));
     irAPredicar();
@@ -1550,7 +1550,7 @@ describe("Predicar", () => {
     expect(document.querySelector("[data-bajo-pantalla]").contains(panel)).toBe(false);
   });
 
-  it("computador: en Predicar, con los puntos abiertos siguen a la vista el turno (la barra verde de arriba), el reloj y «Volver a preparar»; el versículo espontáneo se oculta", () => {
+  it("computador: en Predicar, con los puntos abiertos siguen a la vista el reloj y «Volver a preparar»; el versículo espontáneo se oculta", () => {
     abrir();
     fireEvent.click(screen.getByText("La fe que se atreve"));
     entrarAlPulpito("predicar");
@@ -1561,8 +1561,7 @@ describe("Predicar", () => {
     abrirPuntos();
     const panel = derecha.querySelector("[data-panel-puntos]");
     expect(panel).not.toBeNull();
-    // A la vista: la franja del turno, el reloj y «Volver a preparar»
-    expect(derecha.querySelector("[data-franja-turno]")).not.toBeNull();
+    // A la vista: el reloj y «Volver a preparar»
     expect(derecha.querySelector("[data-reloj]")).not.toBeNull();
     const volver = within(derecha).getByRole("button", { name: "Volver a preparar" });
     // «Terminar y marcar como predicada» ya no es de esta columna: está al final de la lista de ítems
@@ -1571,9 +1570,8 @@ describe("Predicar", () => {
     // El versículo espontáneo se oculta, sin desmontarse (para no perder lo que se buscaba)
     expect(versiculo.parentElement.className).toContain("hidden");
     expect(versiculo.parentElement.className).not.toContain("contents");
-    // Orden en la columna: franja, reloj, puntos y, al final, «Volver a preparar»
+    // Orden en la columna: reloj, puntos y, al final, «Volver a preparar»
     const antes = (x, y) => Boolean(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(antes(derecha.querySelector("[data-franja-turno]"), derecha.querySelector("[data-reloj]"))).toBe(true);
     expect(antes(derecha.querySelector("[data-reloj]"), panel)).toBe(true);
     expect(antes(panel, volver)).toBe(true);
     // Al cerrar, vuelve todo
@@ -1918,6 +1916,16 @@ describe("Predicar", () => {
     empezar();
     fireEvent.click(boton(/Terminar y marcar como predicada/));
     await waitFor(() => expect(fb.guardados.at(-1)?.datos.estado).toBe("predicada"), { timeout: 3000 });
+  });
+
+  it("al proyectar una pieza marca la prédica al aire (el operador queda limitado a Ticker) y al terminar la quita", async () => {
+    empezar();
+    expect(fb.alAire).toEqual([]);
+    fireEvent.click(boton(/Empezar$/));
+    await waitFor(() => expect(fb.alAire).toHaveLength(1));
+    expect(fb.alAire[0]).toMatchObject({ ruta: "predicaAlAire/g1", datos: { activa: true } });
+    fireEvent.click(boton(/Terminar y marcar como predicada/));
+    await waitFor(() => expect(fb.alAire.at(-1)).toEqual({ ruta: "predicaAlAire/g1", datos: null }), { timeout: 3000 });
   });
 });
 
@@ -3368,7 +3376,7 @@ describe("Pruebas: el púlpito en ensayo, sin proyectar", () => {
     expect(document.querySelector("[data-panel-puntos]")).toBeNull();
   });
 
-  it("computador: en Predicar el reloj tiene su propio espacio: una franja de borde a borde con fondo propio y una línea fina debajo, pegada a la barra verde del turno", () => {
+  it("computador: en Predicar el reloj tiene su propio espacio: una franja de borde a borde con fondo propio y una línea fina debajo, pegada arriba", () => {
     abrir();
     fireEvent.click(screen.getByText("La fe que se atreve"));
     entrarAlPulpito("predicar");
@@ -3384,10 +3392,9 @@ describe("Pruebas: el púlpito en ensayo, sin proyectar", () => {
     expect(franja.className).toContain("bg-app-aviso");
     expect(franja.className).toContain("border-b");
     expect(franja.className).toContain("border-app-border");
-    // Pegada a la barra verde del turno: es la pieza que viene justo después, y sin el hueco de la columna
-    const turno = derecha.querySelector("[data-franja-turno]").parentElement;
-    expect(turno.nextElementSibling).toBe(franja);
-    expect(franja.className).toContain("-mt-4");
+    // Pegada arriba: es la primera pieza de la columna, y sin el relleno de arriba
+    expect(derecha.firstElementChild).toBe(franja);
+    expect(franja.className).toContain("-mt-5");
     // Y los controles que vienen debajo no se confunden con ella: el versículo espontáneo está fuera de la franja
     expect(franja.contains(within(derecha).getByRole("region", { name: "Versículo espontáneo" }))).toBe(false);
     // En Pruebas no hay reloj ni franja
@@ -3699,9 +3706,8 @@ describe("Pruebas: el púlpito en ensayo, sin proyectar", () => {
     entrarAlPulpito("predicar");
     expect(ancho().className).toContain("max-w-6xl");
     expect(screen.getByRole("figure", { name: "En el templo ahora" }).hasAttribute("data-ajustar-alto")).toBe(true);
-    // En Predicar la columna derecha sigue (turno, reloj, versículo, terminar) y, al final, «Volver a preparar»
+    // En Predicar la columna derecha sigue (reloj, versículo, terminar) y, al final, «Volver a preparar»
     expect(document.querySelectorAll("aside")).toHaveLength(2);
-    expect(document.querySelector("[data-franja-turno]")).not.toBeNull();
     const derecha = document.querySelectorAll("aside")[1];
     expect(within(derecha).getByRole("button", { name: "Volver a preparar" })).toBeTruthy();
     expect(within(derecha).getByRole("region", { name: "Versículo espontáneo" })).toBeTruthy();

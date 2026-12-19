@@ -40,19 +40,19 @@ const imagenAlAire = (espejo, visibles, indiceImagen) => {
   return visibles.imagen && imagenes.length ? imagenes[indiceImagen % imagenes.length] : null;
 };
 
-// La imagen que va DETRÁS del texto (modo «fondo»), o null. Con la espera o el
-// video de YouTube, que ocupan la pantalla, no hay capas de fondo.
+// La imagen que va DETRÁS del texto (modo «fondo»), o null. Con el
+// video de YouTube, que ocupa la pantalla, no hay capas de fondo.
 export function imagenDeFondo(espejo, visibles, indiceImagen = 0) {
-  if (visibles.espera || (visibles.video && espejo.video?.videoId) || espejo.imagenEsPieza) return null;
+  if ((visibles.video && espejo.video?.videoId) || espejo.imagenEsPieza) return null;
   return imagenAlAire(espejo, visibles, indiceImagen);
 }
 
 // La imagen que una prédica puso detrás de la pantalla que se ve ({ url, oscuro } o null).
-// Va con su texto: sin texto, con la espera, el video de YouTube o una imagen que es pieza
+// Va con su texto: sin texto, con el video de YouTube o una imagen que es pieza
 // (que ocupan la pantalla), no se ve.
 export function fondoDePieza(espejo, visibles) {
   const imagenPieza = visibles.imagen && (espejo.imagenes || []).length > 0 && espejo.imagenEsPieza;
-  if (!visibles.texto || visibles.espera || (visibles.video && espejo.video?.videoId) || imagenPieza) return null;
+  if (!visibles.texto || (visibles.video && espejo.video?.videoId) || imagenPieza) return null;
   if (espejo.display === "mensajePredica" && espejo.mensajePredica) return espejo.fondoMensajePredica || null;
   if (espejo.display === "versiculo" && espejo.versiculo) return espejo.fondoVersiculo || null;
   return null;
@@ -60,12 +60,10 @@ export function fondoDePieza(espejo, visibles) {
 
 // Lo que ocupa el centro del templo, en la forma que entiende PantallaPrevia
 // (o null si no hay nada). Mismo orden de prioridad que ControlDisplay:
-// espera > video de YouTube > imagen que es pieza (la de una prédica: tapa el
+// video de YouTube > imagen que es pieza (la de una prédica: tapa el
 // texto) > texto (mensaje, prédica o versículo). Una imagen de fondo va detrás del
 // texto (ver imagenDeFondo) y solo ocupa el centro si no hay texto.
 export function piezaDelCentro(espejo, visibles, indiceImagen = 0) {
-  if (visibles.espera) return { tipo: "mensaje", contenido: "Pantalla de espera" };
-
   if (visibles.video && espejo.video?.videoId) {
     return { tipo: "imagen", contenido: { url: miniaturaDeVideo(espejo.video.videoId), nombre: espejo.video.titulo || "Video", video: true } };
   }
@@ -126,7 +124,7 @@ export function evaluarCabida({ limite, fondo, bloque, hueco }) {
   return "bien";
 }
 
-// ¿Se ve algo en el templo? El título no sale en la pantalla de espera.
+// ¿Se ve algo en el templo?
 export function seVeAlgo(centro, espejo, visibles) {
-  return Boolean(centro) || Boolean(visibles.titulo && !visibles.espera && espejo.titulo) || Boolean(visibles.ticker && espejo.ticker);
+  return Boolean(centro) || Boolean(visibles.titulo && espejo.titulo) || Boolean(visibles.ticker && espejo.ticker);
 }

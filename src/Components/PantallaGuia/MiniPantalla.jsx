@@ -18,7 +18,7 @@ export default function MiniPantalla() {
       etiqueta="En el templo ahora"
       oculta={noSeVe}
       estadoPantalla={pantallaTemplo}
-      titulo={visibles.titulo && !visibles.espera ? espejo.titulo : ""}
+      titulo={visibles.titulo ? espejo.titulo : ""}
       ticker={visibles.ticker ? espejo.ticker : ""}
       textoVacio="Sin texto en pantalla"
     />

@@ -14,7 +14,7 @@ import { elementosParaMedir } from "../Predica/utilesCabida.js";
 // TEMPORAL DHH (11-11-2026): el botón RVR1960 / DHH también en Prédica.
 import SelectorBiblia from "../Biblia/SelectorBiblia.jsx";
 import { usePredicas } from "../Predica/usePredicas.js";
-import { borrarPredica, crearPredica, guardarPredica } from "../Predica/accionesPredica.js";
+import { borrarPredica, crearPredica, guardarPredica, quitarPredicaAlAire } from "../Predica/accionesPredica.js";
 import { nuevoId, piezaCompleta, proximoDomingo } from "../Predica/utilesPredica.js";
 import BuscadorVersiculos from "../Predica/BuscadorVersiculos.jsx";
 import BotonesHistorial from "../Predica/BotonesHistorial.jsx";
@@ -396,6 +396,8 @@ export default function ControlPredica() {
 
   const terminar = () => {
     cambiar({ estado: "predicada" });
+    // Ya no hay prédica al aire: el operador recupera todas sus secciones.
+    quitarPredicaAlAire(groupId).catch((error) => console.error("No se pudo quitar la prédica del aire:", error));
     setModo("preparar");
     showNotif("success", "Prédica marcada como predicada");
   };
