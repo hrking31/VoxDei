@@ -164,14 +164,14 @@ export default function FondosPredica({ predica, numeros, onCambiar, showNotif, 
                             <button
                               type="button"
                               onClick={() => cambiar((f) => ponerPiezas(f, fondo.id, disponibles.map((p) => p.id), true))}
-                              className="cursor-pointer rounded border border-app-border px-2 py-0.5 font-bold text-app-muted hover:text-app-main"
+                              className="cursor-pointer rounded border border-app-border px-2 py-0.5 font-bold text-app-muted hover:text-app-acento"
                             >
                               Todas
                             </button>
                             <button
                               type="button"
                               onClick={() => cambiar((f) => ponerPiezas(f, fondo.id, disponibles.map((p) => p.id), false))}
-                              className="cursor-pointer rounded border border-app-border px-2 py-0.5 font-bold text-app-muted hover:text-app-main"
+                              className="cursor-pointer rounded border border-app-border px-2 py-0.5 font-bold text-app-muted hover:text-app-acento"
                             >
                               Ninguna
                             </button>
@@ -228,7 +228,7 @@ export default function FondosPredica({ predica, numeros, onCambiar, showNotif, 
                   type="button"
                   onClick={aplicar}
                   disabled={!hayCambios}
-                  className="h-11 cursor-pointer rounded-xl bg-app-agua px-8 text-sm font-bold text-app-dark transition disabled:cursor-default disabled:opacity-40"
+                  className="h-11 cursor-pointer rounded-xl bg-app-agua px-8 text-sm font-bold text-app-sobre-color transition disabled:cursor-default disabled:opacity-40"
                 >
                   Aplicar
                 </button>

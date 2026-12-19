@@ -289,7 +289,7 @@ export default function EditorPredica({
   const puedeFecha = compacto || editandoDatos || !hoja;
   // ¿Se edita el nombre? En el celular, solo con su lápiz; en el computador, con el general.
   const enTitulo = compacto ? campo === "titulo" : editandoDatos;
-  const conPunteado = "border-b border-dashed border-app-main";
+  const conPunteado = "border-b border-dashed border-app-acento";
   const tamanoSerie = Math.max(4, (predica.serie || TEXTO_SERIE).length);
 
   // El chip solo muestra el estado, con su tamaño de siempre, centrado en el
@@ -323,7 +323,7 @@ export default function EditorPredica({
       aria-pressed={editandoDatos}
       onClick={() => setEditandoDatos((si) => !si)}
       className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition ${
-        editandoDatos ? "border-app-main bg-app-main text-app-dark" : "border-app-border text-app-muted hover:border-app-main hover:text-app-main"
+        editandoDatos ? "border-app-acento bg-app-acento text-app-sobre-color" : "border-app-border text-app-muted hover:border-app-acento hover:text-app-acento"
       }`}
     >
       <PencilIcon className="h-4 w-4" aria-hidden="true" />
@@ -362,7 +362,7 @@ export default function EditorPredica({
       // Celular: sin `size` el campo trae ~20 caracteres de ancho propio y
       // estira el contenedor, alejando el lápiz del texto (14-11-2026).
       size={compacto ? 1 : undefined}
-      className={`w-full min-w-0 bg-transparent font-bold tracking-tight text-app-texto outline-none placeholder:text-app-main/80 ${
+      className={`w-full min-w-0 bg-transparent font-bold tracking-tight text-app-texto outline-none placeholder:text-app-acento/80 ${
         // Celular: 22 px de alto, 2 px menos que el chip de al lado (h-6).
         compacto ? "col-start-1 row-start-1 h-5.5 text-sm leading-5" : "pb-1 text-3xl"
       } ${
@@ -394,16 +394,16 @@ export default function EditorPredica({
           aria-label={hoja ? `Fecha: ${fechaLarga(predica.fecha)}${puedeFecha ? ". Tocar para cambiarla" : ""}` : "Sin fecha. Tocar para elegir el día"}
           title={puedeFecha ? undefined : "Para cambiar la fecha, pulsa «Editar»"}
           className={`flex flex-col overflow-hidden rounded-xl border bg-app-aviso text-center ${compacto ? "w-16" : "w-20"} ${
-            puedeFecha ? "cursor-pointer border-dashed border-app-main" : "cursor-default border-app-border"
+            puedeFecha ? "cursor-pointer border-dashed border-app-acento" : "cursor-default border-app-border"
           }`}
         >
-          <span className={`py-0.5 font-extrabold tracking-widest ${hoja ? "bg-app-main text-xs text-app-dark" : "bg-app-border text-diminuto text-app-texto"}`}>
+          <span className={`py-0.5 font-extrabold tracking-widest ${hoja ? "bg-app-acento text-xs text-app-sobre-color" : "bg-app-border text-diminuto text-app-texto"}`}>
             {hoja ? hoja.mes : "SIN FECHA"}
           </span>
-          <span className={`pt-1 leading-none font-extrabold tabular-nums ${compacto ? "text-2xl" : "text-3xl"} ${hoja ? "text-app-texto" : "text-app-main"}`}>
+          <span className={`pt-1 leading-none font-extrabold tabular-nums ${compacto ? "text-2xl" : "text-3xl"} ${hoja ? "text-app-texto" : "text-app-acento"}`}>
             {hoja ? hoja.dia : "?"}
           </span>
-          <span className={`pt-0.5 pb-1.5 text-diminuto ${hoja ? "text-app-muted" : "text-app-main"}`}>{hoja ? hoja.semana : "elige el día"}</span>
+          <span className={`pt-0.5 pb-1.5 text-diminuto ${hoja ? "text-app-muted" : "text-app-acento"}`}>{hoja ? hoja.semana : "elige el día"}</span>
         </button>
         <input
           ref={campoFecha}
@@ -438,7 +438,7 @@ export default function EditorPredica({
                 placeholder={TEXTO_SERIE}
                 maxLength={60}
                 size={tamanoSerie}
-                className={`min-w-0 bg-transparent text-app-azul outline-none placeholder:text-app-main/80 ${conPunteado}`}
+                className={`min-w-0 bg-transparent text-app-azul outline-none placeholder:text-app-acento/80 ${conPunteado}`}
               />
             </label>
           ) : (
@@ -482,7 +482,7 @@ export default function EditorPredica({
                 }}
                 placeholder={TEXTO_SERIE}
                 maxLength={60}
-                className={`min-w-0 flex-1 bg-transparent text-app-azul outline-none placeholder:text-app-main/80 ${conPunteado}`}
+                className={`min-w-0 flex-1 bg-transparent text-app-azul outline-none placeholder:text-app-acento/80 ${conPunteado}`}
               />
             </label>
           ) : predica.serie ? (
@@ -566,7 +566,7 @@ export default function EditorPredica({
         // la de abajo, solo con íconos y sin el nombre de la prédica, repartidos
         // en todo el ancho (justificados): ← atrás, Duplicar, Eliminar, WhatsApp
         // y ▶ Predicar, en ese orden.
-        <div className="flex h-11 shrink-0 items-center justify-between gap-1.5 border-b border-app-main bg-app-light px-2.5 py-1">
+        <div className="flex h-11 shrink-0 items-center justify-between gap-1.5 border-b border-app-acento bg-app-light px-2.5 py-1">
           <BotonIcono etiqueta="Volver a mis prédicas" Icono={ArrowLeftIcon} clase="text-app-texto" onClick={onVolver} fijo />
           <BotonIcono etiqueta="Duplicar" Icono={DocumentDuplicateIcon} clase="text-app-texto" onClick={onDuplicar} disabled={!predica.id} fijo />
           <BotonIcono etiqueta="Eliminar" Icono={TrashIcon} clase="text-app-error" onClick={onBorrar} disabled={!predica.id} fijo />
@@ -737,7 +737,7 @@ export default function EditorPredica({
                                 aria-label={nombre}
                                 title={nombre}
                                 onClick={() => cambiarPiezas(cambiarNivel(piezas, pieza.id, destino))}
-                                className={`grid h-9 min-w-9 place-items-center rounded-lg border border-app-border px-1.5 text-sm font-bold transition hover:border-app-main hover:text-app-main ${tonoPieza("titulo").acento}`}
+                                className={`grid h-9 min-w-9 place-items-center rounded-lg border border-app-border px-1.5 text-sm font-bold transition hover:border-app-acento hover:text-app-acento ${tonoPieza("titulo").acento}`}
                               >
                                 {numerosDePuntos(cambiarNivel(piezas, pieza.id, destino), predica.numeracion, predica.numeracionNiveles)[pieza.id]}
                               </button>
@@ -939,11 +939,11 @@ export default function EditorPredica({
 // esquina de la regla de arriba mide lo mismo que la lateral.
 function ReglaTapete({ vertical = false, compacto = false }) {
   const numeros = Array.from({ length: vertical ? 12 : 16 }, (_, i) => i);
-  const numero = "shrink-0 text-diminuto font-semibold text-app-main/70";
+  const numero = "shrink-0 text-diminuto font-semibold text-app-acento/70";
   const ancho = compacto ? "w-5" : "w-6";
   if (vertical) {
     return (
-      <div aria-hidden="true" data-regla="izquierda" className={`flex ${ancho} shrink-0 flex-col overflow-hidden border-r border-app-main/35 bg-app-tapete-regla`}>
+      <div aria-hidden="true" data-regla="izquierda" className={`flex ${ancho} shrink-0 flex-col overflow-hidden border-r border-app-acento/35 bg-app-tapete-regla`}>
         {numeros.map((n) => (
           <span key={n} className={`h-25 ${compacto ? "pt-0.5 pl-1" : "pt-1 pl-2"} ${numero}`}>
             {n}
@@ -953,8 +953,8 @@ function ReglaTapete({ vertical = false, compacto = false }) {
     );
   }
   return (
-    <div aria-hidden="true" data-regla="arriba" className={`flex ${compacto ? "h-4" : "h-5"} shrink-0 overflow-hidden border-b border-app-main/35 bg-app-tapete-regla`}>
-      <span className={`${ancho} shrink-0 border-r border-app-main/35`} />
+    <div aria-hidden="true" data-regla="arriba" className={`flex ${compacto ? "h-4" : "h-5"} shrink-0 overflow-hidden border-b border-app-acento/35 bg-app-tapete-regla`}>
+      <span className={`${ancho} shrink-0 border-r border-app-acento/35`} />
       {numeros.map((n) => (
         <span key={n} className={`w-25 ${compacto ? "pt-0 pl-1" : "pt-1 pl-1"} ${numero}`}>
           {n}
@@ -1180,7 +1180,7 @@ function CampoBase({ base, onCambiar, showNotif, subrayado, enfocar = false, onT
       placeholder={ayuda}
       maxLength={60}
       size={Math.max(6, (texto || ayuda).length)}
-      className={`min-w-0 bg-transparent text-app-agua outline-none placeholder:text-app-main/80 ${subrayado}`}
+      className={`min-w-0 bg-transparent text-app-agua outline-none placeholder:text-app-acento/80 ${subrayado}`}
     />
   );
 }
@@ -1198,7 +1198,7 @@ function LapizCampo({ campo, nombre, activo, onClick }) {
       aria-pressed={activo}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg transition ${activo ? "bg-app-main text-app-dark" : "text-app-muted"}`}
+      className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg transition ${activo ? "bg-app-acento text-app-sobre-color" : "text-app-muted"}`}
     >
       <PencilIcon className="h-3.5 w-3.5" aria-hidden="true" />
     </button>
@@ -1232,7 +1232,7 @@ function NumeroPieza({ numero, total, onMover }) {
       inputMode="numeric"
       aria-label={`Ítem ${numero} de ${total}. Escribe otro número para moverlo`}
       title="Escribe otro número para mover el ítem"
-      className="h-9 w-9 shrink-0 rounded-lg border border-app-border bg-app-tapete-pieza text-center text-sm font-bold text-app-texto tabular-nums outline-none focus:border-app-main"
+      className="h-9 w-9 shrink-0 rounded-lg border border-app-border bg-app-tapete-pieza text-center text-sm font-bold text-app-texto tabular-nums outline-none focus:border-app-acento"
     />
   );
 }
@@ -1247,7 +1247,7 @@ function AvisoCabida({ estado }) {
       role="img"
       aria-label={TEXTO_CABIDA[estado]}
       title={TEXTO_CABIDA[estado]}
-      className={`mt-0.5 shrink-0 ${estado === "no-cabe" ? "text-app-error" : "text-app-main"}`}
+      className={`mt-0.5 shrink-0 ${estado === "no-cabe" ? "text-app-error" : "text-app-acento"}`}
     >
       <ExclamationTriangleIcon className="h-5 w-5" aria-hidden="true" />
     </span>
@@ -1263,7 +1263,7 @@ function Accion({ etiqueta, onClick, disabled = false, peligro = false, children
       onClick={onClick}
       disabled={disabled}
       className={`grid h-9 w-9 place-items-center rounded-lg border border-app-border transition disabled:opacity-30 ${
-        peligro ? "text-app-error hover:border-app-error" : "text-app-muted hover:border-app-main hover:text-app-main"
+        peligro ? "text-app-error hover:border-app-error" : "text-app-muted hover:border-app-acento hover:text-app-acento"
       }`}
     >
       {children}

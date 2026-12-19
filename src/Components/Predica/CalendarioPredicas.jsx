@@ -39,29 +39,29 @@ export default function CalendarioPredicas({ predicas, abiertaFecha, marcada, on
   return (
     <section aria-label="Calendario de prédicas" className={`flex flex-col rounded-2xl border border-app-border bg-app-aviso ${compacto ? "gap-0.5 p-1.5" : "gap-1.5 p-2.5"}`}>
       <div className="flex items-center gap-1">
-        <button type="button" onClick={() => cambiarMes(-1)} aria-label="Mes anterior" className={`grid place-items-center rounded-full text-app-muted hover:text-app-main ${compacto ? "h-7 w-7" : "h-8 w-8"}`}>
+        <button type="button" onClick={() => cambiarMes(-1)} aria-label="Mes anterior" className={`grid place-items-center rounded-full text-app-muted hover:text-app-acento ${compacto ? "h-7 w-7" : "h-8 w-8"}`}>
           <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />
         </button>
-        <b className="flex-1 text-center text-sm text-app-main">
+        <b className="flex-1 text-center text-sm text-app-acento">
           {NOMBRES_MES[mes.mes]} {mes.anio}
         </b>
         {!enMesActual && (
           <button
             type="button"
             onClick={() => setMes(actual)}
-            className="h-6 rounded-full border border-app-border px-2.5 text-diminuto font-semibold text-app-muted hover:border-app-main hover:text-app-main"
+            className="h-6 rounded-full border border-app-border px-2.5 text-diminuto font-semibold text-app-muted hover:border-app-acento hover:text-app-acento"
           >
             Hoy
           </button>
         )}
-        <button type="button" onClick={() => cambiarMes(1)} aria-label="Mes siguiente" className={`grid place-items-center rounded-full text-app-muted hover:text-app-main ${compacto ? "h-7 w-7" : "h-8 w-8"}`}>
+        <button type="button" onClick={() => cambiarMes(1)} aria-label="Mes siguiente" className={`grid place-items-center rounded-full text-app-muted hover:text-app-acento ${compacto ? "h-7 w-7" : "h-8 w-8"}`}>
           <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
       <div className="grid grid-cols-7 gap-px text-center">
         {SEMANA.map((letra, i) => (
-          <span key={i} aria-hidden="true" className={`${compacto ? "py-0" : "py-0.5"} text-diminuto font-semibold ${i === 0 ? "text-app-main" : "text-app-muted"}`}>
+          <span key={i} aria-hidden="true" className={`${compacto ? "py-0" : "py-0.5"} text-diminuto font-semibold ${i === 0 ? "text-app-acento" : "text-app-muted"}`}>
             {letra}
           </span>
         ))}
@@ -84,14 +84,14 @@ export default function CalendarioPredicas({ predicas, abiertaFecha, marcada, on
             : conPredica
               ? `border border-dashed ${tonoDe(estado).borde}` // fino: 1 px (pedido del usuario)
               : esMarcada
-                ? "border-2 border-app-main"
+                ? "border-2 border-app-acento"
                 : "";
           const fondo = abierta
-            ? "bg-app-main font-bold text-app-dark"
+            ? "bg-app-acento font-bold text-app-sobre-color"
             : esHoy
               ? "bg-app-violeta/20 font-bold text-app-violeta"
               : esMarcada
-                ? "font-bold text-app-main"
+                ? "font-bold text-app-acento"
                 : !delMes
                   ? "text-app-border hover:text-app-muted"
                   : domingo

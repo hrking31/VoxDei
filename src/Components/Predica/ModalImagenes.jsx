@@ -51,7 +51,7 @@ export default function ModalImagenes({ abierto, groupId, onElegir, onCerrar }) 
                   onClick={() => onElegir(imagen)}
                   aria-label={`Agregar ${imagen.name || "imagen"}`}
                   title={imagen.name}
-                  className="block aspect-video w-full overflow-hidden rounded-xl border-2 border-transparent bg-app-aviso transition hover:border-app-main focus-visible:border-app-main"
+                  className="block aspect-video w-full overflow-hidden rounded-xl border-2 border-transparent bg-app-aviso transition hover:border-app-acento focus-visible:border-app-acento"
                 >
                   <img src={imagen.url} alt="" loading="lazy" className="h-full w-full object-cover" />
                 </button>

@@ -20,8 +20,8 @@ export default function GaleriaVideos({ videos, primeros, marcadas, paraEliminar
     const borde = alAire
       ? "border-app-rojo-neon shadow-cabina-vivo"
       : orden
-        ? paraEliminar ? "border-app-error" : "border-app-main"
-        : "border-app-cabina-borde hover:border-app-main";
+        ? paraEliminar ? "border-app-error" : "border-app-acento"
+        : "border-app-cabina-borde hover:border-app-acento";
 
     return (
       <li key={video.clave} className="min-w-0">
@@ -51,7 +51,7 @@ export default function GaleriaVideos({ videos, primeros, marcadas, paraEliminar
             <span
               data-orden
               className={`absolute inset-0 m-auto flex h-12 w-12 items-center justify-center rounded-full text-xl font-bold text-app-cabina ${
-                paraEliminar ? "bg-app-error" : "bg-app-main"
+                paraEliminar ? "bg-app-error" : "bg-app-acento"
               }`}
             >
               {orden}

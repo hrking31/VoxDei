@@ -3,7 +3,7 @@ import { ArrowLeftIcon } from "@heroicons/react/24/solid";
 import { tecla } from "../Imagenes/estilosCabina.js";
 import { idDeYouTube, miniaturaDe } from "./YouTube";
 
-const CAMPO = "min-h-11 w-full rounded-xl border border-app-cabina-borde bg-app-cabina-tecla px-3 text-sm text-app-texto focus:border-app-main focus:outline-none";
+const CAMPO = "min-h-11 w-full rounded-xl border border-app-cabina-borde bg-app-cabina-tecla px-3 text-sm text-app-texto focus:border-app-acento focus:outline-none";
 
 // El centro al agregar videos de YouTube: el enlace, el nombre y cómo se ve.
 // «Pasar a la lista» (o Enter) lo manda a la barra izquierda (PanelAgregar), de

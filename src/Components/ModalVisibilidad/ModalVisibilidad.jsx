@@ -47,7 +47,7 @@ export default function ModalVisibilidad({
       icon: (
         <BookmarkIcon
           className={`w-7 h-7 ${
-            visibleTitulo ? "text-app-accent" : "text-app-muted"
+            visibleTitulo ? "text-app-coral" : "text-app-muted"
           }`}
         />
       ),
@@ -58,7 +58,7 @@ export default function ModalVisibilidad({
       icon: (
         <ChatBubbleLeftRightIcon
           className={`w-7 h-7 ${
-            visibleTexto ? "text-app-main" : "text-app-muted"
+            visibleTexto ? "text-app-acento" : "text-app-muted"
           }`}
         />
       ),
@@ -172,7 +172,7 @@ export default function ModalVisibilidad({
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Mostrar u ocultar partes de la pantalla"
         aria-expanded={open}
-        className="w-full h-full flex items-center justify-center text-center text-xs sm:text-sm md:text-base font-bold text-app-main rounded inset-shadow-sm inset-shadow-app-main active:bg-app-main transition"
+        className="w-full h-full flex items-center justify-center text-center text-xs sm:text-sm md:text-base font-bold text-app-acento rounded inset-shadow-sm inset-shadow-app-acento active:bg-app-acento transition"
       >
         <EyeIcon className="w-4 h-4" />
       </button>

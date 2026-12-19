@@ -10,7 +10,7 @@ export default function SelectorColumna({ vistas, vista, alElegir }) {
           aria-pressed={vista === clave}
           onClick={() => alElegir(clave)}
           className={`flex-1 cursor-pointer rounded-md px-2 py-1 text-sm font-semibold transition ${
-            vista === clave ? "bg-app-main text-app-dark" : "text-app-muted hover:text-app-main"
+            vista === clave ? "bg-app-acento text-app-sobre-color" : "text-app-muted hover:text-app-acento"
           }`}
         >
           {nombre}

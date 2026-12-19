@@ -38,7 +38,7 @@ export default function SelectorBiblia() {
             aria-pressed={clave === actual}
             onClick={() => elegir(clave)}
             className={`rounded-md px-3 py-1 text-sm font-semibold transition ${
-              clave === actual ? "bg-app-main text-app-dark" : "text-app-muted hover:text-app-main"
+              clave === actual ? "bg-app-acento text-app-sobre-color" : "text-app-muted hover:text-app-acento"
             }`}
           >
             {corto}

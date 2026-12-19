@@ -5,7 +5,7 @@
 export function IlustracionProyectar() {
   return (
     <span aria-hidden="true" className="relative block h-full overflow-hidden rounded-xl bg-app-noche">
-      <span className="absolute left-1/5 right-1/5 top-1/10 flex h-2/5 flex-col justify-center gap-1 rounded-md border border-app-haz/50 border-t-4 border-t-app-main bg-app-haz/10 px-3">
+      <span className="absolute left-1/5 right-1/5 top-1/10 flex h-2/5 flex-col justify-center gap-1 rounded-md border border-app-haz/50 border-t-4 border-t-app-acento bg-app-haz/10 px-3">
         <i className="block h-0.5 w-4/5 origin-left rounded bg-app-texto motion-safe:animate-renglon" />
         <i className="block h-0.5 w-3/5 origin-left rounded bg-app-texto retraso-1 motion-safe:animate-renglon" />
         <i className="block h-0.5 w-3/4 origin-left rounded bg-app-texto retraso-2 motion-safe:animate-renglon" />
@@ -26,13 +26,13 @@ export function IlustracionAdministrar() {
         <i className="block h-1 w-4/5 rounded bg-app-border retraso-2 motion-safe:animate-tecleo" />
         <span className="mt-auto flex gap-0.5">
           <i className="h-1 flex-1 rounded-sm bg-app-border" />
-          <i className="h-1 flex-1 rounded-sm bg-app-main" />
+          <i className="h-1 flex-1 rounded-sm bg-app-acento" />
           <i className="h-1 flex-1 rounded-sm bg-app-border" />
         </span>
       </span>
-      <span className="absolute left-1/2 top-1/2 ml-2 h-2.5 w-5 opacity-0 burbuja-mensaje bg-app-main motion-safe:animate-enviar motion-reduce:opacity-100 motion-reduce:translate-x-6 motion-reduce:-translate-y-4" />
+      <span className="absolute left-1/2 top-1/2 ml-2 h-2.5 w-5 opacity-0 burbuja-mensaje bg-app-acento motion-safe:animate-enviar motion-reduce:opacity-100 motion-reduce:translate-x-6 motion-reduce:-translate-y-4" />
       <span className="absolute left-1/2 top-1/2 ml-2 h-2.5 w-4 opacity-0 burbuja-mensaje bg-app-texto retraso-3 motion-safe:animate-enviar" />
-      <span className="absolute left-1/2 top-1/2 ml-2 h-2.5 w-6 opacity-0 burbuja-mensaje bg-app-main retraso-4 motion-safe:animate-enviar" />
+      <span className="absolute left-1/2 top-1/2 ml-2 h-2.5 w-6 opacity-0 burbuja-mensaje bg-app-acento retraso-4 motion-safe:animate-enviar" />
     </span>
   );
 }

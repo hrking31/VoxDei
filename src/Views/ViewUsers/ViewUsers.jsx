@@ -243,14 +243,14 @@ export default function ViewUsers() {
       <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 p-3 sm:p-5">
         {/* Cabecera: la iglesia, cuánta gente tiene y el botón de añadir */}
         <header className="flex items-center gap-3 rounded-2xl border border-app-border bg-app-light p-3 sm:p-4">
-          <LogoDeLaIglesia alt="" className="h-14 w-14 shrink-0 rounded-xl bg-app-dark ring-2 ring-app-main" />
+          <LogoDeLaIglesia alt="" className="h-14 w-14 shrink-0 rounded-xl bg-app-dark ring-2 ring-app-acento" />
           <div className="flex min-w-0 flex-1 flex-col leading-tight">
             <h1 className="truncate text-lg font-bold text-app-texto lg:text-2xl">
               {datosIgl.nombre || "Mi iglesia"}
             </h1>
             <p className="text-sm text-app-muted" data-contador-personas>
               {groupUsers.length === 1 ? "1 persona" : `${groupUsers.length} personas`}
-              {datosIgl.sigla && <span className="text-app-main"> · {datosIgl.sigla}</span>}
+              {datosIgl.sigla && <span className="text-app-acento"> · {datosIgl.sigla}</span>}
             </p>
           </div>
           {soyPastor && (
@@ -258,7 +258,7 @@ export default function ViewUsers() {
               type="button"
               onClick={() => setPanelAbierto(true)}
               data-anadir-persona
-              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-app-main px-3 py-2 text-sm font-bold text-app-dark transition hover:bg-app-main/90"
+              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-app-acento px-3 py-2 text-sm font-bold text-app-sobre-color transition hover:bg-app-acento/90"
             >
               <UserPlusIcon className="h-5 w-5" />
               <span className="hidden sm:inline">Añadir persona</span>

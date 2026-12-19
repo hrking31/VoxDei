@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 // lista en medio (lo único que se desplaza) y los botones (`pie`) fijos abajo. Al
 // agregar a la lista (`cuantos` sube), baja sola hasta lo último. En pantallas
 // muy bajas la lista conserva un mínimo y se desplaza toda la barra.
-export default function MarcoLateral({ titulo, claseTitulo = "text-app-main", cuantos, pie, children }) {
+export default function MarcoLateral({ titulo, claseTitulo = "text-app-acento", cuantos, pie, children }) {
   const lista = useRef(null);
   const antes = useRef(cuantos);
 

@@ -60,12 +60,12 @@ export default function BuscadorImagenes({ elegidas, yaGuardada, alAlternar }) {
                   aria-label={`Elegir imagen de ${imagen.autor}`}
                   aria-pressed={elegida}
                   className={`relative block w-full cursor-pointer overflow-hidden rounded-xl border-2 disabled:cursor-default ${
-                    elegida || guardada ? "border-app-main" : "border-app-cabina-borde hover:border-app-main"
+                    elegida || guardada ? "border-app-acento" : "border-app-cabina-borde hover:border-app-acento"
                   }`}
                 >
                   <img src={imagen.miniatura} alt={`Foto de ${imagen.autor}`} loading="lazy" className="h-40 w-full object-cover" />
                   {(elegida || guardada) && (
-                    <span className="absolute inset-x-0 bottom-0 bg-app-main py-1 text-xs font-bold text-app-cabina">
+                    <span className="absolute inset-x-0 bottom-0 bg-app-acento py-1 text-xs font-bold text-app-cabina">
                       {guardada ? "Ya la tienes" : "✓ Elegida"}
                     </span>
                   )}

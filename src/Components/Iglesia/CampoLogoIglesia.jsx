@@ -21,7 +21,7 @@ export default function CampoLogoIglesia({ vista, onElegir }) {
       <label
         htmlFor={id}
         title="Logo de la iglesia (opcional)"
-        className="grid h-14 w-14 cursor-pointer place-items-center overflow-hidden rounded-xl border border-dashed border-app-border bg-app-dark transition hover:border-app-main"
+        className="grid h-14 w-14 cursor-pointer place-items-center overflow-hidden rounded-xl border border-dashed border-app-border bg-app-dark transition hover:border-app-acento"
       >
         {vista ? (
           <img src={vista} alt="Logo de la iglesia" className="h-full w-full object-cover" />

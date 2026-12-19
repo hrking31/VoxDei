@@ -21,8 +21,8 @@ export default function MisImagenes({ imagenes, primeros, marcadas, paraEliminar
           const borde = alAire
             ? "border-app-rojo-neon shadow-cabina-vivo"
             : orden
-              ? paraEliminar ? "border-app-error" : "border-app-main"
-              : "border-app-cabina-borde hover:border-app-main";
+              ? paraEliminar ? "border-app-error" : "border-app-acento"
+              : "border-app-cabina-borde hover:border-app-acento";
 
           return (
             <li key={img.id} className="relative min-w-0">
@@ -48,7 +48,7 @@ export default function MisImagenes({ imagenes, primeros, marcadas, paraEliminar
                 <span
                   data-orden
                   className={`pointer-events-none absolute inset-0 m-auto flex h-12 w-12 items-center justify-center rounded-full text-xl font-bold text-app-cabina ${
-                    paraEliminar ? "bg-app-error" : "bg-app-main"
+                    paraEliminar ? "bg-app-error" : "bg-app-acento"
                   }`}
                 >
                   {orden}

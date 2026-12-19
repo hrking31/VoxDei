@@ -28,7 +28,7 @@ describe("EstadoPantalla", () => {
     const colores = {
       apagada: "text-app-muted",
       oculta: "text-app-error",
-      ventana: "text-app-main",
+      ventana: "text-app-acento",
       maximizada: "text-app-azul",
       encendida: "text-app-success",
     };

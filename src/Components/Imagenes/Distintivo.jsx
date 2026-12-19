@@ -6,7 +6,7 @@ const TIPOS = {
   youtube: ["YouTube", PlayIcon, "bg-app-error text-app-texto"],
   fondo: ["Video de fondo", FilmIcon, "bg-app-azul text-app-texto"],
   internet: ["Imagen de internet", GlobeAltIcon, "bg-app-agua text-app-cabina"],
-  equipo: ["Imagen subida", ComputerDesktopIcon, "bg-app-main text-app-cabina"],
+  equipo: ["Imagen subida", ComputerDesktopIcon, "bg-app-acento text-app-cabina"],
 };
 
 export default function Distintivo({ tipo, chico = false, className = "" }) {

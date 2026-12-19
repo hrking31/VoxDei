@@ -23,7 +23,7 @@ export default function Accesos({ ver, alVer, solo = ["carruseles", "servicios"]
           type="button"
           onClick={() => alVer(id)}
           className={`flex aspect-video w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 text-center text-sm font-bold ${
-            volver ? "border-app-main bg-app-main text-app-cabina" : "border-app-main/50 bg-app-cabina-panel text-app-main hover:border-app-main"
+            volver ? "border-app-acento bg-app-acento text-app-cabina" : "border-app-acento/50 bg-app-cabina-panel text-app-acento hover:border-app-acento"
           }`}
         >
           <Icono className="h-8 w-8" aria-hidden="true" />

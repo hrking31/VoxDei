@@ -22,19 +22,19 @@ export default function FilaPersona({ usuario, miUid, alAbrir }) {
         onClick={() => alAbrir(usuario)}
         aria-label={`Ver la ficha de ${etiquetaDePersona(usuario, miUid)}`}
         data-persona={usuario.id}
-        className="group flex w-full items-center gap-3 rounded-xl border border-app-border bg-app-light px-3 py-2.5 text-left transition hover:border-app-main/60 hover:bg-app-light/70 focus-visible:outline-2 focus-visible:outline-app-main"
+        className="group flex w-full items-center gap-3 rounded-xl border border-app-border bg-app-light px-3 py-2.5 text-left transition hover:border-app-acento/60 hover:bg-app-light/70 focus-visible:outline-2 focus-visible:outline-app-acento"
       >
         <span className="relative shrink-0">
           {usuario.photo ? (
             <img
               src={usuario.photo}
               alt=""
-              className={`h-11 w-11 rounded-full object-cover ring-2 ${dueno ? "ring-app-main" : "ring-app-border"}`}
+              className={`h-11 w-11 rounded-full object-cover ring-2 ${dueno ? "ring-app-acento" : "ring-app-border"}`}
             />
           ) : (
             <span
               aria-hidden="true"
-              className={`grid h-11 w-11 place-items-center rounded-full bg-app-dark text-sm font-bold text-app-main ring-2 ${dueno ? "ring-app-main" : "ring-app-border"}`}
+              className={`grid h-11 w-11 place-items-center rounded-full bg-app-dark text-sm font-bold text-app-acento ring-2 ${dueno ? "ring-app-acento" : "ring-app-border"}`}
             >
               {iniciales(usuario.name)}
             </span>
@@ -45,7 +45,7 @@ export default function FilaPersona({ usuario, miUid, alAbrir }) {
               data-dueno
               aria-hidden="true"
               title="Dueño de la iglesia"
-              className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-app-main text-app-dark ring-2 ring-app-light"
+              className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-app-acento text-app-sobre-color ring-2 ring-app-light"
             >
               <svg viewBox="0 0 24 24" fill="currentColor" className="h-3 w-3">
                 <path d="M3 18h18v2H3v-2zm0-2L1.5 6.5l5 3.5L12 4l5.5 6 5-3.5L21 16H3z" />
@@ -68,7 +68,7 @@ export default function FilaPersona({ usuario, miUid, alAbrir }) {
 
         <span className={`shrink-0 rounded-full px-2 py-0.5 text-chip font-semibold ${tono}`}>{usuario.role}</span>
 
-        <ChevronRightIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-app-muted transition group-hover:text-app-main" />
+        <ChevronRightIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-app-muted transition group-hover:text-app-acento" />
       </button>
     </li>
   );

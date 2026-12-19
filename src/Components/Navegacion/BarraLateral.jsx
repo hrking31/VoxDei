@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeftStartOnRectangleIcon, UserIcon } from "@heroicons/react/24/solid";
+import { ArrowLeftStartOnRectangleIcon, MoonIcon, SunIcon, UserIcon } from "@heroicons/react/24/solid";
 import { useAuth } from "../Context/AuthContext";
 import { useAppContext } from "../Context/AppContext";
+import { useTema } from "../Tema/TemaContext.js";
+import { TEMA_CLARO, TEMA_OSCURO } from "../Tema/temaAcento.js";
 import LogoDeLaIglesia from "../Logo/LogoDeLaIglesia.jsx";
 import { AYUDA, GRUPOS, MENU_INICIAL, estaActiva, limitadoPorPredica, seccionesPara } from "./Secciones.js";
 
@@ -24,6 +26,7 @@ export default function BarraLateral({ movil = false, abierta: abiertaMovil = fa
   const { confirmAction, predicaAlAire } = useAppContext();
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { tema, cambiarTema } = useTema();
 
   const abierta = movil ? abiertaMovil : abiertaPropia;
   const setAbierta = (valor) => (movil ? !valor && onCerrar?.() : setAbiertaPropia(valor));
@@ -124,6 +127,15 @@ export default function BarraLateral({ movil = false, abierta: abiertaMovil = fa
           abierta={abierta}
           onClick={() => ir(AYUDA.ruta)}
         />
+        {/* Cambia entre oscuro y claro; el cambio queda en este dispositivo. */}
+        <Opcion
+          seccion={{
+            nombre: tema === TEMA_CLARO ? "Tema oscuro" : "Tema claro",
+            Icono: tema === TEMA_CLARO ? MoonIcon : SunIcon,
+          }}
+          abierta={abierta}
+          onClick={() => cambiarTema(tema === TEMA_CLARO ? TEMA_OSCURO : TEMA_CLARO)}
+        />
         <hr data-divisoria className="mx-2 my-1 shrink-0 border-app-border" />
         <Opcion
           seccion={{ nombre: "Cerrar sesión", Icono: ArrowLeftStartOnRectangleIcon }}
@@ -194,12 +206,12 @@ function Opcion({ seccion, activa = false, abierta, onClick }) {
       aria-label={abierta ? undefined : nombre}
       className={`group relative flex h-10 w-full shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 text-left transition-colors ${
         activa
-          ? "bg-app-main/15 text-app-main"
+          ? "bg-app-acento/15 text-app-acento"
           : "text-app-muted hover:bg-app-dark hover:text-app-texto"
       }`}
     >
       {activa && (
-        <span className="absolute -left-2 inset-y-2 w-1 rounded-r bg-app-main" aria-hidden="true" />
+        <span className="absolute -left-2 inset-y-2 w-1 rounded-r bg-app-acento" aria-hidden="true" />
       )}
       <Icono className="h-6 w-6 shrink-0" aria-hidden="true" />
       {abierta ? (
@@ -228,7 +240,7 @@ function Persona({ userData, abierta }) {
       )}
       {abierta && (
         <span className="flex min-w-0 flex-col leading-tight">
-          <span className="truncate text-sm font-medium text-app-main">
+          <span className="truncate text-sm font-medium text-app-acento">
             {userData?.name || "Usuario"}
           </span>
           <span className="truncate text-xs text-app-muted">{userData?.role}</span>

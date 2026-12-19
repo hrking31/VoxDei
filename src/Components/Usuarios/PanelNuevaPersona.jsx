@@ -6,7 +6,7 @@ import RequisitosClave from "../RequisitosClave/RequisitosClave.jsx";
 const GENEROS = ["Masculino", "Femenino"];
 
 const CAMPO =
-  "w-full rounded-lg border border-app-border bg-app-dark p-3 text-sm text-app-texto placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-main transition";
+  "w-full rounded-lg border border-app-border bg-app-dark p-3 text-sm text-app-texto placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-acento transition";
 
 // Botones de una sola elección (género y rol), en vez de un desplegable.
 function Opciones({ nombre, opciones, valor, alElegir }) {
@@ -21,8 +21,8 @@ function Opciones({ nombre, opciones, valor, alElegir }) {
           onClick={() => alElegir(opcion)}
           className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${
             valor === opcion
-              ? "border-app-main bg-app-main/15 text-app-main"
-              : "border-app-border text-app-muted hover:border-app-main/60 hover:text-app-texto"
+              ? "border-app-acento bg-app-acento/15 text-app-acento"
+              : "border-app-border text-app-muted hover:border-app-acento/60 hover:text-app-texto"
           }`}
         >
           {opcion}
@@ -66,10 +66,10 @@ export default function PanelNuevaPersona({
         aria-modal="true"
         aria-labelledby="titulo-nueva-persona"
         data-panel-nueva-persona
-        className="absolute inset-x-0 bottom-0 flex max-h-[92svh] flex-col rounded-t-2xl border-t-2 border-app-main bg-app-light shadow-2xl lg:inset-y-0 lg:left-auto lg:right-0 lg:max-h-none lg:w-md lg:rounded-none lg:border-l-2 lg:border-t-0"
+        className="absolute inset-x-0 bottom-0 flex max-h-[92svh] flex-col rounded-t-2xl border-t-2 border-app-acento bg-app-light shadow-2xl lg:inset-y-0 lg:left-auto lg:right-0 lg:max-h-none lg:w-md lg:rounded-none lg:border-l-2 lg:border-t-0"
       >
         <header className="flex items-center justify-between gap-2 border-b border-app-border px-4 py-3">
-          <h2 id="titulo-nueva-persona" className="flex items-center gap-2 font-bold text-app-main">
+          <h2 id="titulo-nueva-persona" className="flex items-center gap-2 font-bold text-app-acento">
             <UserPlusIcon className="h-5 w-5" />
             Añadir persona
           </h2>
@@ -141,7 +141,7 @@ export default function PanelNuevaPersona({
           <button
             type="submit"
             disabled={cargando}
-            className={`mt-auto flex items-center justify-center gap-2 rounded-lg bg-app-main py-3 font-bold text-app-dark transition hover:bg-app-main/90 ${
+            className={`mt-auto flex items-center justify-center gap-2 rounded-lg bg-app-acento py-3 font-bold text-app-sobre-color transition hover:bg-app-acento/90 ${
               cargando ? "cursor-not-allowed opacity-70" : ""
             }`}
           >

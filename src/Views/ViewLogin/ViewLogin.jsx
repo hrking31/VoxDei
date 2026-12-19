@@ -5,7 +5,7 @@ import { useAuth } from "../../Components/Context/AuthContext";
 import { useAppContext } from "../../Components/Context/AppContext";
 import Footer from "../../Components/Footer/Footer.jsx";
 import CampoClave from "../../Components/CampoClave/CampoClave.jsx";
-import { LogoVertical } from "../../Components/Logo/Logo.jsx";
+import { LogoHorizontal } from "../../Components/Logo/Logo.jsx";
 
 export default function ViewLogin() {
   const navigate = useNavigate();
@@ -64,13 +64,13 @@ export default function ViewLogin() {
   };
 
   return (
-    <div className="min-h-svh flex flex-col bg-linear-to-b from-gray-900 to-gray-800">
+    <div className="min-h-svh flex flex-col bg-linear-to-b from-app-fondo-1 to-app-fondo-2">
       <div className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
         <div className="w-full max-w-md space-y-4">
           {/* Encabezado */}
           <div className="text-center mb-6">
-            <LogoVertical className="mx-auto mb-4 h-28 sm:h-36 w-auto" />
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-app-main drop-shadow-md">
+            <LogoHorizontal className="mx-auto mb-4 h-28 sm:h-36 w-auto" />
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-app-acento drop-shadow-md">
               Iniciar Sesión
             </h1>
             <p className="text-app-muted text-base sm:text-lg mt-2">
@@ -79,7 +79,7 @@ export default function ViewLogin() {
           </div>
 
           {/* Formulario */}
-          <div className="w-full max-w-md bg-gray-900/40 backdrop-blur-sm border border-gray-700 shadow-xl p-3 sm:p-5">
+          <div className="w-full max-w-md bg-app-tarjeta backdrop-blur-sm border border-app-tarjeta-borde shadow-xl p-3 sm:p-5">
             <form
               onSubmit={handleSubmit}
               noValidate
@@ -93,7 +93,7 @@ export default function ViewLogin() {
                   placeholder="ejemplo@correo.com"
                   value={user.email}
                   onChange={handleChange}
-                  className="p-2.5 sm:p-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-300 focus:outline-none focus:ring-2 focus:ring-app-main"
+                  className="p-2.5 sm:p-3 bg-app-fondo-2 border border-app-tarjeta-borde rounded-lg text-app-texto-suave focus:outline-none focus:ring-2 focus:ring-app-acento"
                 />
               </div>
 
@@ -105,7 +105,7 @@ export default function ViewLogin() {
                   autoComplete="current-password"
                   value={user.password}
                   onChange={handleChange}
-                  className="p-2.5 sm:p-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-300 focus:outline-none focus:ring-2 focus:ring-app-main"
+                  className="p-2.5 sm:p-3 bg-app-fondo-2 border border-app-tarjeta-borde rounded-lg text-app-texto-suave focus:outline-none focus:ring-2 focus:ring-app-acento"
                 />
               </div>
 
@@ -113,7 +113,7 @@ export default function ViewLogin() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex items-center justify-center gap-2 bg-app-main text-white py-2.5 sm:py-3 rounded-lg font-semibold hover:bg-app-main/90 transition mt-4"
+                className="flex items-center justify-center gap-2 bg-app-acento text-app-blanco py-2.5 sm:py-3 rounded-lg font-semibold hover:bg-app-acento/90 transition mt-4"
               >
                 <LockClosedIcon className="w-5 h-5" />
                 {loading ? "Iniciando sesión..." : "Iniciar sesión"}
@@ -125,7 +125,7 @@ export default function ViewLogin() {
               ¿Olvidaste tu contraseña?{" "}
               <button
                 onClick={() => navigate("/ResetPassword")}
-                className="text-app-main font-semibold hover:underline"
+                className="text-app-acento font-semibold hover:underline"
               >
                 Recuperar
               </button>
@@ -133,12 +133,12 @@ export default function ViewLogin() {
           </div>
 
           {/* Enlace de registro */}
-          <div className="w-full max-w-md bg-gray-900/40 backdrop-blur-sm border border-gray-700 shadow-xl p-8 text-center">
+          <div className="w-full max-w-md bg-app-tarjeta backdrop-blur-sm border border-app-tarjeta-borde shadow-xl p-8 text-center">
             <p className="text-sm text-app-muted">
               ¿Tu iglesia aún no está registrada?{" "}
               <button
                 onClick={() => navigate("/ViewRegister")}
-                className="text-app-main font-semibold hover:underline"
+                className="text-app-acento font-semibold hover:underline"
               >
                 Regístrala aquí
               </button>

@@ -85,13 +85,13 @@ export default function MiFoto({ tamano = "w-32 h-32", alCambiar }) {
           sinFoto ? "Poner mi foto de perfil" : "Cambiar mi foto de perfil"
         }
         title={sinFoto ? "Pon tu foto" : "Cambiar mi foto"}
-        className="group relative block rounded-full focus:outline-none focus:ring-2 focus:ring-app-main"
+        className="group relative block rounded-full focus:outline-none focus:ring-2 focus:ring-app-acento"
       >
         {sinFoto ? (
           <div
-            className={`${tamano} rounded-full bg-app-main/20 border-2 border-dashed border-app-main flex items-center justify-center`}
+            className={`${tamano} rounded-full bg-app-acento/20 border-2 border-dashed border-app-acento flex items-center justify-center`}
           >
-            <CameraIcon className="w-1/3 h-1/3 text-app-main" />
+            <CameraIcon className="w-1/3 h-1/3 text-app-acento" />
           </div>
         ) : (
           <img
@@ -104,14 +104,14 @@ export default function MiFoto({ tamano = "w-32 h-32", alCambiar }) {
         {/* Velo mientras sube (y al pasar el mouse, en escritorio) */}
         {!sinFoto && (
           <span
-            className={`absolute inset-0 rounded-full flex items-center justify-center bg-black/50 transition-opacity ${
+            className={`absolute inset-0 rounded-full flex items-center justify-center bg-app-velo transition-opacity ${
               subiendo ? "opacity-100" : "opacity-0 group-hover:opacity-100"
             }`}
           >
             {subiendo ? (
-              <span className="text-xs text-white">Subiendo...</span>
+              <span className="text-xs text-app-blanco">Subiendo...</span>
             ) : (
-              <CameraIcon className="w-1/4 h-1/4 text-white" />
+              <CameraIcon className="w-1/4 h-1/4 text-app-blanco" />
             )}
           </span>
         )}
@@ -119,7 +119,7 @@ export default function MiFoto({ tamano = "w-32 h-32", alCambiar }) {
         {/* Cámara siempre visible: en el celular no hay «pasar el mouse», y
             sin ella nadie sabría que la foto se puede tocar. */}
         {!sinFoto && (
-          <span className="absolute bottom-1 right-1 p-2 rounded-full bg-app-main text-black shadow-lg">
+          <span className="absolute bottom-1 right-1 p-2 rounded-full bg-app-acento text-app-sobre-color shadow-lg">
             <CameraIcon className="w-4 h-4" />
           </span>
         )}

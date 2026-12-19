@@ -1,7 +1,7 @@
 import { ChevronDownIcon, ChevronUpIcon, MusicalNoteIcon, PhotoIcon, XMarkIcon } from "@heroicons/react/24/solid";
 
 // Las dos flechas, en una sola pieza
-const FLECHA = "flex h-5 w-9 cursor-pointer items-center justify-center text-app-texto hover:text-app-main disabled:cursor-default disabled:opacity-30";
+const FLECHA = "flex h-5 w-9 cursor-pointer items-center justify-center text-app-texto hover:text-app-acento disabled:cursor-default disabled:opacity-30";
 // `box-content`: el borde se suma al alto y la ✕ queda igual que las flechas
 const QUITAR =
   "box-content flex h-5 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-app-cabina-borde bg-app-cabina text-app-texto hover:border-app-error hover:bg-app-error/15 hover:text-app-error";
@@ -22,9 +22,9 @@ export default function PanelLista({ elementos, alMover, alQuitar, alFondo }) {
         {elemento.miniatura ? (
           <img src={elemento.miniatura} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : (
-          <Icono className="h-5 w-5 text-app-main" aria-hidden="true" />
+          <Icono className="h-5 w-5 text-app-acento" aria-hidden="true" />
         )}
-        <span className="absolute left-0 top-0 min-w-4 rounded-br-md bg-app-main px-1 text-xs font-bold text-app-dark">{i + 1}</span>
+        <span className="absolute left-0 top-0 min-w-4 rounded-br-md bg-app-acento px-1 text-xs font-bold text-app-sobre-color">{i + 1}</span>
       </>
     );
     if (!alFondo) return <span className={CUADRO}>{contenido}</span>;
@@ -34,7 +34,7 @@ export default function PanelLista({ elementos, alMover, alQuitar, alFondo }) {
         onClick={() => alFondo(elemento)}
         aria-label={`Fondo de ${elemento.nombre}`}
         title="Escoger el fondo"
-        className={`${CUADRO} cursor-pointer hover:border-app-main ${elemento.miniatura ? "" : "border-dashed"}`}
+        className={`${CUADRO} cursor-pointer hover:border-app-acento ${elemento.miniatura ? "" : "border-dashed"}`}
       >
         {contenido}
       </button>
@@ -44,7 +44,7 @@ export default function PanelLista({ elementos, alMover, alQuitar, alFondo }) {
   return (
     <ol className="m-0 flex list-none flex-col gap-2 p-0">
       {elementos.map((elemento, i) => (
-        <li key={elemento.clave} className="flex items-center gap-2 rounded-xl border border-app-cabina-borde bg-app-cabina-tecla p-1 transition-colors hover:border-app-main">
+        <li key={elemento.clave} className="flex items-center gap-2 rounded-xl border border-app-cabina-borde bg-app-cabina-tecla p-1 transition-colors hover:border-app-acento">
           {miniatura(elemento, i)}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             {(elemento.etiqueta ?? elemento.nombre) && (

@@ -49,7 +49,7 @@ export default function DatosIglesia() {
 
   return (
     <section aria-labelledby="datos-iglesia" className="w-full max-w-3xl rounded-lg border border-app-border bg-app-light p-3">
-      <h2 id="datos-iglesia" className="mb-2 text-sm font-bold text-app-main">
+      <h2 id="datos-iglesia" className="mb-2 text-sm font-bold text-app-acento">
         Datos de la iglesia
       </h2>
       <div className="flex items-start gap-3">
@@ -90,7 +90,7 @@ export default function DatosIglesia() {
             type="button"
             onClick={guardar}
             disabled={guardando || !editado}
-            className="self-start rounded-lg bg-app-main px-4 py-1.5 text-sm font-bold text-app-dark disabled:opacity-40"
+            className="self-start rounded-lg bg-app-acento px-4 py-1.5 text-sm font-bold text-app-sobre-color disabled:opacity-40"
           >
             {guardando ? "Guardando…" : "Guardar"}
           </button>

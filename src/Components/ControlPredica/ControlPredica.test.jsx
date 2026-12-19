@@ -292,7 +292,7 @@ describe("Mis prédicas", () => {
     const meses = [...document.querySelectorAll("[data-mes]")].map((s) => s.getAttribute("aria-label"));
     expect(meses).toEqual(["Noviembre 2099", "Diciembre 2099"]);
     // El nombre del mes va en dorado (12-11-2026).
-    expect(document.querySelector("[data-mes] h4").className).toContain("text-app-main");
+    expect(document.querySelector("[data-mes] h4").className).toContain("text-app-acento");
     fireEvent.click(screen.getByText("La fe que se atreve"));
     const abierta = screen.getByText("La fe que se atreve").closest("button");
     expect(abierta.getAttribute("aria-current")).toBe("true");
@@ -367,7 +367,7 @@ describe("Calendario", () => {
     expect(clase("2026-11-04")).toContain("border-app-error");
     expect(dia("2026-11-22").querySelector("[data-punto]")).toBeNull();
     // La vacía arranca el domingo 15: elegido, dorado continuo.
-    expect(clase("2026-11-15")).toContain("border-app-main");
+    expect(clase("2026-11-15")).toContain("border-app-acento");
     expect(clase("2026-11-15")).not.toContain("border-dashed");
     expect(dia("2026-11-12").hasAttribute("data-hoy")).toBe(true);
     expect(clase("2026-11-12")).toContain("text-app-violeta");
@@ -596,7 +596,7 @@ describe("Preparar", () => {
     const dibujo = lapiz.querySelector("path").getAttribute("d");
     fireEvent.click(lapiz);
     expect(lapiz.querySelector("path").getAttribute("d")).toBe(dibujo);
-    expect(lapiz.className).toContain("bg-app-main");
+    expect(lapiz.className).toContain("bg-app-acento");
     // Al final del tapete: el espacio en blanco, con el botón a la derecha,
     // debajo del último ítem y sin flotar (no tapa al recién agregado).
     const tapete = document.querySelector("[data-tapete]");
@@ -1766,8 +1766,8 @@ describe("Predicar", () => {
     abrir({ app: { visibleTitulo: true, visibleTexto: true, visibleTicker: true } });
     fireEvent.click(screen.getByText("La fe que se atreve"));
     irAPredicar();
-    expect(chip("titulo").className).toContain("text-app-accent");
-    expect(chip("texto").className).toContain("text-app-main");
+    expect(chip("titulo").className).toContain("text-app-coral");
+    expect(chip("texto").className).toContain("text-app-acento");
     expect(chip("ticker").className).toContain("text-app-success");
   });
 
@@ -2842,7 +2842,7 @@ describe("tableta acostada: Pruebas y Predicar con el diseño del computador", (
       expect(reloj).not.toBeNull();
       // En un recuadro negro, con las cifras doradas
       expect(reloj.className).toContain("bg-app-negro");
-      expect(reloj.querySelector("[data-reloj-segmentos]").className).toContain("text-app-main!");
+      expect(reloj.querySelector("[data-reloj-segmentos]").className).toContain("text-app-acento!");
       // Los botones justificados por todo el ancho, en UNA sola fila (nunca en dos)
       expect(fila.className).toContain("justify-between");
       expect(fila.className).toContain("flex-nowrap");
@@ -3194,7 +3194,7 @@ describe("Predicar (celular): ocultar la pantalla y los botones (a prueba)", () 
     expect(botones()).not.toBeNull();
     const volver = screen.getByRole("button", { name: "Mostrar la pantalla" });
     expect(volver.getAttribute("aria-pressed")).toBe("true");
-    expect(volver.className).toContain("text-app-main");
+    expect(volver.className).toContain("text-app-acento");
     fireEvent.click(screen.getByRole("button", { name: "Ocultar los botones" }));
     expect(botones()).toBeNull();
     expect(document.querySelector("[data-bosquejo-vivo]")).not.toBeNull();
@@ -3735,10 +3735,10 @@ describe("Pruebas: el púlpito en ensayo, sin proyectar", () => {
     expect(uno.className).toContain("scale-105");
     expect(uno.className).toContain("text-base");
     expect(uno.className).toContain("font-semibold");
-    expect(uno.className).toContain("border-app-main");
+    expect(uno.className).toContain("border-app-acento");
     // Fondo opaco (con el tinte dorado encima): con uno translúcido, el borde verde del siguiente se veía a través
     expect(uno.className).toContain("bg-app-light");
-    expect(uno.className).toContain("from-app-main/15");
+    expect(uno.className).toContain("from-app-acento/15");
     expect(uno.className).toContain("ring-1");
     expect(uno.className).toContain("z-10");
     expect(uno.className).not.toContain("animate-");
@@ -3748,7 +3748,7 @@ describe("Pruebas: el púlpito en ensayo, sin proyectar", () => {
     expect(dos.className).toContain("text-sm");
     expect(dos.className).not.toContain("scale-105");
     expect(dos.className).not.toContain("text-base");
-    expect(dos.className).not.toContain("bg-app-main");
+    expect(dos.className).not.toContain("bg-app-acento");
     expect(dos.className).not.toContain("shadow");
     // Los que vienen después, un poco más claros que lo proyectado, sin marca
     expect(tres.className).toContain("text-app-muted");
@@ -3763,7 +3763,7 @@ describe("Pruebas: el púlpito en ensayo, sin proyectar", () => {
     expect(filas().filter((f) => /(^|\s)(shadow|drop-shadow)/.test(f.className))).toHaveLength(0);
     // Ya no llevan los colores de antes (el recuadro del actual con fondo gris, el número dorado)
     expect(uno.className).not.toContain("bg-app-border/60");
-    expect(uno.querySelector("b.text-app-main")).toBeNull();
+    expect(uno.querySelector("b.text-app-acento")).toBeNull();
   };
 
   it("computador, Predicar: las filas del bosquejo van como las del celular (proyectado oscuro, lo que viene más claro, el que se proyecta ampliado como una lupa)", () => {
@@ -4089,7 +4089,7 @@ describe("Pruebas: el púlpito en ensayo, sin proyectar", () => {
     expect(localStorage.getItem("voxdei.predica.sinBotones")).toBe("1");
     const mostrar = screen.getByRole("button", { name: "Mostrar los botones" });
     expect(mostrar.getAttribute("aria-pressed")).toBe("true");
-    expect(mostrar.className).toContain("text-app-main");
+    expect(mostrar.className).toContain("text-app-acento");
     fireEvent.click(mostrar);
     expect(screen.getByRole("group", { name: "Qué se ve en el templo" })).toBeTruthy();
     expect(localStorage.getItem("voxdei.predica.sinBotones")).not.toBe("1");
@@ -4243,7 +4243,7 @@ describe("Semáforo de cabida: qué ítems no caben en la pantalla del templo", 
     const amarillo = fila("p2").querySelector("[data-cabida]");
     expect(amarillo.getAttribute("data-cabida")).toBe("justo");
     expect(amarillo.getAttribute("aria-label")).toBe("Va muy justo en la pantalla del templo");
-    expect(amarillo.className).toContain("text-app-main");
+    expect(amarillo.className).toContain("text-app-acento");
     expect(fila("p3").querySelector("[data-cabida]")).toBeNull();
   });
 

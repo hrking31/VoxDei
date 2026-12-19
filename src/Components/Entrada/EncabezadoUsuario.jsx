@@ -28,10 +28,10 @@ export default function EncabezadoUsuario() {
           <img
             src={userData.photo}
             alt=""
-            className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-app-main sm:h-12 sm:w-12"
+            className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-app-acento sm:h-12 sm:w-12"
           />
         ) : (
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-app-main text-xs font-bold text-app-main sm:h-12 sm:w-12 sm:text-base">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-app-acento text-xs font-bold text-app-acento sm:h-12 sm:w-12 sm:text-base">
             {iniciales(nombre)}
           </span>
         )}

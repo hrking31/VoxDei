@@ -7,7 +7,7 @@ export default function CamposCancion({ editor, enCabina = false }) {
 
   const recuadro = enCabina
     ? "bg-transparent text-app-texto placeholder:text-app-muted focus:outline-none"
-    : "rounded border border-app-border text-app-muted focus:outline-none focus:ring-2 focus:ring-app-main";
+    : "rounded border border-app-border text-app-muted focus:outline-none focus:ring-2 focus:ring-app-acento";
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-2 p-2 sm:p-4">

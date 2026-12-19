@@ -26,6 +26,7 @@ import {
   sombraDe,
 } from "../Estilos/EstilosProyeccion";
 import { Simbolo } from "../Logo/Logo.jsx";
+import SelectorAcento from "../Tema/SelectorAcento.jsx";
 
 // Contenido de muestra para la vista previa
 const EJEMPLOS = {
@@ -132,9 +133,9 @@ export default function ControlEstilos() {
   return (
     <div className="min-h-pantalla bg-linear-to-b from-app-dark/50 to-app-light/50">
       {/* ENCABEZADO */}
-      <div className="sticky top-0 z-20 border-b border-app-main bg-app-light px-2">
+      <div className="sticky top-0 z-20 border-b border-app-acento bg-app-light px-2">
         <div className="flex items-center justify-between gap-2 py-2">
-          <h1 className="font-bold text-app-main hidden lg:flex items-center gap-1">
+          <h1 className="font-bold text-app-acento hidden lg:flex items-center gap-1">
             <SwatchIcon className="w-5 h-5" />
             Estilos y colores
           </h1>
@@ -143,7 +144,7 @@ export default function ControlEstilos() {
             <button
               onClick={restablecer}
               title="Restablecer"
-              className="p-2 rounded-full text-app-muted hover:text-app-main hover:bg-app-border transition"
+              className="p-2 rounded-full text-app-muted hover:text-app-acento hover:bg-app-border transition"
             >
               <ArrowPathIcon className="w-5 h-5" />
             </button>
@@ -151,8 +152,8 @@ export default function ControlEstilos() {
             <button
               onClick={guardar}
               disabled={guardando}
-              className={`px-3 py-1.5 rounded text-white text-xs sm:text-sm font-bold ${
-                guardando ? "bg-app-border cursor-not-allowed" : "bg-green-500"
+              className={`px-3 py-1.5 rounded text-app-blanco text-xs sm:text-sm font-bold ${
+                guardando ? "bg-app-border cursor-not-allowed" : "bg-app-verde"
               }`}
             >
               {guardando ? "Guardando..." : "Guardar"}
@@ -166,7 +167,7 @@ export default function ControlEstilos() {
         {/* ------------------ VISTA PREVIA ------------------ */}
         <div className="lg:sticky lg:top-20 h-fit">
           <div className="flex items-center justify-between mb-2 gap-2">
-            <h2 className="font-bold text-app-main">Vista previa</h2>
+            <h2 className="font-bold text-app-acento">Vista previa</h2>
 
             <div className="flex items-center gap-1">
               <button
@@ -174,7 +175,7 @@ export default function ControlEstilos() {
                 title="Ver como proyector"
                 className={`p-1.5 rounded ${
                   pantalla === "proyector"
-                    ? "text-app-main bg-app-border"
+                    ? "text-app-acento bg-app-border"
                     : "text-app-muted"
                 }`}
               >
@@ -185,7 +186,7 @@ export default function ControlEstilos() {
                 title="Ver como celular"
                 className={`p-1.5 rounded ${
                   pantalla === "movil"
-                    ? "text-app-main bg-app-border"
+                    ? "text-app-acento bg-app-border"
                     : "text-app-muted"
                 }`}
               >
@@ -202,8 +203,8 @@ export default function ControlEstilos() {
                 onClick={() => setEjemplo(clave)}
                 className={`flex-1 py-1.5 text-xs font-semibold rounded capitalize transition ${
                   ejemplo === clave
-                    ? "bg-app-main text-app-dark"
-                    : "text-app-muted border border-app-border hover:border-app-main"
+                    ? "bg-app-acento text-app-sobre-color"
+                    : "text-app-muted border border-app-border hover:border-app-acento"
                 }`}
               >
                 {clave}
@@ -331,9 +332,9 @@ export default function ControlEstilos() {
                 <button
                   key={nombre}
                   onClick={() => aplicarTema(nombre)}
-                  className="p-2 rounded-lg border border-app-border hover:border-app-main transition text-left"
+                  className="p-2 rounded-lg border border-app-border hover:border-app-acento transition text-left"
                 >
-                  <span className="block text-sm font-semibold text-app-main mb-1">
+                  <span className="block text-sm font-semibold text-app-acento mb-1">
                     {nombre}
                   </span>
                   <span className="flex gap-1">
@@ -672,6 +673,16 @@ export default function ControlEstilos() {
               </>
             )}
           </Seccion>
+
+          {/* COLOR DE ACENTO DE LA APLICACIÓN (solo este dispositivo) */}
+          <Seccion
+            titulo="Color de acento"
+            descripcion="El color de los botones y detalles de la aplicación"
+            abierta={seccionAbierta === "acento"}
+            onToggle={() => setSeccionAbierta(seccionAbierta === "acento" ? null : "acento")}
+          >
+            <SelectorAcento />
+          </Seccion>
         </div>
       </div>
     </div>
@@ -688,7 +699,7 @@ function Seccion({ titulo, descripcion, abierta, onToggle, children }) {
         className="w-full flex items-center justify-between p-3 bg-app-light text-left"
       >
         <span>
-          <span className="block font-semibold text-app-main">{titulo}</span>
+          <span className="block font-semibold text-app-acento">{titulo}</span>
           {descripcion && (
             <span className="block text-[11px] text-app-muted">
               {descripcion}
@@ -749,7 +760,7 @@ function Color({ etiqueta, valor, onChange }) {
         type="button"
         onClick={() => setAbierto(true)}
         aria-label={`Cambiar el color de ${etiqueta}`}
-        className="flex items-center gap-2 border border-app-border rounded px-2 py-1 hover:border-app-main transition"
+        className="flex items-center gap-2 border border-app-border rounded px-2 py-1 hover:border-app-acento transition"
       >
         <span
           className="w-6 h-6 rounded border border-app-border"
@@ -778,7 +789,7 @@ function Color({ etiqueta, valor, onChange }) {
             <div className="flex items-center justify-between mb-3 gap-2">
               <h3
                 id={idTitulo}
-                className="text-base font-semibold text-app-main truncate"
+                className="text-base font-semibold text-app-acento truncate"
               >
                 {etiqueta}
               </h3>
@@ -786,7 +797,7 @@ function Color({ etiqueta, valor, onChange }) {
                 type="button"
                 onClick={() => setAbierto(false)}
                 aria-label="Cerrar"
-                className="text-app-accent hover:text-app-error transition-colors"
+                className="text-app-coral hover:text-app-error transition-colors"
               >
                 <XMarkIcon className="h-6 w-6" />
               </button>
@@ -816,7 +827,7 @@ function Color({ etiqueta, valor, onChange }) {
             <button
               type="button"
               onClick={() => setAbierto(false)}
-              className="w-full mt-3 py-2 rounded-lg bg-app-main text-white font-semibold hover:bg-app-main/90 transition"
+              className="w-full mt-3 py-2 rounded-lg bg-app-acento text-app-blanco font-semibold hover:bg-app-acento/90 transition"
             >
               Listo
             </button>
@@ -832,7 +843,7 @@ function Rango({ etiqueta, ayuda, valor, min, max, paso = 1, sufijo, onChange })
     <div>
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm text-app-muted">{etiqueta}</span>
-        <span className="text-xs text-app-main font-semibold w-16 text-right">
+        <span className="text-xs text-app-acento font-semibold w-16 text-right">
           {valor}
           {sufijo}
         </span>
@@ -845,7 +856,7 @@ function Rango({ etiqueta, ayuda, valor, min, max, paso = 1, sufijo, onChange })
         step={paso}
         value={valor}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-app-main"
+        className="w-full accent-app-acento"
       />
 
       {ayuda && <p className="text-[11px] text-app-muted">{ayuda}</p>}
@@ -870,8 +881,8 @@ function Opciones({ etiqueta, valor, opciones, onChange }) {
             aria-pressed={valor === opcion.valor}
             className={`px-2 py-1 text-xs rounded border transition ${
               valor === opcion.valor
-                ? "bg-app-main text-app-dark border-app-main font-semibold"
-                : "text-app-muted border-app-border hover:border-app-main"
+                ? "bg-app-acento text-app-sobre-color border-app-acento font-semibold"
+                : "text-app-muted border-app-border hover:border-app-acento"
             }`}
           >
             {opcion.texto}
@@ -896,7 +907,7 @@ function Interruptor({ etiqueta, valor, onChange }) {
         }`}
       >
         <span
-          className={`block w-5 h-5 rounded-full bg-white transition-transform ${
+          className={`block w-5 h-5 rounded-full bg-app-blanco transition-transform ${
             valor ? "translate-x-5" : ""
           }`}
         />

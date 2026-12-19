@@ -28,11 +28,11 @@ export default function Notificaciones() {
   }, [notif.open, notif.type, notif.message, notif.duracion, setNotif]);
 
   const styles = {
-    success: "bg-app-success text-black",
-    error: "bg-red-600 text-white",
-    warning: "bg-app-main text-black",
-    info: "bg-app-accent text-white",
-    confirm: "bg-app-main text-black",
+    success: "bg-app-success text-app-sobre-color",
+    error: "bg-app-rojo text-app-blanco",
+    warning: "bg-app-acento text-app-sobre-color",
+    info: "bg-app-coral text-app-blanco",
+    confirm: "bg-app-acento text-app-sobre-color",
   };
 
   const icons = {
@@ -87,7 +87,7 @@ export default function Notificaciones() {
                     notif.onConfirm?.();
                     cerrar();
                   }}
-                  className="px-4 py-1 rounded-lg bg-app-success text-white hover:bg-green-700 transition"
+                  className="px-4 py-1 rounded-lg bg-app-success text-app-blanco hover:bg-app-verde-oscuro transition"
                 >
                   Sí
                 </button>
@@ -97,7 +97,7 @@ export default function Notificaciones() {
                     notif.onCancel?.();
                     cerrar();
                   }}
-                  className="px-4 py-1 rounded-lg bg-app-error text-white hover:bg-red-700 transition"
+                  className="px-4 py-1 rounded-lg bg-app-error text-app-blanco hover:bg-app-rojo-oscuro transition"
                 >
                   No
                 </button>

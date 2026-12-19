@@ -24,7 +24,7 @@ export default function CapituloModal({
         <div className="flex justify-between items-center">
           <h2
             id="titulo-capitulos"
-            className="text-2xl text-app-main font-bold"
+            className="text-2xl text-app-acento font-bold"
           >
             {" "}
             {selecLibro.nombre} capitulo
@@ -33,7 +33,7 @@ export default function CapituloModal({
           <button
             onClick={onClose}
             aria-label="Cerrar"
-            className=" text-app-accent hover:text-app-error"
+            className=" text-app-coral hover:text-app-error"
           >
             <XMarkIcon className="h-8 w-8 " />
           </button>
@@ -44,7 +44,7 @@ export default function CapituloModal({
             (capitulo) => (
               <li
                 key={capitulo}
-                className="border-b py-2 cursor-pointer hover:bg-app-border hover:text-app-main rounded"
+                className="border-b py-2 cursor-pointer hover:bg-app-border hover:text-app-acento rounded"
                 onClick={() => onCapitulo(capitulo)}
               >
                 <span className="font-semibold">{capitulo}</span>

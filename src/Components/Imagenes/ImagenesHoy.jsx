@@ -37,7 +37,7 @@ function Lista({ imagenes }) {
 
   return (
     <section aria-label="Imágenes del servicio" className="flex min-h-40 flex-1 flex-col gap-2">
-      <h2 className="m-0 flex items-center gap-2 text-sm font-bold text-app-main">
+      <h2 className="m-0 flex items-center gap-2 text-sm font-bold text-app-acento">
         Imágenes del servicio
         <span className="rounded-full bg-app-border/40 px-2 py-0.5 text-xs font-normal text-app-muted">{imagenes.length}</span>
         <button type="button" onClick={vaciar} aria-label="Vaciar las imágenes del servicio" title="Quitar todas del servicio" className="ml-auto flex h-8 w-8 cursor-pointer items-center justify-center text-app-muted hover:text-app-error">
@@ -57,7 +57,7 @@ function Lista({ imagenes }) {
                 aria-label={`Proyectar ${imagen.name || `imagen ${i + 1}`}`}
                 aria-pressed={alAire}
                 className={`relative block aspect-video w-full cursor-pointer overflow-hidden rounded border-2 bg-app-negro ${
-                  alAire ? "border-app-rojo-neon" : "border-app-border hover:border-app-main"
+                  alAire ? "border-app-rojo-neon" : "border-app-border hover:border-app-acento"
                 }`}
               >
                 <img src={imagen.url} alt="" loading="lazy" className="h-full w-full object-cover" />

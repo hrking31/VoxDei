@@ -331,7 +331,7 @@ export default function ControlTicker() {
       {!enGuia && (
         <div className="sticky top-0 border-b border-app-cabina-borde bg-app-cabina-lado z-10">
           <div className="flex items-center gap-2 p-2">
-            <h1 className="font-bold text-app-main hidden lg:flex items-center gap-1">
+            <h1 className="font-bold text-app-acento hidden lg:flex items-center gap-1">
               <TagIcon className="w-5 h-5 shrink-0" />
               Ticker
             </h1>

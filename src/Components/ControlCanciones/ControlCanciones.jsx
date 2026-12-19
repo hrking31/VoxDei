@@ -242,7 +242,7 @@ export default function ControlCanciones({ proyeccion }) {
         <StarIcon
           className={`w-5 h-5 ${
             esFavorita(cancion)
-              ? "text-app-main"
+              ? "text-app-acento"
               : "text-app-border hover:text-app-muted"
           }`}
         />
@@ -255,7 +255,7 @@ export default function ControlCanciones({ proyeccion }) {
         className={`p-1 rounded-full shrink-0 ${
           repertorio.includes(cancion.id)
             ? "text-app-success cursor-default"
-            : "text-app-muted hover:bg-app-border hover:text-app-main"
+            : "text-app-muted hover:bg-app-border hover:text-app-acento"
         }`}
       >
         <PlusIcon className="w-5 h-5" />
@@ -302,7 +302,7 @@ export default function ControlCanciones({ proyeccion }) {
             onClick={() => navigate(`/ViewCancion/${cancion.id}`)}
             className="flex-1 text-left min-w-0 py-1"
           >
-            <span className="block font-semibold text-app-main truncate">
+            <span className="block font-semibold text-app-acento truncate">
               {cancion.titulo}
             </span>
           </button>
@@ -315,7 +315,7 @@ export default function ControlCanciones({ proyeccion }) {
   const botonNuevaCancion = (
     <button
       onClick={() => navigate("/ViewCancionEditar")}
-      className="shrink-0 px-3 py-1.5 text-xs sm:text-sm font-bold text-app-main rounded inset-shadow-sm inset-shadow-app-main hover:bg-app-main hover:text-app-dark transition flex items-center gap-1"
+      className="shrink-0 px-3 py-1.5 text-xs sm:text-sm font-bold text-app-acento rounded inset-shadow-sm inset-shadow-app-acento hover:bg-app-acento hover:text-app-sobre-color transition flex items-center gap-1"
     >
       <PlusIcon className="w-4 h-4" />
       Canciones
@@ -346,9 +346,9 @@ export default function ControlCanciones({ proyeccion }) {
   return (
     <div className="h-pantalla flex flex-col overflow-hidden bg-linear-to-b from-app-dark/50 to-app-light/50">
       {/* ENCABEZADO */}
-      <div className="shrink-0 border-b border-app-main bg-app-light px-2">
+      <div className="shrink-0 border-b border-app-acento bg-app-light px-2">
         <div className="flex items-center justify-between gap-2 py-1">
-          <h1 className="font-bold text-app-main hidden lg:flex items-center gap-1 truncate">
+          <h1 className="font-bold text-app-acento hidden lg:flex items-center gap-1 truncate">
             <MusicalNoteIcon className="w-5 h-5 shrink-0" />
             <span className="truncate">Canciones</span>
           </h1>
@@ -382,7 +382,7 @@ export default function ControlCanciones({ proyeccion }) {
                     ancho; en el computador se queda y la X va al otro extremo.
                     Se pinta siempre como botón para que el alto no salte */}
                 {isDesktop ? (
-                  <MagnifyingGlassIcon className="w-5 h-5 text-app-main shrink-0" />
+                  <MagnifyingGlassIcon className="w-5 h-5 text-app-acento shrink-0" />
                 ) : (
                   <button
                     onClick={() => setBusqueda("")}
@@ -395,7 +395,7 @@ export default function ControlCanciones({ proyeccion }) {
                     {hayBusqueda ? (
                       <XMarkIcon className="w-5 h-5 text-app-muted hover:text-app-error" />
                     ) : (
-                      <MagnifyingGlassIcon className="w-5 h-5 text-app-main" />
+                      <MagnifyingGlassIcon className="w-5 h-5 text-app-acento" />
                     )}
                   </button>
                 )}
@@ -435,7 +435,7 @@ export default function ControlCanciones({ proyeccion }) {
 
               {/* En el computador la lista cuelga de la caja */}
               {isDesktop && hayBusqueda && (
-                <div className="absolute top-full left-0 right-0 mt-1 z-30 max-h-80 overflow-y-auto scrollbar-custom bg-app-light border-2 border-app-border rounded-lg ring-1 ring-white/10 shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
+                <div className="absolute top-full left-0 right-0 mt-1 z-30 max-h-80 overflow-y-auto scrollbar-custom bg-app-light border-2 border-app-border rounded-lg ring-1 ring-app-realce shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
                   {resultados}
                 </div>
               )}
@@ -461,7 +461,7 @@ export default function ControlCanciones({ proyeccion }) {
           {/* En el celular la lista ocupa el hueco entero y los recuadros se
               ocultan: así no queda nada detrás con qué confundirla */}
           {!isDesktop && hayBusqueda && (
-            <div className="flex-1 min-h-0 overflow-y-auto scrollbar-custom bg-app-light border-2 border-app-border rounded-lg ring-1 ring-white/10 shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
+            <div className="flex-1 min-h-0 overflow-y-auto scrollbar-custom bg-app-light border-2 border-app-border rounded-lg ring-1 ring-app-realce shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
               {resultados}
             </div>
           )}
@@ -469,13 +469,13 @@ export default function ControlCanciones({ proyeccion }) {
 
         {/* CANCIONES DE HOY */}
         <div
-          className={`basis-2/5 grow-0 shrink-0 min-h-0 flex flex-col bg-app-light border-2 border-app-main rounded-lg p-2 ${
+          className={`basis-2/5 grow-0 shrink-0 min-h-0 flex flex-col bg-app-light border-2 border-app-acento rounded-lg p-2 ${
             !isDesktop && hayBusqueda ? "hidden" : ""
           }`}
         >
           <div className="shrink-0 flex items-center justify-between gap-2 mb-1">
-            <h2 className="font-bold text-app-main flex items-center gap-1 min-w-0">
-              <CalendarDaysIcon className="w-5 h-5 text-app-main shrink-0" />
+            <h2 className="font-bold text-app-acento flex items-center gap-1 min-w-0">
+              <CalendarDaysIcon className="w-5 h-5 text-app-acento shrink-0" />
               <span className="truncate">Canciones de hoy</span>
 
               {/* La cuenta, en un chip gris para no competir con el título */}
@@ -505,11 +505,11 @@ export default function ControlCanciones({ proyeccion }) {
                 <div
                   key={cancion.id}
                   data-proyectada={proyectadas.includes(cancion.id) || undefined}
-                  className={`flex items-center gap-2 border border-app-border rounded-lg px-2 sm:px-3 py-1 sm:py-2 hover:border-app-main transition-colors ${
+                  className={`flex items-center gap-2 border border-app-border rounded-lg px-2 sm:px-3 py-1 sm:py-2 hover:border-app-acento transition-colors ${
                     proyectadas.includes(cancion.id) ? "opacity-50" : ""
                   }`}
                 >
-                  <span className="text-app-main font-bold w-5 text-center shrink-0">
+                  <span className="text-app-acento font-bold w-5 text-center shrink-0">
                     {orden + 1}
                   </span>
 
@@ -518,7 +518,7 @@ export default function ControlCanciones({ proyeccion }) {
                     className="flex-1 text-left min-w-0"
                   >
                     <span className="flex items-baseline gap-1 min-w-0">
-                      <span className="font-semibold text-app-main truncate sm:text-lg">
+                      <span className="font-semibold text-app-acento truncate sm:text-lg">
                         {cancion.titulo}
                       </span>
                       <span className="text-[11px] text-app-muted shrink-0">
@@ -548,8 +548,8 @@ export default function ControlCanciones({ proyeccion }) {
           }`}
         >
           <div className="shrink-0 flex items-center justify-between gap-2 mb-1">
-            <h2 className="font-bold text-app-main flex items-center gap-1 min-w-0">
-              <StarIcon className="w-5 h-5 text-app-main shrink-0" />
+            <h2 className="font-bold text-app-acento flex items-center gap-1 min-w-0">
+              <StarIcon className="w-5 h-5 text-app-acento shrink-0" />
               {/* El nombre de la iglesia recuerda que las favoritas son suyas */}
               <span className="truncate">
                 Favoritas {userData?.churchName || ""}
@@ -572,14 +572,14 @@ export default function ControlCanciones({ proyeccion }) {
               {cancionesFavoritas.map((cancion) => (
                 <div
                   key={cancion.id}
-                  className="flex items-center gap-1 border border-app-border rounded-lg px-2 sm:px-3 py-1 sm:py-2 hover:border-app-main transition-colors"
+                  className="flex items-center gap-1 border border-app-border rounded-lg px-2 sm:px-3 py-1 sm:py-2 hover:border-app-acento transition-colors"
                 >
                   <button
                     onClick={() => navigate(`/ViewCancion/${cancion.id}`)}
                     className="flex-1 text-left min-w-0"
                   >
                     <span className="flex items-baseline gap-1 min-w-0">
-                      <span className="font-semibold text-app-main truncate sm:text-lg">
+                      <span className="font-semibold text-app-acento truncate sm:text-lg">
                         {cancion.titulo}
                       </span>
                       <span className="text-[11px] text-app-muted shrink-0">

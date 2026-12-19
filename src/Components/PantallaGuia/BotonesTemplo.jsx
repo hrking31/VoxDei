@@ -43,8 +43,8 @@ export default function BotonesTemplo() {
 
   // En los mismos colores que los interruptores de Predicar.
   const botones = [
-    { clave: "titulo", nombre: "Título", valor: visibleTitulo, poner: setVisibleTitulo, Icono: BookmarkIcon, encendido: "border-app-accent bg-app-accent/10 text-app-accent" },
-    { clave: "texto", nombre: "Texto", valor: visibleTexto, poner: setVisibleTexto, Icono: ChatBubbleLeftRightIcon, encendido: "border-app-main bg-app-main/10 text-app-main" },
+    { clave: "titulo", nombre: "Título", valor: visibleTitulo, poner: setVisibleTitulo, Icono: BookmarkIcon, encendido: "border-app-coral bg-app-coral/10 text-app-coral" },
+    { clave: "texto", nombre: "Texto", valor: visibleTexto, poner: setVisibleTexto, Icono: ChatBubbleLeftRightIcon, encendido: "border-app-acento bg-app-acento/10 text-app-acento" },
     { clave: "imagen", nombre: "Imagen", valor: visibleImagen, poner: setVisibleImagen, Icono: PhotoIcon, encendido: "border-app-azul bg-app-azul/10 text-app-azul" },
     { clave: "video", nombre: "Video", valor: Boolean(visibleVideo) && hayVideoElegido, Icono: VideoCameraIcon, encendido: "border-app-agua bg-app-agua/10 text-app-agua" },
     { clave: "ticker", nombre: "Ticker", valor: visibleTicker, poner: setVisibleTicker, Icono: TagIcon, encendido: "border-app-success bg-app-success/10 text-app-success" },

@@ -37,7 +37,7 @@ export default function ControlYouTube() {
         onClick={() => ordenar({ estado: reproduciendo ? "pausado" : "reproduciendo", posicion: posicionActual(video) })}
         aria-label={reproduciendo ? "Pausar" : "Reproducir"}
         title={reproduciendo ? "Pausar" : "Reproducir"}
-        className="flex h-10 w-12 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-app-main text-app-cabina"
+        className="flex h-10 w-12 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-app-acento text-app-cabina"
       >
         {reproduciendo ? <PauseIcon className="h-5 w-5" aria-hidden="true" /> : <PlayIcon className="h-5 w-5" aria-hidden="true" />}
       </button>
@@ -48,7 +48,7 @@ export default function ControlYouTube() {
         step="5"
         value={posicion}
         onChange={(e) => ordenar({ estado: video.estado, posicion: Number(e.target.value) })}
-        className="min-w-0 flex-1 accent-app-main"
+        className="min-w-0 flex-1 accent-app-acento"
         title="Mover el video"
       />
       <span className="w-12 text-right text-xs text-app-muted">{enMinutos(posicion)}</span>

@@ -383,7 +383,7 @@ export default function ControlVideo() {
     <div className={`flex flex-1 flex-col gap-3 p-3 sm:p-4 ${enGuia ? "min-h-pantalla" : ""}`}>
       {!enGuia && (
         <>
-          <h1 className="hidden text-lg font-bold text-app-main lg:block">Video</h1>
+          <h1 className="hidden text-lg font-bold text-app-acento lg:block">Video</h1>
           {opciones}
         </>
       )}

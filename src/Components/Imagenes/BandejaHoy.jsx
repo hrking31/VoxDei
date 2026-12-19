@@ -9,12 +9,12 @@ export default function BandejaHoy({ titulo, children }) {
   const Flecha = visible ? ChevronDownIcon : ChevronUpIcon;
 
   return (
-    <div className="sticky bottom-0 z-10 flex flex-col border-t border-app-main bg-app-cabina-lado">
+    <div className="sticky bottom-0 z-10 flex flex-col border-t border-app-acento bg-app-cabina-lado">
       <button
         type="button"
         onClick={() => setVisible(!visible)}
         aria-expanded={visible}
-        className="flex min-h-12 cursor-pointer items-center justify-between gap-2 px-4 text-sm font-bold text-app-main"
+        className="flex min-h-12 cursor-pointer items-center justify-between gap-2 px-4 text-sm font-bold text-app-acento"
       >
         {titulo}
         <Flecha className="h-5 w-5" aria-hidden="true" />

@@ -22,7 +22,7 @@ describe("tonoPieza", () => {
   it("cada tipo tiene su propio color de acento, y ninguno es el dorado de la app", () => {
     const acentos = TIPOS.map((t) => tonoPieza(t).acento);
     expect(new Set(acentos).size).toBe(TIPOS.length);
-    for (const tipo of TIPOS) expect(JSON.stringify(tonoPieza(tipo))).not.toContain("app-main");
+    for (const tipo of TIPOS) expect(JSON.stringify(tonoPieza(tipo))).not.toContain("app-acento");
   });
 
   it("los fondos y brillos que nombra existen en index.css (si no, el tapete se vería sin color)", () => {

@@ -29,7 +29,7 @@ export default function ListaRecientes({ recientes = [], grande = false, alElegi
             type="button"
             data-limpiar-recientes
             onClick={() => alLimpiarRecientes?.()}
-            className="mt-2 w-full py-1 text-center text-xs text-app-muted hover:text-app-main"
+            className="mt-2 w-full py-1 text-center text-xs text-app-muted hover:text-app-acento"
           >
             Limpiar recientes
           </button>

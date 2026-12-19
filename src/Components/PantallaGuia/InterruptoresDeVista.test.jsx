@@ -37,7 +37,7 @@ describe("InterruptoresDeVista", () => {
 
   it("encendidos (ocultos) se ven dorados; sin ocultar, apagados", () => {
     abrir({ sinPantalla: true });
-    expect(screen.getByRole("button", { name: "Mostrar la pantalla" }).className).toContain("text-app-main");
+    expect(screen.getByRole("button", { name: "Mostrar la pantalla" }).className).toContain("text-app-acento");
     expect(screen.getByRole("button", { name: "Ocultar los botones" }).className).toContain("text-app-muted");
   });
 

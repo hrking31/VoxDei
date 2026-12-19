@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Simbolo } from "../Logo/Logo.jsx";
+import { SimboloAnimado } from "../Logo/Logo.jsx";
 import { REJILLA } from "./estilosCabina.js";
 
 const ESPACIOS = Array.from({ length: 24 }, (_, i) => i);
@@ -23,15 +23,15 @@ export default function Buscando({ texto, desplazar = false }) {
             key={i}
             // La demora de cada sitio hace que la luz corra en diagonal
             style={{ animationDelay: `${((i % 4) + Math.floor(i / 4)) * 0.15}s` }}
-            className="aspect-video rounded-xl border border-app-cabina-borde bg-linear-to-br from-app-cabina-panel via-app-main/20 to-app-cabina-panel motion-safe:animate-brillo-carga"
+            className="aspect-video rounded-xl border border-app-cabina-borde bg-linear-to-br from-app-cabina-panel via-app-acento/20 to-app-cabina-panel motion-safe:animate-brillo-carga"
           />
         ))}
       </ul>
 
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4 rounded-3xl bg-app-velo px-10 py-8">
-          <Simbolo alt="" className="h-32 w-32 motion-safe:animate-enciende" />
-<p className="m-0 text-lg font-bold text-app-main">{texto}</p>
+          <SimboloAnimado alt="" className="h-32 w-32 motion-safe:animate-enciende" />
+<p className="m-0 text-lg font-bold text-app-acento">{texto}</p>
         </div>
       </div>
     </div>

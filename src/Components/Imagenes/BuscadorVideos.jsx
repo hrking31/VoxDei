@@ -70,7 +70,7 @@ export default function BuscadorVideos({ elegidos, guardados, yaGuardado, alAlte
                   aria-label={`Elegir video de ${video.autor}`}
                   aria-pressed={elegido}
                   className={`relative block w-full cursor-pointer overflow-hidden rounded-xl border-2 disabled:cursor-default ${
-                    elegido || guardado ? "border-app-main" : "border-app-cabina-borde hover:border-app-main"
+                    elegido || guardado ? "border-app-acento" : "border-app-cabina-borde hover:border-app-acento"
                   }`}
                 >
                   <img src={video.miniatura} alt={`Video de ${video.autor}`} loading="lazy" className="h-40 w-full object-cover" />
@@ -78,7 +78,7 @@ export default function BuscadorVideos({ elegidos, guardados, yaGuardado, alAlte
                     <span className="absolute right-1 top-1 rounded bg-app-negro/70 px-1 text-xs font-bold text-app-texto">{duracion(video.duracion)}</span>
                   )}
                   {(elegido || guardado) && (
-                    <span className="absolute inset-x-0 bottom-0 bg-app-main py-1 text-xs font-bold text-app-cabina">
+                    <span className="absolute inset-x-0 bottom-0 bg-app-acento py-1 text-xs font-bold text-app-cabina">
                       {guardado ? "Ya lo tienes" : "✓ Elegido"}
                     </span>
                   )}

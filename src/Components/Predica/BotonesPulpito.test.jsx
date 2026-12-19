@@ -27,7 +27,7 @@ describe("BotonesPulpito", () => {
       expect(boton.className).toMatch(/\bborder-app-[a-z]+\b/);
       expect(boton.className).toMatch(/\btext-app-[a-z]+\b/);
       // Ni el relleno sólido del botón principal ni el borde gris del apagado
-      expect(boton.className).not.toMatch(/\bbg-app-main\b(?!\/)/);
+      expect(boton.className).not.toMatch(/\bbg-app-acento\b(?!\/)/);
       expect(boton.className).not.toContain("border-app-border");
       expect(boton.className).not.toContain("text-app-dark");
       expect(boton.className).not.toContain("text-app-texto");
@@ -49,8 +49,8 @@ describe("BotonesPulpito", () => {
     const [pruebas, predicar] = botones();
     expect(pruebas.className).toContain("text-app-azul");
     expect(pruebas.className).toContain("border-app-azul");
-    expect(predicar.className).toContain("text-app-main");
-    expect(predicar.className).toContain("border-app-main");
+    expect(predicar.className).toContain("text-app-acento");
+    expect(predicar.className).toContain("border-app-acento");
   });
 });
 
@@ -62,7 +62,7 @@ describe("BotonesPulpito: tableta y celular", () => {
     expect(predicar.textContent).toBe("");
     expect(pruebas.querySelector("svg")).not.toBeNull();
     expect(pruebas.className).toContain("text-app-azul");
-    expect(predicar.className).toContain("text-app-main");
+    expect(predicar.className).toContain("text-app-acento");
     for (const boton of [pruebas, predicar]) {
       expect(boton.className.split(" ").filter((c) => /^(border|bg-)/.test(c))).toEqual([]); // sin recuadro
     }
@@ -89,7 +89,7 @@ describe("BotonesPulpito: tableta y celular", () => {
       expect(boton.className.split(" ")).not.toContain("h-11");
     }
     expect(pruebas.className).toContain("text-app-azul");
-    expect(predicar.className).toContain("text-app-main");
+    expect(predicar.className).toContain("text-app-acento");
     expect(screen.getByRole("group", { name: "Ir al púlpito" }).className).toContain("w-44");
   });
 });
@@ -106,7 +106,7 @@ describe("BotonesPulpito en la barra de abajo de la tableta (barra)", () => {
       expect(boton.textContent).toBe("");
     }
     expect(pruebas.className).toContain("border-app-azul");
-    expect(predicar.className).toContain("border-app-main");
+    expect(predicar.className).toContain("border-app-acento");
   });
 
   it("sin barra, solo íconos sigue siendo el botón bajo y sin recuadro (el del celular)", () => {

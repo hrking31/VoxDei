@@ -623,7 +623,7 @@ export default function ControlPredica() {
             {/* En horizontal esta barra se une a la de abajo del editor (`unificada`); sin editor abierto se queda,
                 para poder abrir Mis prédicas. */}
             {!(unificada && enEditor) && (
-              <div className="flex h-16 shrink-0 items-center gap-2 border-b border-app-main bg-app-light px-3.5">
+              <div className="flex h-16 shrink-0 items-center gap-2 border-b border-app-acento bg-app-light px-3.5">
                 {botonMisPredicas}
                 <span className="flex-1" />
                 {botonVersiculos}

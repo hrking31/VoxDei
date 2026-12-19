@@ -1,6 +1,6 @@
 const TONOS = {
   bien: { texto: "text-app-success", barra: "bg-app-success" },
-  achicado: { texto: "text-app-main", barra: "bg-app-main" },
+  achicado: { texto: "text-app-acento", barra: "bg-app-acento" },
   largo: { texto: "text-app-error", barra: "bg-app-error" },
 };
 

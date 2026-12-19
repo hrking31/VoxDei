@@ -189,7 +189,7 @@ export default function BuscadorVersiculos({ onAgregar, showNotif, accion = "agr
               setCapitulo(null);
             }}
             className={`flex-1 rounded-md px-3 py-1 text-sm font-semibold transition ${
-              testamento === clave ? "bg-app-main text-app-dark" : "text-app-muted hover:text-app-main"
+              testamento === clave ? "bg-app-acento text-app-sobre-color" : "text-app-muted hover:text-app-acento"
             }`}
           >
             {nombre}
@@ -206,7 +206,7 @@ export default function BuscadorVersiculos({ onAgregar, showNotif, accion = "agr
               aria-pressed={clave === version}
               onClick={() => elegirBiblia(clave)}
               className={`flex-1 rounded-md px-1 py-1 text-sm font-semibold transition ${
-                clave === version ? "bg-app-agua text-app-dark" : "text-app-muted hover:text-app-agua"
+                clave === version ? "bg-app-agua text-app-sobre-color" : "text-app-muted hover:text-app-agua"
               }`}
             >
               {corto}
@@ -256,7 +256,7 @@ export default function BuscadorVersiculos({ onAgregar, showNotif, accion = "agr
                   aria-label={`Versículo ${n}`}
                   aria-pressed={marcado}
                   onClick={() => elegirDeLaCuadricula(n)}
-                  className={`${casilla} ${marcado ? "border-app-agua bg-app-agua text-app-dark" : normal}`}
+                  className={`${casilla} ${marcado ? "border-app-agua bg-app-agua text-app-sobre-color" : normal}`}
                 >
                   {n}
                 </button>

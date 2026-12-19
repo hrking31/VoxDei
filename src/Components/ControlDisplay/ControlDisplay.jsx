@@ -408,10 +408,10 @@ export default function DisplayView() {
       {visible && (
         <button
           onClick={activarFullscreen}
-          className="fixed inset-0 flex items-center justify-center z-50 bg-black/40"
+          className="fixed inset-0 flex items-center justify-center z-50 bg-app-velo"
         >
           <div className="flex flex-col items-center gap-4">
-            <ArrowsPointingOutIcon className="w-24 h-24 text-white animate-pulse" />
+            <ArrowsPointingOutIcon className="w-24 h-24 text-app-blanco animate-pulse" />
           </div>
         </button>
       )}

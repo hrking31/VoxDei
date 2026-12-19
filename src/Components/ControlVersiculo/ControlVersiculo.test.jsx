@@ -144,7 +144,7 @@ describe("ControlVersiculo: dónde van los botones", () => {
     // Texto está encendido (visibleTexto: true) y los otros no
     const estado = (clave) => ranura.querySelector(`[data-visible="${clave}"]`);
     expect(estado("texto").getAttribute("aria-pressed")).toBe("true");
-    expect(estado("texto").className).toContain("text-app-main");
+    expect(estado("texto").className).toContain("text-app-acento");
     expect(estado("titulo").getAttribute("aria-pressed")).toBe("false");
     expect(estado("titulo").className).toContain("text-app-muted");
     expect(estado("ticker").getAttribute("aria-pressed")).toBe("false");
@@ -267,7 +267,7 @@ describe("ControlVersiculo: dónde van los botones", () => {
 
   it("sin guía, el encabezado conserva su línea dorada", () => {
     const { container } = abrir({ ranura: null });
-    expect(container.querySelector(".sticky").className).toContain("border-app-main");
+    expect(container.querySelector(".sticky").className).toContain("border-app-acento");
   });
 
   it("«Escudriñad las Escrituras…» va centrado en el espacio libre, a lo ancho y a lo alto", () => {
@@ -493,7 +493,7 @@ describe("ControlVersiculo en el celular: como Predicar", () => {
     expect(botones()).not.toBeNull();
     const volver = screen.getByRole("button", { name: "Mostrar la pantalla" });
     expect(volver.getAttribute("aria-pressed")).toBe("true");
-    expect(volver.className).toContain("text-app-main");
+    expect(volver.className).toContain("text-app-acento");
 
     // Ocultar los botones: el texto sigue
     fireEvent.click(screen.getByRole("button", { name: "Ocultar los botones" }));
@@ -719,7 +719,7 @@ describe("ControlVersiculo en el computador: el versículo elegido", () => {
       expect(v.className, String(n)).not.toMatch(/\bborder(-l)?(-|\b)/);
       expect(v.className, String(n)).not.toMatch(/bg-app-(main|success)/);
       expect(v.className, String(n)).not.toContain("bg-yellow");
-      expect(v.querySelectorAll("span")[0].className, String(n)).not.toContain("bg-app-main");
+      expect(v.querySelectorAll("span")[0].className, String(n)).not.toContain("bg-app-acento");
     }
   });
 
@@ -743,21 +743,21 @@ describe("ControlVersiculo en el computador: el versículo elegido", () => {
     fireEvent.click(screen.getByText("Este vino a Jesús."));
     const dos = verso(container, 2);
     expect(dos.hasAttribute("data-al-aire")).toBe(true);
-    expect(dos.className).toContain("bg-yellow-100");
+    expect(dos.className).toContain("bg-app-crema");
     expect(dos.className).toContain("shadow-md");
     expect(dos.querySelector("[data-icono-al-aire]")).toBeNull();
     // Con fondo claro la letra sigue oscura (la de siempre), no blanca
     expect(dos.querySelectorAll("span")[1].className).toContain("text-app-muted");
     // Al tocar otro, la marca pasa a ese y el anterior vuelve a atenuarse
     fireEvent.click(screen.getByText("Respondió Jesús."));
-    expect(verso(container, 3).className).toContain("bg-yellow-100");
-    expect(verso(container, 2).className).not.toContain("bg-yellow-100");
+    expect(verso(container, 3).className).toContain("bg-app-crema");
+    expect(verso(container, 2).className).not.toContain("bg-app-crema");
     expect(verso(container, 2).className).toContain("opacity-60");
   });
 
   it("uno que no se proyectó no lleva fondo amarillo", async () => {
     const { container } = await conCapituloEnColumna();
-    for (const n of [1, 2, 3]) expect(verso(container, n).className, String(n)).not.toContain("bg-yellow-100");
+    for (const n of [1, 2, 3]) expect(verso(container, n).className, String(n)).not.toContain("bg-app-crema");
   });
 });
 

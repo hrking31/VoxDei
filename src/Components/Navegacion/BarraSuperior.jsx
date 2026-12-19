@@ -31,7 +31,7 @@ export default function BarraSuperior({ menuAbierto, onAbrirMenu }) {
         aria-label="Abrir el menú"
         aria-haspopup="true"
         aria-expanded={menuAbierto}
-        className="flex h-9 min-w-0 items-center gap-2 rounded-lg px-2 text-app-main hover:bg-app-dark"
+        className="flex h-9 min-w-0 items-center gap-2 rounded-lg px-2 text-app-acento hover:bg-app-dark"
       >
         <Icono className="h-5 w-5 shrink-0" aria-hidden="true" />
         <span data-seccion-actual className="truncate text-sm font-medium">
@@ -44,10 +44,10 @@ export default function BarraSuperior({ menuAbierto, onAbrirMenu }) {
           derecha, siempre a la vista. */}
       {/* En Pruebas (aviso «Modo de prueba») solo esta zona lleva el tinte dorado de la franja del computador,
           dividida del botón de menú por una línea y llegando hasta el borde de la barra (20-11-2026). */}
-      <div className={`flex min-w-0 flex-1 items-center justify-end gap-2 pl-2 ${aviso ? "-mr-2 ml-2 h-full border-l border-app-border bg-app-light bg-linear-to-r from-app-main/15 to-app-main/15 pr-2" : ""}`}>
+      <div className={`flex min-w-0 flex-1 items-center justify-end gap-2 pl-2 ${aviso ? "-mr-2 ml-2 h-full border-l border-app-border bg-app-light bg-linear-to-r from-app-acento/15 to-app-acento/15 pr-2" : ""}`}>
         {aviso ? (
           // Sin el estado de la pantalla: solo el texto de la vista.
-          <p data-aviso-barra title={`${aviso} · no se proyecta nada`} className="m-0 flex min-w-0 flex-1 items-center justify-center gap-1.5 text-xs font-bold text-app-main">
+          <p data-aviso-barra title={`${aviso} · no se proyecta nada`} className="m-0 flex min-w-0 flex-1 items-center justify-center gap-1.5 text-xs font-bold text-app-acento">
             <BeakerIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="truncate">{aviso}</span>
           </p>

@@ -32,12 +32,12 @@ export default function PerfilNoDisponible() {
   const Icono = errorPerfil ? WifiIcon : ExclamationTriangleIcon;
 
   return (
-    <div className="min-h-svh flex flex-col bg-linear-to-b from-gray-900 to-gray-800">
+    <div className="min-h-svh flex flex-col bg-linear-to-b from-app-fondo-1 to-app-fondo-2">
       <div className="flex flex-1 items-center justify-center px-4">
-      <div className="w-full max-w-md bg-gray-900/40 border border-gray-700 shadow-xl p-6 text-center space-y-4">
-        <Icono className="w-12 h-12 text-app-main mx-auto" />
+      <div className="w-full max-w-md bg-app-tarjeta border border-app-tarjeta-borde shadow-xl p-6 text-center space-y-4">
+        <Icono className="w-12 h-12 text-app-acento mx-auto" />
 
-        <h1 className="text-2xl font-bold text-app-main">
+        <h1 className="text-2xl font-bold text-app-acento">
           {errorPerfil
             ? "No pudimos cargar tu cuenta"
             : "Tu registro quedó incompleto"}
@@ -53,7 +53,7 @@ export default function PerfilNoDisponible() {
           {errorPerfil ? (
             <button
               onClick={recargarPerfil}
-              className="flex items-center justify-center gap-2 bg-app-main text-black py-2.5 rounded-lg font-semibold hover:bg-app-main/90 transition"
+              className="flex items-center justify-center gap-2 bg-app-acento text-app-sobre-color py-2.5 rounded-lg font-semibold hover:bg-app-acento/90 transition"
             >
               <ArrowPathIcon className="w-5 h-5" />
               Reintentar
@@ -61,7 +61,7 @@ export default function PerfilNoDisponible() {
           ) : (
             <button
               onClick={terminarRegistro}
-              className="bg-app-main text-black py-2.5 rounded-lg font-semibold hover:bg-app-main/90 transition"
+              className="bg-app-acento text-app-sobre-color py-2.5 rounded-lg font-semibold hover:bg-app-acento/90 transition"
             >
               Terminar registro
             </button>
@@ -69,7 +69,7 @@ export default function PerfilNoDisponible() {
 
           <button
             onClick={cerrarSesion}
-            className="py-2.5 rounded-lg font-semibold text-app-muted border border-gray-700 hover:bg-gray-800 transition"
+            className="py-2.5 rounded-lg font-semibold text-app-muted border border-app-tarjeta-borde hover:bg-app-fondo-2 transition"
           >
             Cerrar sesión
           </button>

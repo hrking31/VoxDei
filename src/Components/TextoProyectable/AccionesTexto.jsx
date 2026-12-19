@@ -32,7 +32,7 @@ export default function AccionesTexto({ onLimpiar, onProyectar, textoProyectar =
         disabled={!hayTexto}
         title={tituloGuardar}
         aria-label={tituloGuardar}
-        className={`rounded p-1 transition ${hayTexto ? "cursor-pointer text-app-main hover:bg-app-cabina-tecla" : "cursor-default text-app-border"}`}
+        className={`rounded p-1 transition ${hayTexto ? "cursor-pointer text-app-acento hover:bg-app-cabina-tecla" : "cursor-default text-app-border"}`}
       >
         <StarIcon className="h-7 w-7" />
       </button>

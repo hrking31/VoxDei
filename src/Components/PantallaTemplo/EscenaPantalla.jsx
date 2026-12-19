@@ -12,7 +12,7 @@ function Diapositiva({ x, y, w, h }) {
   return (
     <>
       <rect className="fill-app-noche" x={x} y={y} width={w} height={h} rx="2" />
-      <rect className="fill-app-main" x={x + w * 0.3} y={y + h * 0.16} width={w * 0.4} height={Math.max(2.2, h * 0.09)} rx="1" />
+      <rect className="fill-app-acento" x={x + w * 0.3} y={y + h * 0.16} width={w * 0.4} height={Math.max(2.2, h * 0.09)} rx="1" />
       {[0.38, 0.52, 0.66].map((p, i) => (
         <rect
           key={p}
@@ -99,7 +99,7 @@ const ESCENAS = {
       <Marco />
       <Escritorio />
       <g className="motion-safe:animate-escena-flota">
-        <rect className="fill-app-main" x="25" y="12" width="46" height="4" rx="1" />
+        <rect className="fill-app-acento" x="25" y="12" width="46" height="4" rx="1" />
         <Diapositiva x={25} y={16} w={46} h={26} />
       </g>
     </>

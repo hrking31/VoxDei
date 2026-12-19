@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import Loading from "./Loading.jsx";
 // Vite incrusta los SVG pequeños como data:, así que se compara con el import.
-import simboloSvg from "../../assets/voxdei-simbolo.svg";
+import simboloSvg from "../../assets/voxdei-simbolo-animado.svg";
 
 afterEach(cleanup);
 

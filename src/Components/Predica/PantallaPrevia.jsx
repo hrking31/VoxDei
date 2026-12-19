@@ -132,7 +132,7 @@ export default function PantallaPrevia({ pieza, grande = false, etiqueta = "Así
             </p>
           )}
           {cita && (
-            <figcaption className={`font-bold tracking-widest text-app-main uppercase ${grande ? "text-sm" : "text-diminuto"}`}>
+            <figcaption className={`font-bold tracking-widest text-app-acento uppercase ${grande ? "text-sm" : "text-diminuto"}`}>
               {cita}
             </figcaption>
           )}

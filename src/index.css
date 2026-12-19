@@ -3,9 +3,9 @@
 /* Colores personalizados */
 @theme {
   --color-app-dark: #323437; /* 🔲 Fondo principal de la app */
-  --color-app-main: #f2be55; /* Dorado del logo («Dei»). Hasta el 09-11-2026 era el amarillo #facc15 */
+  --color-app-acento: #f2be55; /* Dorado del logo («Dei»). Hasta el 09-11-2026 era el amarillo #facc15 */
   --color-app-light: #2c2e30; /* 🔳 Variación un poco más clara, útil para cards o paneles */
-  --color-app-accent: #ff6b6b; /* ❤️ Color de acento para botones principales o alertas */
+  --color-app-coral: #ff6b6b; /* ❤️ Color de acento para botones principales o alertas */
   --color-app-muted: #9ca3af; /* ⚪ Texto secundario / descripciones */
   --color-app-border: #444749; /* ➖ Líneas divisorias, bordes suaves */
   --color-app-success: #4ade80; /* ✅ Verde para mensajes de éxito */
@@ -14,6 +14,26 @@
   --color-app-texto: #f3f4f6; /* Texto principal claro sobre los fondos oscuros */
   --color-app-velo: rgb(0 0 0 / 0.45); /* Oscurece el fondo detrás de un panel abierto */
   --color-app-negro: #000000; /* Recuadro del reloj de Predicar en la tableta, para que resalten sus cifras */
+
+  /* Colores que antes se escribían crudos en los componentes (19-12-2026). El
+     tema claro (más abajo) cambia los valores; los componentes usan el nombre. */
+  --color-app-sobre-color: #323437; /* texto sobre un relleno de color (acento, neón…): oscuro en los dos temas */
+  --color-app-blanco: #ffffff;
+  --color-app-fondo-1: #111827; /* arriba del degradado de las pantallas de entrada */
+  --color-app-fondo-2: #1f2937; /* abajo del degradado y campos de esas pantallas */
+  --color-app-tarjeta: rgb(17 24 39 / 0.4); /* recuadro de las pantallas de entrada */
+  --color-app-tarjeta-borde: #374151;
+  --color-app-texto-suave: #d1d5db;
+  --color-app-tenue: #6b7280; /* texto más apagado que el secundario */
+  --color-app-gris-claro: #e5e7eb; /* sitio de una foto sin foto */
+  --color-app-realce: rgb(255 255 255 / 0.1); /* filo fino de un recuadro sobre el fondo */
+  --color-app-rejilla: rgb(255 255 255 / 0.06); /* cuadrícula fina del tapete */
+  --color-app-verde: #22c55e;
+  --color-app-verde-oscuro: #15803d;
+  --color-app-verde-whatsapp: #16a34a;
+  --color-app-rojo: #dc2626;
+  --color-app-rojo-oscuro: #b91c1c;
+  --color-app-crema: #fef9c3; /* marca del versículo elegido */
 
   /* Barra lateral del panel (solo computador) */
   --spacing-barra: 4rem; /* encogida: solo íconos */
@@ -34,7 +54,7 @@
   --shadow-cabina-canto: inset 0 -3px 0 var(--color-app-cabina-canto);
   --shadow-cabina-vivo: 0 0 0 1px var(--color-app-rojo-neon), 0 0 34px color-mix(in srgb, var(--color-app-rojo-neon) 35%, transparent);
   --shadow-cabina-proyectar: inset 0 -4px 0 rgb(0 0 0 / 0.35), 0 0 18px color-mix(in srgb, var(--color-app-success) 45%, transparent);
-  --shadow-cabina-dorado: inset 0 -4px 0 rgb(0 0 0 / 0.35), 0 0 18px color-mix(in srgb, var(--color-app-main) 45%, transparent); /* Imágenes y Video */
+  --shadow-cabina-dorado: inset 0 -4px 0 rgb(0 0 0 / 0.35), 0 0 18px color-mix(in srgb, var(--color-app-acento) 45%, transparent); /* Imágenes y Video */
 
   /* Alto de la lista de un tema de favoritos (Mensajes y Ticker): dentro se desplaza */
   --spacing-lista-favoritos: 55svh;
@@ -299,7 +319,7 @@ body {
 /* Fondo con un resplandor dorado detrás del símbolo */
 @utility fondo-entrada {
   background:
-    radial-gradient(60% 55% at 50% 22%, color-mix(in srgb, var(--color-app-main) 14%, transparent), transparent 70%),
+    radial-gradient(60% 55% at 50% 22%, color-mix(in srgb, var(--color-app-acento) 14%, transparent), transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--color-app-dark) 92%, white), var(--color-app-dark) 40%, color-mix(in srgb, var(--color-app-dark) 90%, black));
 }
 /* Resplandor redondo detrás del símbolo */
@@ -309,7 +329,7 @@ body {
 /* Haz de luz del proyector, como en el logo */
 @utility haz-proyector {
   clip-path: polygon(0 0, 100% 0, 52% 100%, 48% 100%);
-  background: linear-gradient(0deg, color-mix(in srgb, var(--color-app-haz) 85%, transparent), color-mix(in srgb, var(--color-app-main) 8%, transparent));
+  background: linear-gradient(0deg, color-mix(in srgb, var(--color-app-haz) 85%, transparent), color-mix(in srgb, var(--color-app-acento) 8%, transparent));
 }
 /* Marca de agua «haz del proyector» (registro y recuperar contraseña, 10 de
    noviembre de 2026, aprobada en https://claude.ai/artifact/XirrN72rgnKGVbisSdmQyU).
@@ -401,7 +421,7 @@ body {
     --marco: var(--color-app-error);
   }
   &[data-estado="ventana"] {
-    --marco: var(--color-app-main);
+    --marco: var(--color-app-acento);
   }
   &[data-estado="maximizada"] {
     --marco: var(--color-app-azul);
@@ -429,10 +449,10 @@ body {
 @utility tapete {
   background-color: var(--color-app-tapete);
   background-image:
-    linear-gradient(color-mix(in srgb, var(--color-app-main) 20%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--color-app-main) 20%, transparent) 1px, transparent 1px),
-    linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--color-app-acento) 20%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-app-acento) 20%, transparent) 1px, transparent 1px),
+    linear-gradient(var(--color-app-rejilla) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-app-rejilla) 1px, transparent 1px);
   background-size: 6.25rem 6.25rem, 6.25rem 6.25rem, 1.25rem 1.25rem, 1.25rem 1.25rem;
 }
 /* El fondo de cada ítem sobre el tapete (tonosPieza.js): el color nace suave
@@ -479,7 +499,7 @@ body {
     inset 0 1px 0 rgb(255 255 255 / 0.05);
 }
 .aviso-templo[data-estado="maximizada"] { --tono: var(--color-app-azul); }
-.aviso-templo[data-estado="ventana"] { --tono: var(--color-app-main); }
+.aviso-templo[data-estado="ventana"] { --tono: var(--color-app-acento); }
 .aviso-templo[data-estado="oculta"] { --tono: var(--color-app-error); }
 .aviso-templo[data-estado="apagada"] { --tono: var(--color-app-muted); }
 @utility tono {
@@ -525,21 +545,21 @@ body {
   }
 
   .scrollbar-custom::-webkit-scrollbar-thumb:hover {
-    background-color: theme(--color-app-main);
+    background-color: theme(--color-app-acento);
   }
 }
 
 .form-dark input:-webkit-autofill {
-  box-shadow: 0 0 0px 1000px #2c2e30 inset !important; /* gris oscuro */
-  -webkit-box-shadow: 0 0 0px 1000px #2c2e30 inset !important;
-  -webkit-text-fill-color: #9ca3af !important; /* texto claro */
+  box-shadow: 0 0 0px 1000px var(--color-app-light) inset !important;
+  -webkit-box-shadow: 0 0 0px 1000px var(--color-app-light) inset !important;
+  -webkit-text-fill-color: var(--color-app-muted) !important;
   transition: background-color 5000s ease-in-out 0s;
 }
 
 .form-dark2 input:-webkit-autofill {
-  box-shadow: 0 0 0px 1000px #11182766 inset !important; /* gris oscuro */
-  -webkit-box-shadow: 0 0 0px 1000px #11182766 inset !important;
-  -webkit-text-fill-color: #9ca3af !important; /* texto claro */
+  box-shadow: 0 0 0px 1000px var(--color-app-tarjeta) inset !important;
+  -webkit-box-shadow: 0 0 0px 1000px var(--color-app-tarjeta) inset !important;
+  -webkit-text-fill-color: var(--color-app-muted) !important;
   transition: background-color 5000s ease-in-out 0s;
 }
 
@@ -644,3 +664,55 @@ body {
   border-color: var(--color-app-cabina-borde);
 }
 
+/* ---------- Tema y acento del panel (19-12-2026) ----------
+   De fábrica: oscuro con dorado. Nada de esto se aplica sin sesión ni en la
+   pantalla del templo: lo decide `Tema/AplicarTema.jsx`, que pone `data-tema`
+   en <html> y, si la persona eligió otro, `--acento-elegido`.
+   Solo cambian los VALORES de las variables; los componentes no se enteran. */
+:root {
+  --color-app-acento: var(--acento-elegido, #f2be55);
+}
+:root[data-tema="claro"] {
+  color-scheme: light;
+  /* En claro, el acento se oscurece un poco para que se lea sobre fondo blanco. */
+  --color-app-acento: color-mix(in srgb, var(--acento-elegido, #f2be55) 78%, black);
+  --color-app-dark: #f2f3f5;
+  --color-app-light: #ffffff;
+  --color-app-muted: #5b6470;
+  --color-app-border: #d5d8dc;
+  --color-app-success: #16a34a;
+  --color-app-error: #dc2626;
+  --color-app-azul: #2563eb;
+  --color-app-texto: #1f2328;
+  --color-app-velo: rgb(0 0 0 / 0.35);
+  --shadow-barra: 12px 0 30px rgb(0 0 0 / 0.12);
+
+  --color-app-cabina: #e4e7ec;
+  --color-app-cabina-lado: #eceff3;
+  --color-app-cabina-panel: #f7f8fa;
+  --color-app-cabina-tecla: #ffffff;
+  --color-app-cabina-borde: #cdd3db;
+  --color-app-cabina-canto: #b9c0ca;
+
+  --color-app-violeta: #8b5cf6;
+  --color-app-agua: #14b8a6;
+  --color-app-rojo-neon: #f43f5e;
+  --color-app-plata: #94a3b8;
+  --color-app-naranja: #f97316;
+
+  --color-app-tapete: #e3ebe6;
+  --color-app-tapete-pieza: rgb(255 255 255 / 0.88);
+  --color-app-tapete-regla: #d3ddd8;
+  --color-app-pieza-base: #f1f5f2;
+  --color-app-aviso: #ffffff;
+  --color-app-escritorio: #dbe7f3;
+
+  --color-app-fondo-1: #f3f4f6;
+  --color-app-fondo-2: #e5e7eb;
+  --color-app-tarjeta: rgb(255 255 255 / 0.7);
+  --color-app-tarjeta-borde: #d1d5db;
+  --color-app-texto-suave: #4b5563;
+  --color-app-gris-claro: #d1d5db;
+  --color-app-realce: rgb(0 0 0 / 0.08);
+  --color-app-rejilla: rgb(0 0 0 / 0.06);
+}

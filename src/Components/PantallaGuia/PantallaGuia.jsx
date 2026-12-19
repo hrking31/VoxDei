@@ -19,8 +19,8 @@ export default function PantallaGuia({ refRanura }) {
   const { espejo, visibles, centro, noSeVe, pantallaTemplo, estilos, medidas, fondo, imagenFondo, oscuro } = useMiniPantalla();
 
   const capas = [
-    { clave: "titulo", nombre: "Título", activa: visibles.titulo, color: "text-app-accent" },
-    { clave: "texto", nombre: "Texto", activa: visibles.texto, color: "text-app-main" },
+    { clave: "titulo", nombre: "Título", activa: visibles.titulo, color: "text-app-coral" },
+    { clave: "texto", nombre: "Texto", activa: visibles.texto, color: "text-app-acento" },
     { clave: "ticker", nombre: "Ticker", activa: visibles.ticker, color: "text-app-success" },
   ];
 

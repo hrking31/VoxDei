@@ -37,7 +37,7 @@ export default function ViewResetPassword() {
   };
 
   return (
-    <div className="isolate min-h-svh flex flex-col bg-linear-to-b from-gray-900 to-gray-800">
+    <div className="isolate min-h-svh flex flex-col bg-linear-to-b from-app-fondo-1 to-app-fondo-2">
       <MarcaAguaHaz />
       <div className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
         <div className="w-full max-w-md space-y-4">
@@ -45,7 +45,7 @@ export default function ViewResetPassword() {
           <div className="text-center mb-6">
             {/* Sin logo arriba: VOXDEI va de marca de agua, detrás de todo
                 (MarcaAguaHaz; pedido del usuario, 10 de noviembre de 2026). */}
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-app-main tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-app-acento tracking-tight">
               Recuperar Contraseña
             </h1>
             <p className="text-app-muted text-base sm:text-lg mt-2">
@@ -53,7 +53,7 @@ export default function ViewResetPassword() {
             </p>
           </div>
 
-          <div className="w-full max-w-md bg-gray-900/40 backdrop-blur-sm border border-gray-700 shadow-xl p-6">
+          <div className="w-full max-w-md bg-app-tarjeta backdrop-blur-sm border border-app-tarjeta-borde shadow-xl p-6">
             <form
               onSubmit={handleReset}
               className="flex flex-col form-dark2 gap-4"
@@ -64,13 +64,13 @@ export default function ViewResetPassword() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="tu_correo@ejemplo.com"
-                  className="p-2.5 sm:p-3  bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-app-main w-full text-gray-300 no-autofill"
+                  className="p-2.5 sm:p-3  bg-app-fondo-2 border border-app-tarjeta-borde rounded-lg focus:outline-none focus:ring-2 focus:ring-app-acento w-full text-app-texto-suave no-autofill"
                 />
               </div>
 
               <button
                 type="submit"
-                className="flex items-center justify-center gap-2 bg-app-main text-white py-2.5 sm:py-3 rounded-lg font-semibold hover:bg-app-main/90 transition mt-4"
+                className="flex items-center justify-center gap-2 bg-app-acento text-app-blanco py-2.5 sm:py-3 rounded-lg font-semibold hover:bg-app-acento/90 transition mt-4"
               >
                 Enviar enlace de recuperación
               </button>
@@ -78,7 +78,7 @@ export default function ViewResetPassword() {
 
             <button
               onClick={() => navigate("/ViewLogin")}
-              className="text-app-main hover:underline mt-6 text-sm w-full text-center"
+              className="text-app-acento hover:underline mt-6 text-sm w-full text-center"
             >
               Volver al inicio de sesión
             </button>

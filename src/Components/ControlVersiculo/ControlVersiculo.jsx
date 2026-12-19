@@ -322,7 +322,7 @@ export default function ControlVersiculos() {
           const alAire = versiculoNumero === numero && versiculoTexto === texto;
           const estilo = [
             esElegido ? "relative z-10 drop-shadow-elegido" : alAire ? "" : "opacity-60 hover:opacity-100",
-            alAire ? "bg-yellow-100 shadow-md" : "",
+            alAire ? "bg-app-crema shadow-md" : "",
           ].join(" ");
 
           return (
@@ -345,7 +345,7 @@ export default function ControlVersiculos() {
               className={`versiculo-scroll flex cursor-pointer items-center rounded-lg px-2 py-2 transition-all duration-200 ${estilo}`}
             >
               <div className="flex min-w-0 flex-1">
-                <span className="mr-3 flex shrink-0 items-center justify-end text-right font-bold text-app-main">
+                <span className="mr-3 flex shrink-0 items-center justify-end text-right font-bold text-app-acento">
                   {numero}
                 </span>
 
@@ -427,7 +427,7 @@ export default function ControlVersiculos() {
           <button
             type="button"
             onClick={() => abrirModalConTipo("antiguo")}
-            className="w-full py-2 flex items-center justify-center text-center text-xs sm:text-sm md:text-base font-bold text-app-muted rounded inset-shadow-sm inset-shadow-app-muted hover:text-app-main hover:inset-shadow-app-main cursor-pointer"
+            className="w-full py-2 flex items-center justify-center text-center text-xs sm:text-sm md:text-base font-bold text-app-muted rounded inset-shadow-sm inset-shadow-app-muted hover:text-app-acento hover:inset-shadow-app-acento cursor-pointer"
           >
             Antiguo
           </button>
@@ -435,7 +435,7 @@ export default function ControlVersiculos() {
           <button
             type="button"
             onClick={() => abrirModalConTipo("nuevo")}
-            className="w-full py-2 flex items-center justify-center text-center text-xs sm:text-sm md:text-base font-bold text-app-muted rounded inset-shadow-sm inset-shadow-app-muted hover:text-app-main hover:inset-shadow-app-main cursor-pointer"
+            className="w-full py-2 flex items-center justify-center text-center text-xs sm:text-sm md:text-base font-bold text-app-muted rounded inset-shadow-sm inset-shadow-app-muted hover:text-app-acento hover:inset-shadow-app-acento cursor-pointer"
           >
             Nuevo
           </button>
@@ -476,8 +476,8 @@ export default function ControlVersiculos() {
                   }}
                   className={`xl:mb-1 inline-block px-2 py-1 rounded cursor-pointer transition-all duration-200 ${
                     isSelected
-                      ? "bg-app-border text-app-main font-semibold"
-                      : "text-app-muted bg-app-border hover:text-app-main"
+                      ? "bg-app-border text-app-acento font-semibold"
+                      : "text-app-muted bg-app-border hover:text-app-acento"
                   }`}
                 >
                   {libro.nombre} {capitulo}
@@ -513,7 +513,7 @@ export default function ControlVersiculos() {
               duration-200"
               >
                 {visibleTitulo ? (
-                  <BookmarkIcon className="w-8 h-8 text-app-accent" />
+                  <BookmarkIcon className="w-8 h-8 text-app-coral" />
                 ) : (
                   <BookmarkIcon className="w-8 h-8" />
                 )}
@@ -524,7 +524,7 @@ export default function ControlVersiculos() {
                 className="h-full font-semibold text-app-muted px-2 flex items-center justify-center transition-all duration-200"
               >
                 {visibleTexto ? (
-                  <ChatBubbleLeftRightIcon className="w-8 h-8 text-app-main" />
+                  <ChatBubbleLeftRightIcon className="w-8 h-8 text-app-acento" />
                 ) : (
                   <ChatBubbleLeftRightIcon className="w-8 h-8" />
                 )}
@@ -540,7 +540,7 @@ export default function ControlVersiculos() {
                 onClick={setAllVisible}
                 className="h-full font-semibold px-2 flex items-center justify-center transition-all duration-200"
               >
-                <TvIcon className="w-8 h-8 text-app-main" />
+                <TvIcon className="w-8 h-8 text-app-acento" />
               </button>
             </div>
   );
@@ -724,7 +724,7 @@ export default function ControlVersiculos() {
       {/* En el computador (con guía) no hay encabezado arriba: los botones y los
           libros van a la columna de la derecha (SelectorLibros). */}
       {!enGuia && (
-      <div className="grid grid-cols-12 w-full sticky border-b border-app-main bg-app-dark top-0 z-10 pt-3 pb-4">
+      <div className="grid grid-cols-12 w-full sticky border-b border-app-acento bg-app-dark top-0 z-10 pt-3 pb-4">
         <div className="col-span-12 -mt-3 mb-2 empty:hidden">
         </div>
         {/* Fila de capítulos */}
@@ -763,7 +763,7 @@ export default function ControlVersiculos() {
                   toggleVisibleTexto={toggleVisibleTexto}
                   toggleVisibleImagen={toggleVisibleImagen}
                   setAllVisible={setAllVisible}
-                  colorClass={"text-app-main"}
+                  colorClass={"text-app-acento"}
                 />
               )}
             </div>
@@ -785,7 +785,7 @@ export default function ControlVersiculos() {
           <div className="flex flex-colborder">
             <div className="sm:mt-6 flex justify-center">
               <div className="max-w-xl w-full px-4">
-                <strong className="block mb-4 text-lg sm:text-xl text-center text-app-main">
+                <strong className="block mb-4 text-lg sm:text-xl text-center text-app-acento">
                   {resultado.libro} {resultado.capitulo}
                 </strong>
 

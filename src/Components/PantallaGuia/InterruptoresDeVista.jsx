@@ -21,7 +21,7 @@ export default function InterruptoresDeVista({ sinPantalla, alCambiarPantalla, s
           aria-label={sinPantalla ? "Mostrar la pantalla" : "Ocultar la pantalla"}
           title={sinPantalla ? "Mostrar la pantalla del templo" : "Ocultar la pantalla del templo"}
           onClick={() => alCambiarPantalla(!sinPantalla)}
-          className={`grid h-10 w-10 place-items-center transition ${sinPantalla ? "text-app-main" : "text-app-muted"}`}
+          className={`grid h-10 w-10 place-items-center transition ${sinPantalla ? "text-app-acento" : "text-app-muted"}`}
         >
           <TvIcon className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -33,7 +33,7 @@ export default function InterruptoresDeVista({ sinPantalla, alCambiarPantalla, s
         aria-label={sinBotones ? "Mostrar los botones" : "Ocultar los botones"}
         title={sinBotones ? "Mostrar los botones de Título, Texto, Ticker y Ocultar" : "Ocultar los botones de Título, Texto, Ticker y Ocultar"}
         onClick={() => alCambiarBotones(!sinBotones)}
-        className={`grid h-10 w-10 place-items-center transition ${sinBotones ? "text-app-main" : "text-app-muted"}`}
+        className={`grid h-10 w-10 place-items-center transition ${sinBotones ? "text-app-acento" : "text-app-muted"}`}
       >
         {/* No los cuatro cuadritos (Squares2X2Icon): ese es el ícono de Inicio en el menú
             y se confundía con él (pedido del usuario). */}

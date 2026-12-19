@@ -51,7 +51,7 @@ export default function CampoClave({ className = "", ...props }) {
         onMouseDown={(e) => e.preventDefault()}
         aria-label="Mantén pulsado para ver la contraseña"
         title="Mantén pulsado para ver la contraseña"
-        className="shrink-0 flex items-center justify-center px-3 rounded-lg border border-app-border text-app-muted hover:text-app-main hover:border-app-main transition select-none touch-none"
+        className="shrink-0 flex items-center justify-center px-3 rounded-lg border border-app-border text-app-muted hover:text-app-acento hover:border-app-acento transition select-none touch-none"
       >
         <Icono className="w-5 h-5" />
       </button>

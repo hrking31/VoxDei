@@ -14,12 +14,12 @@ const BASE_BOTON = "flex h-11 min-w-0 flex-1 items-center justify-center gap-2 r
 const BASE_BOTON_COMPACTO = "flex h-9 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border text-xs font-bold transition";
 // Los colores de cada uno, iguales en todos los tamaños de pantalla.
 const COLOR_PRUEBAS = "border-app-azul bg-app-azul/10 text-app-azul hover:bg-app-azul/20";
-const COLOR_PREDICAR = "border-app-main bg-app-main/10 text-app-main hover:bg-app-main/20";
+const COLOR_PREDICAR = "border-app-acento bg-app-acento/10 text-app-acento hover:bg-app-acento/20";
 // Solo con el ícono (celular, 20-11-2026, pedido del usuario): sin recuadro, ni borde ni fondo; el color queda
 // en el ícono y, al tocar, se tiñe con un fondo suave del mismo color.
 const BASE_ICONO = "flex h-9 min-w-0 flex-1 items-center justify-center rounded-lg transition";
 const ICONO_PRUEBAS = "text-app-azul active:bg-app-azul/15";
-const ICONO_PREDICAR = "text-app-main active:bg-app-main/15";
+const ICONO_PREDICAR = "text-app-acento active:bg-app-acento/15";
 // En la barra de abajo de la tableta (20-11-2026, revisión de diseño): el mismo tamaño que todos los botones de ícono de
 // esa barra (56 × 44) y con su recuadro del color de cada uno, para que la barra sea uniforme.
 const ICONO_BARRA = "flex h-11 w-14 shrink-0 items-center justify-center rounded-xl border transition";

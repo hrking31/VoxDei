@@ -72,8 +72,8 @@ export default function Ayuda() {
 
   return (
     <div className="h-pantalla flex flex-col overflow-hidden bg-linear-to-b from-app-dark/50 to-app-light/50">
-      <div className="hidden lg:block shrink-0 border-b border-app-main bg-app-light px-2">
-        <h1 className="flex items-center gap-1 py-2 font-bold text-app-main">
+      <div className="hidden lg:block shrink-0 border-b border-app-acento bg-app-light px-2">
+        <h1 className="flex items-center gap-1 py-2 font-bold text-app-acento">
           <QuestionMarkCircleIcon className="h-5 w-5 shrink-0" />
           Ayuda
         </h1>
@@ -88,7 +88,7 @@ export default function Ayuda() {
             <ol className="flex flex-col gap-3">
               {PASOS.map((paso, i) => (
                 <li key={paso.titulo} className="flex gap-3 rounded-lg border border-app-border bg-app-light p-3">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-app-main font-bold text-app-dark">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-app-acento font-bold text-app-sobre-color">
                     {i + 1}
                   </span>
                   <div className="flex min-w-0 flex-col gap-2">
@@ -111,7 +111,7 @@ export default function Ayuda() {
 function QuienProyecta() {
   return (
     <section aria-labelledby="ayuda-quien" className="flex flex-col gap-2">
-      <h2 id="ayuda-quien" className="font-bold text-app-main">
+      <h2 id="ayuda-quien" className="font-bold text-app-acento">
         ¿Quién puede proyectar?
       </h2>
       <p className="text-sm text-app-muted">
@@ -126,7 +126,7 @@ function QuienProyecta() {
 function Consejos({ titulo, id, consejos, navigate }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h2 id={id} className="font-bold text-app-main">
+      <h2 id={id} className="font-bold text-app-acento">
         {titulo}
       </h2>
       <ul className="flex flex-col gap-2">
@@ -148,7 +148,7 @@ function BotonAccion({ onClick, children }) {
     <button
       type="button"
       onClick={onClick}
-      className="self-start rounded px-3 py-1.5 text-xs font-bold text-app-main inset-shadow-sm inset-shadow-app-main transition hover:bg-app-main hover:text-app-dark sm:text-sm"
+      className="self-start rounded px-3 py-1.5 text-xs font-bold text-app-acento inset-shadow-sm inset-shadow-app-acento transition hover:bg-app-acento hover:text-app-sobre-color sm:text-sm"
     >
       {children}
     </button>

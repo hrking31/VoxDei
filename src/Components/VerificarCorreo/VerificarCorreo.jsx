@@ -61,24 +61,24 @@ export default function VerificarCorreo() {
   };
 
   return (
-    <div className="min-h-svh flex flex-col bg-linear-to-b from-gray-900 to-gray-800">
+    <div className="min-h-svh flex flex-col bg-linear-to-b from-app-fondo-1 to-app-fondo-2">
       <div className="flex flex-1 items-center justify-center px-4">
-      <div className="w-full max-w-md bg-gray-900/40 border border-gray-700 shadow-xl p-6 text-center space-y-4">
-        <EnvelopeIcon className="w-12 h-12 text-app-main mx-auto" />
+      <div className="w-full max-w-md bg-app-tarjeta border border-app-tarjeta-borde shadow-xl p-6 text-center space-y-4">
+        <EnvelopeIcon className="w-12 h-12 text-app-acento mx-auto" />
 
-        <h1 className="text-2xl font-bold text-app-main">Verifica tu correo</h1>
+        <h1 className="text-2xl font-bold text-app-acento">Verifica tu correo</h1>
 
         {enviado ? (
           <p className="text-app-muted">
             Te enviamos un enlace a{" "}
-            <span className="text-gray-300 break-all">{user?.email}</span>.
+            <span className="text-app-texto-suave break-all">{user?.email}</span>.
             Ábrelo para activar {esDueno ? "tu iglesia" : "tu cuenta"} y después
             pulsa «Ya lo verifiqué». Si no lo ves, revisa la carpeta de spam.
           </p>
         ) : (
           <p className="text-app-muted">
             Para usar VOXDEI necesitas confirmar que el correo{" "}
-            <span className="text-gray-300 break-all">{user?.email}</span> es
+            <span className="text-app-texto-suave break-all">{user?.email}</span> es
             tuyo. Pulsa «Enviarme el enlace» y ábrelo desde tu correo. Si esa
             dirección no es la tuya, pide a tu pastor que te cree de nuevo.
           </p>
@@ -90,7 +90,7 @@ export default function VerificarCorreo() {
               <button
                 onClick={yaVerifique}
                 disabled={ocupado}
-                className="bg-app-main text-black py-2.5 rounded-lg font-semibold hover:bg-app-main/90 transition disabled:opacity-50"
+                className="bg-app-acento text-app-sobre-color py-2.5 rounded-lg font-semibold hover:bg-app-acento/90 transition disabled:opacity-50"
               >
                 Ya lo verifiqué
               </button>
@@ -98,7 +98,7 @@ export default function VerificarCorreo() {
               <button
                 onClick={reenviar}
                 disabled={ocupado}
-                className="py-2.5 rounded-lg font-semibold text-app-main border border-gray-700 hover:bg-gray-800 transition disabled:opacity-50"
+                className="py-2.5 rounded-lg font-semibold text-app-acento border border-app-tarjeta-borde hover:bg-app-fondo-2 transition disabled:opacity-50"
               >
                 Reenviar correo
               </button>
@@ -107,7 +107,7 @@ export default function VerificarCorreo() {
             <button
               onClick={reenviar}
               disabled={ocupado}
-              className="bg-app-main text-black py-2.5 rounded-lg font-semibold hover:bg-app-main/90 transition disabled:opacity-50"
+              className="bg-app-acento text-app-sobre-color py-2.5 rounded-lg font-semibold hover:bg-app-acento/90 transition disabled:opacity-50"
             >
               Enviarme el enlace
             </button>
@@ -115,7 +115,7 @@ export default function VerificarCorreo() {
 
           <button
             onClick={() => logout()}
-            className="py-2.5 rounded-lg font-semibold text-app-muted border border-gray-700 hover:bg-gray-800 transition"
+            className="py-2.5 rounded-lg font-semibold text-app-muted border border-app-tarjeta-borde hover:bg-app-fondo-2 transition"
           >
             Cerrar sesión
           </button>

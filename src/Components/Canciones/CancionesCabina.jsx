@@ -265,8 +265,8 @@ export default function CancionesCabina({ canciones, cargando, repertorio, fondo
         />
       ) : (
         <>
-          <label className="flex h-11 shrink-0 items-center gap-2 rounded-xl border-2 border-app-cabina-borde bg-app-cabina-tecla px-3 focus-within:border-app-main">
-            <MagnifyingGlassIcon className="h-5 w-5 shrink-0 text-app-main" aria-hidden="true" />
+          <label className="flex h-11 shrink-0 items-center gap-2 rounded-xl border-2 border-app-cabina-borde bg-app-cabina-tecla px-3 focus-within:border-app-acento">
+            <MagnifyingGlassIcon className="h-5 w-5 shrink-0 text-app-acento" aria-hidden="true" />
             <span className="sr-only">Buscar canción</span>
             <input
               value={busqueda}
@@ -338,7 +338,7 @@ export default function CancionesCabina({ canciones, cargando, repertorio, fondo
             <button
               type="button"
               onClick={() => navigate("/ViewCanciones")}
-              className="flex h-10 w-full cursor-pointer items-center justify-center gap-1 rounded-xl border border-app-border text-xs font-semibold text-app-muted transition hover:border-app-main hover:text-app-main"
+              className="flex h-10 w-full cursor-pointer items-center justify-center gap-1 rounded-xl border border-app-border text-xs font-semibold text-app-muted transition hover:border-app-acento hover:text-app-acento"
             >
               <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
               Volver al cancionero

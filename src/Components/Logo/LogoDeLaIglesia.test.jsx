@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
-import simboloSvg from "../../assets/voxdei-simbolo.svg";
+import simboloSvg from "../../assets/voxdei-simbolo-animado.svg";
 import LogoDeLaIglesia from "./LogoDeLaIglesia.jsx";
 import { montar } from "../Navegacion/pruebas.utils.jsx";
 
@@ -35,7 +35,7 @@ describe("LogoDeLaIglesia", () => {
   });
 
   it("la variante solo cambia el logo de respaldo", () => {
-    montar(<LogoDeLaIglesia variante="vertical" />, { auth: sesion, app: { iglesia: null } });
+    montar(<LogoDeLaIglesia variante="horizontal" />, { auth: sesion, app: { iglesia: null } });
     expect(screen.getByAltText("VOXDEI").getAttribute("src")).not.toBe(simboloSvg);
   });
 });

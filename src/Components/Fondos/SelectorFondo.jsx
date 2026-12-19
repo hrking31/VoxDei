@@ -50,7 +50,7 @@ export default function SelectorFondo({ noConYouTube = false }) {
           onChange={(e) => setArrastre(Number(e.target.value))}
           onPointerUp={(e) => oscurecer(Number(e.currentTarget.value))}
           onKeyUp={(e) => oscurecer(Number(e.currentTarget.value))}
-          className="w-full cursor-pointer accent-app-main"
+          className="w-full cursor-pointer accent-app-acento"
         />
       </label>
     </section>

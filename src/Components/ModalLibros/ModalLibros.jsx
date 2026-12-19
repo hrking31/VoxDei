@@ -32,7 +32,7 @@ export default function LibrosModal({ open, onClose, tipo, onLibro, libros = lib
         <div className="flex justify-between items-center mb-4 shrink-0">
           <h2
             id="titulo-libros"
-            className="text-2xl text-app-main font-bold truncate"
+            className="text-2xl text-app-acento font-bold truncate"
           >
             {tipo === "antiguo"
               ? "Libros Antiguo Testamento"
@@ -40,7 +40,7 @@ export default function LibrosModal({ open, onClose, tipo, onLibro, libros = lib
           </h2>
           <button
             onClick={onClose}
-            className="text-app-accent hover:text-app-error transition-colors"
+            className="text-app-coral hover:text-app-error transition-colors"
           >
             <XMarkIcon className="h-8 w-8" />
           </button>
@@ -51,7 +51,7 @@ export default function LibrosModal({ open, onClose, tipo, onLibro, libros = lib
           {TipoLibros.map((libro, index) => (
             <li
               key={index}
-              className="border-b py-2 cursor-pointer hover:bg-app-border hover:text-app-main rounded"
+              className="border-b py-2 cursor-pointer hover:bg-app-border hover:text-app-acento rounded"
               onClick={() => onLibro(libro)}
             >
               <span className="font-semibold">{libro.nombre}</span>

@@ -12,7 +12,7 @@ export default function FotoConCarga({ src }) {
         <span
           data-cargando
           aria-hidden="true"
-          className="absolute inset-0 bg-linear-to-br from-app-cabina-panel via-app-main/20 to-app-cabina-panel motion-safe:animate-brillo-carga"
+          className="absolute inset-0 bg-linear-to-br from-app-cabina-panel via-app-acento/20 to-app-cabina-panel motion-safe:animate-brillo-carga"
         />
       )}
       <img

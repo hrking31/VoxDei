@@ -117,7 +117,7 @@ export default function SelectorLibros({ libros, version, alElegirCapitulo, alEl
               setCapitulo(null);
             }}
             className={`flex-1 rounded-md px-3 ${grande ? "py-2" : "py-1"} text-sm font-semibold transition ${
-              !filtro && testamento === clave ? "bg-app-main text-app-dark" : "text-app-muted hover:text-app-main"
+              !filtro && testamento === clave ? "bg-app-acento text-app-sobre-color" : "text-app-muted hover:text-app-acento"
             }`}
           >
             {nombre}

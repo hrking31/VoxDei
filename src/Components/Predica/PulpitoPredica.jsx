@@ -25,7 +25,7 @@ import AyudaAvance from "../Avance/AyudaAvance.jsx";
 import { sentidoDeTecla } from "../Avance/teclasAvance.js";
 
 // El color de la barra de llenado de cada pantalla de puntos (20-11-2026).
-const COLOR_LLENADO = { bien: "bg-app-success", justo: "bg-app-main", error: "bg-app-error", "sin-medir": "bg-app-muted" };
+const COLOR_LLENADO = { bien: "bg-app-success", justo: "bg-app-acento", error: "bg-app-error", "sin-medir": "bg-app-muted" };
 
 // Lo que el púlpito escribe en el templo. En el modo de prueba (18-11-2026, pedido
 // del usuario) no se escribe nada: lo que se ve vive solo en este púlpito.
@@ -212,8 +212,8 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
   // Cada interruptor con el ícono y el color que tiene en las demás vistas
   // (ControlVersiculo, ModalVisibilidad): 12-11-2026, pedido del usuario.
   const visibles = [
-    { clave: "titulo", nombre: "Título", valor: visibleTitulo, poner: setVisibleTitulo, icono: BookmarkIcon, encendido: "border-app-accent bg-app-accent/10 text-app-accent" },
-    { clave: "texto", nombre: "Texto", valor: visibleTexto, poner: setVisibleTexto, icono: ChatBubbleLeftRightIcon, encendido: "border-app-main bg-app-main/10 text-app-main" },
+    { clave: "titulo", nombre: "Título", valor: visibleTitulo, poner: setVisibleTitulo, icono: BookmarkIcon, encendido: "border-app-coral bg-app-coral/10 text-app-coral" },
+    { clave: "texto", nombre: "Texto", valor: visibleTexto, poner: setVisibleTexto, icono: ChatBubbleLeftRightIcon, encendido: "border-app-acento bg-app-acento/10 text-app-acento" },
     { clave: "imagen", nombre: "Imagen", valor: visibleImagen, poner: (valor) => setVisibleImagen?.(valor), icono: PhotoIcon, encendido: "border-app-azul bg-app-azul/10 text-app-azul" },
     { clave: "ticker", nombre: "Anuncio", valor: visibleTicker, poner: setVisibleTicker, icono: TagIcon, encendido: "border-app-success bg-app-success/10 text-app-success" },
   ];
@@ -369,7 +369,7 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
   const colorFila = (estado) => {
     if (!celularLista) return null;
     return {
-      actual: "relative z-10 scale-105 border-app-main bg-app-light bg-linear-to-r from-app-main/15 to-app-main/15 text-base font-semibold text-app-texto ring-1 ring-app-main/40",
+      actual: "relative z-10 scale-105 border-app-acento bg-app-light bg-linear-to-r from-app-acento/15 to-app-acento/15 text-base font-semibold text-app-texto ring-1 ring-app-acento/40",
       pasado: "border-transparent text-sm text-app-border hover:bg-app-border/40",
       proximo: "border-app-success/70 text-sm text-app-texto hover:bg-app-border/40",
       futuro: "border-transparent text-sm text-app-muted hover:bg-app-border/40",
@@ -392,10 +392,10 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
           className={`flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
             celularLista
               ? colorFila(estadoPortada)
-              : `text-sm ${enPortada && !alVuelo ? "border-app-main bg-app-border/60 text-app-texto" : "border-transparent hover:bg-app-border/40"} ${actual >= 0 ? "text-app-border" : "text-app-muted"}`
+              : `text-sm ${enPortada && !alVuelo ? "border-app-acento bg-app-border/60 text-app-texto" : "border-transparent hover:bg-app-border/40"} ${actual >= 0 ? "text-app-border" : "text-app-muted"}`
           }`}
         >
-          <BookmarkIcon className="mt-0.5 h-4 w-4 shrink-0 text-app-accent" aria-hidden="true" />
+          <BookmarkIcon className="mt-0.5 h-4 w-4 shrink-0 text-app-coral" aria-hidden="true" />
           <span className="min-w-0 flex-1 wrap-anywhere">
             <span className="block text-diminuto font-semibold tracking-widest uppercase">Título de la prédica</span>
             <b className={celularLista ? "" : "text-app-texto"}>{predica.titulo}</b>
@@ -415,7 +415,7 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
             className={`flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
               celularLista
                 ? colorFila(estadoItem(i))
-                : `text-sm ${i === actual && !alVuelo ? "border-app-main bg-app-border/60 text-app-texto" : "border-transparent hover:bg-app-border/40"} ${i < actual ? "text-app-border" : "text-app-muted"}`
+                : `text-sm ${i === actual && !alVuelo ? "border-app-acento bg-app-border/60 text-app-texto" : "border-transparent hover:bg-app-border/40"} ${i < actual ? "text-app-border" : "text-app-muted"}`
             }`}
           >
             <span className="w-5 shrink-0 pt-0.5 text-xs font-semibold">{i + 1}</span>
@@ -424,7 +424,7 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
               {/* wrap-anywhere: una palabra muy larga se parte en vez de ensanchar la lista y sacar una barra horizontal */}
               <span className="min-w-0 flex-1 wrap-anywhere">
                 {nivelDe(pieza) > 0 && <span className={`inline-block ${nivelDe(pieza) === 2 ? "w-8" : "w-4"}`} aria-hidden="true" />}
-                {numeros[pieza.id] && <b className={`mr-1 ${celularLista ? "" : "text-app-main"}`}>{numeros[pieza.id]}</b>}
+                {numeros[pieza.id] && <b className={`mr-1 ${celularLista ? "" : "text-app-acento"}`}>{numeros[pieza.id]}</b>}
                 <span className={pieza.tipo === "titulo" && !celularLista ? "font-semibold text-app-texto" : ""}>{textoDePieza(pieza)}</span>
               </span>
             </span>
@@ -583,7 +583,7 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
                   aria-current={alAire ? "true" : undefined}
                   onClick={() => tocarPunto(punto)}
                   className={`flex min-w-0 flex-1 items-start gap-2 rounded-lg border px-2.5 py-2 text-left text-sm transition ${
-                    alAire ? "border-app-main bg-app-main/10 text-app-texto" : tocado ? "border-transparent text-app-muted" : "border-app-border text-app-texto hover:border-app-main"
+                    alAire ? "border-app-acento bg-app-acento/10 text-app-texto" : tocado ? "border-transparent text-app-muted" : "border-app-border text-app-texto hover:border-app-acento"
                   }`}
                 >
                   <span className="min-w-0 flex-1">
@@ -617,7 +617,7 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
                     aria-label="Unir con la pantalla anterior"
                     title="Unir con la anterior"
                     onClick={() => alCambiarCortes(cortes.filter((c) => c !== punto.id))}
-                    className="mt-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-app-main hover:bg-app-border/40"
+                    className="mt-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-app-acento hover:bg-app-border/40"
                   >
                     <LinkIcon className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -761,13 +761,13 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
   );
   const barraAvance = (
     <div aria-hidden="true" data-barra-avance className="h-1 overflow-hidden rounded-full bg-app-border">
-      <div className="h-full bg-app-main transition-all" style={{ width: `${piezas.length ? ((actual + 1) / piezas.length) * 100 : 0}%` }} />
+      <div className="h-full bg-app-acento transition-all" style={{ width: `${piezas.length ? ((actual + 1) / piezas.length) * 100 : 0}%` }} />
     </div>
   );
 
   // El aviso de que se está ensayando: no se manda nada al templo.
   const bannerPrueba = prueba && (
-    <p data-modo-prueba className="m-0 flex items-center justify-center gap-2 bg-app-main/15 px-3 py-1.5 text-center text-xs font-semibold text-app-main">
+    <p data-modo-prueba className="m-0 flex items-center justify-center gap-2 bg-app-acento/15 px-3 py-1.5 text-center text-xs font-semibold text-app-acento">
       <BeakerIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
       Modo de prueba
     </p>
@@ -825,7 +825,7 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
       { clave: "volver", nombre: "Volver a preparar", icono: ArrowLeftIcon, tono: "text-app-texto", alPulsar: onSalir, atributo: { "data-volver-preparar": true } },
       { clave: "versiculo", nombre: "Versículos", icono: BookOpenIcon, tono: "text-app-agua", alPulsar: () => setHoja("versiculo"), atributo: { "data-pestana": "versiculo" } },
       // En lugar del triángulo, la palabra «Puntos» (14-11-2026, pedido del usuario).
-      { clave: "resumen", nombre: "Puntos", icono: null, tono: "text-app-main text-sm font-semibold", alPulsar: abrirResumen, atributo: { "data-pestana": "resumen", title: "Resumen de puntos" } },
+      { clave: "resumen", nombre: "Puntos", icono: null, tono: "text-app-acento text-sm font-semibold", alPulsar: abrirResumen, atributo: { "data-pestana": "resumen", title: "Resumen de puntos" } },
       // En Pruebas no hay botón de versículos (20-11-2026, pedido del usuario).
     ].filter((h) => !(prueba && h.clave === "versiculo"));
     // Los interruptores de vista van en la barra de abajo, entre «Volver a preparar» y «Versículos»
@@ -837,7 +837,7 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
         clave: "pantalla",
         nombre: sinPantalla ? "Mostrar la pantalla" : "Ocultar la pantalla",
         icono: TvIcon,
-        tono: sinPantalla ? "text-app-main" : "text-app-muted",
+        tono: sinPantalla ? "text-app-acento" : "text-app-muted",
         alPulsar: () => setSinPantalla(!sinPantalla),
         atributo: { "data-alternar-pantalla": true, "aria-pressed": sinPantalla, title: sinPantalla ? "Mostrar la pantalla del templo" : "Ocultar la pantalla del templo" },
       },
@@ -845,7 +845,7 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
         clave: "botones",
         nombre: sinBotones ? "Mostrar los botones" : "Ocultar los botones",
         icono: AdjustmentsHorizontalIcon,
-        tono: sinBotones ? "text-app-main" : "text-app-muted",
+        tono: sinBotones ? "text-app-acento" : "text-app-muted",
         alPulsar: () => setSinBotones(!sinBotones),
         atributo: { "data-alternar-botones": true, "aria-pressed": sinBotones, title: sinBotones ? "Mostrar los botones de Título, Texto, Anuncio y Ocultar" : "Ocultar los botones de Título, Texto, Anuncio y Ocultar" },
       },
@@ -1008,7 +1008,7 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
                 {!prueba && puntosEnDialogo && (
                   // En un recuadro negro y con las cifras doradas, para que resalten
                   <span data-reloj className="flex items-center rounded-lg border border-app-border bg-app-negro px-3 py-1.5">
-                    <RelojSegmentos tiempo={reloj} className="h-6! text-app-main!" />
+                    <RelojSegmentos tiempo={reloj} className="h-6! text-app-acento!" />
                   </span>
                 )}
               </div>
@@ -1045,7 +1045,7 @@ export default function PulpitoPredica({ predica, compacto = false, formato: for
                       return undefined;
                     }}
                     className={`flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border text-xs font-semibold transition ${miniAcostada ? "w-10" : "min-w-0 px-4"} ${
-                      panelPuntos ? "border-app-main bg-app-main/15 text-app-main" : "border-app-border bg-app-aviso text-app-texto hover:border-app-main hover:text-app-main"
+                      panelPuntos ? "border-app-acento bg-app-acento/15 text-app-acento" : "border-app-border bg-app-aviso text-app-texto hover:border-app-acento hover:text-app-acento"
                     }`}
                   >
                     <NumberedListIcon className="h-4 w-4 shrink-0" aria-hidden="true" />

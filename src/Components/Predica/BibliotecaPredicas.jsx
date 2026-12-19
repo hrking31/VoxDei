@@ -128,7 +128,7 @@ export default function BibliotecaPredicas({ predicas, abiertaId, onAbrir, onNue
       {agruparPorMes(lista, hoy).map((mes) => (
         <section key={mes.clave} data-mes={mes.clave} aria-label={mes.nombre}>
           {/* El mes en dorado (12-11-2026, pedido del usuario). */}
-          <h4 className="pt-2 pb-1 pl-9 text-xs font-bold tracking-wide text-app-main uppercase">{mes.nombre}</h4>
+          <h4 className="pt-2 pb-1 pl-9 text-xs font-bold tracking-wide text-app-acento uppercase">{mes.nombre}</h4>
           <ul className="flex flex-col gap-0.5">{mes.predicas.map(fila)}</ul>
         </section>
       ))}
@@ -147,7 +147,7 @@ export default function BibliotecaPredicas({ predicas, abiertaId, onAbrir, onNue
             type="button"
             data-nueva-predica
             onClick={() => onNueva()}
-            className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-app-main px-4 text-sm font-bold text-app-dark"
+            className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-app-acento px-4 text-sm font-bold text-app-sobre-color"
           >
             <PlusIcon className="h-4 w-4" aria-hidden="true" />
             Nueva
@@ -157,7 +157,7 @@ export default function BibliotecaPredicas({ predicas, abiertaId, onAbrir, onNue
 
       {/* Un poco más alto en el celular (`compacta`), pedido del usuario
           (13-11-2026); en tableta y computador sigue en h-10. */}
-      <label className={`flex items-center gap-2 rounded-xl border border-app-border bg-app-aviso px-3 text-app-muted focus-within:border-app-main ${compacta ? "h-12" : "h-10"}`}>
+      <label className={`flex items-center gap-2 rounded-xl border border-app-border bg-app-aviso px-3 text-app-muted focus-within:border-app-acento ${compacta ? "h-12" : "h-10"}`}>
         <MagnifyingGlassIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="sr-only">Buscar prédica</span>
         <input
@@ -258,7 +258,7 @@ export default function BibliotecaPredicas({ predicas, abiertaId, onAbrir, onNue
                     <button
                       type="button"
                       onClick={() => onAbrir(p.id, "predicar")}
-                      className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-app-main text-sm font-bold text-app-dark"
+                      className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-app-acento text-sm font-bold text-app-sobre-color"
                     >
                       <PlayIcon className="h-3.5 w-3.5" aria-hidden="true" />
                       Predicar
@@ -272,7 +272,7 @@ export default function BibliotecaPredicas({ predicas, abiertaId, onAbrir, onNue
                 <button
                   type="button"
                   onClick={() => onNueva(marcada)}
-                  className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-app-main text-sm font-bold text-app-dark"
+                  className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-app-acento text-sm font-bold text-app-sobre-color"
                 >
                   <PlusIcon className="h-4 w-4" aria-hidden="true" />
                   Crear para este día

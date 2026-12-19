@@ -17,7 +17,7 @@ export default function TarjetasListas({ titulo, listas, primeros, vacio, alToca
           const cuantos = lista.elementos?.length ?? 0;
 
           return (
-            <li key={lista.id} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-app-main/50 bg-app-cabina-panel p-2">
+            <li key={lista.id} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-app-acento/50 bg-app-cabina-panel p-2">
               <button
                 type="button"
                 onClick={() => alTocar(lista)}
@@ -28,9 +28,9 @@ export default function TarjetasListas({ titulo, listas, primeros, vacio, alToca
                   {portada?.miniatura || portada?.url ? (
                     <img src={portada.miniatura || portada.url} alt="" loading="lazy" className="h-full w-full object-cover" />
                   ) : (
-                    portada && <MusicalNoteIcon className="m-auto h-full w-10 text-app-main" aria-hidden="true" />
+                    portada && <MusicalNoteIcon className="m-auto h-full w-10 text-app-acento" aria-hidden="true" />
                   )}
-                  <span className="absolute left-1.5 top-1.5 rounded-full bg-app-main px-2 py-0.5 text-xs font-bold text-app-cabina">
+                  <span className="absolute left-1.5 top-1.5 rounded-full bg-app-acento px-2 py-0.5 text-xs font-bold text-app-cabina">
                     {carrusel ? "Carrusel" : "Servicio"}
                   </span>
                 </span>
@@ -41,7 +41,7 @@ export default function TarjetasListas({ titulo, listas, primeros, vacio, alToca
                 </span>
               </button>
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => alEditar(lista)} aria-label={`Editar ${lista.nombre}`} title="Editar" className={`${ICONO} text-app-muted hover:text-app-main`}>
+                <button type="button" onClick={() => alEditar(lista)} aria-label={`Editar ${lista.nombre}`} title="Editar" className={`${ICONO} text-app-muted hover:text-app-acento`}>
                   <PencilSquareIcon className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <button type="button" onClick={() => alEliminar(lista)} aria-label={`Eliminar ${lista.nombre}`} title="Eliminar" className={`${ICONO} text-app-error`}>

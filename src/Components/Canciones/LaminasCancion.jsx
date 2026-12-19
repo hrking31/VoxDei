@@ -35,10 +35,10 @@ export default function LaminasCancion({ cancion, indiceActual, alProyectar, con
           key={indice}
           onClick={() => alProyectar(indice)}
           className={`w-full text-center p-3 md:p-5 rounded-lg border-2 transition-colors whitespace-pre-wrap ${
-            indiceActual === indice ? "border-app-success bg-app-success/10" : "border-app-border hover:border-app-main"
+            indiceActual === indice ? "border-app-success bg-app-success/10" : "border-app-border hover:border-app-acento"
           }`}
         >
-          <span className="block text-xs font-bold text-app-main mb-1">
+          <span className="block text-xs font-bold text-app-acento mb-1">
             Lámina {indice + 1}
             {indiceActual === indice && " · en pantalla"}
           </span>

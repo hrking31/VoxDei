@@ -200,7 +200,7 @@ export default function ViewRegister() {
 
   return (
     // `isolate`: sin él, la marca de agua quedaría detrás del fondo.
-    <div className="isolate min-h-svh flex flex-col bg-linear-to-b from-gray-900 to-gray-800 overflow-hidden">
+    <div className="isolate min-h-svh flex flex-col bg-linear-to-b from-app-fondo-1 to-app-fondo-2 overflow-hidden">
       {/* VOXDEI va de marca de agua, detrás de todo: la vista es la publicada
           el 26 de octubre de 2026 más esto y la foto opcional (pedido del
           usuario, 11 de noviembre de 2026). */}
@@ -209,7 +209,7 @@ export default function ViewRegister() {
         <div className="w-full max-w-md space-y-4">
           {/* Encabezado */}
           <div className="text-center mb-4">
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-app-main drop-shadow-md">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-app-acento drop-shadow-md">
               Registrar Iglesia
             </h1>
             <p className="text-app-muted text-base sm:text-lg mt-2">
@@ -218,7 +218,7 @@ export default function ViewRegister() {
           </div>
 
           {/* Formulario */}
-          <div className="w-full max-w-md bg-gray-900/40 backdrop-blur-sm border border-gray-700 shadow-xl p-3 sm:p-5">
+          <div className="w-full max-w-md bg-app-tarjeta backdrop-blur-sm border border-app-tarjeta-borde shadow-xl p-3 sm:p-5">
             <form
               onSubmit={handleCreate}
               className="flex flex-col form-dark2 gap-3 sm:gap-4"
@@ -226,7 +226,7 @@ export default function ViewRegister() {
               {/* Foto de perfil */}
               <div className="flex flex-col items-center gap-2 sm:gap-4">
                 {!preview && (
-                  <label className="text-white">Tu foto de perfil</label>
+                  <label className="text-app-blanco">Tu foto de perfil</label>
                 )}
 
                 <input
@@ -245,8 +245,8 @@ export default function ViewRegister() {
                       alt="preview"
                     />
                   ) : (
-                    <div className="w-14 h-14 sm:w-24 sm:h-24 rounded-full bg-gray-200 flex items-center justify-center">
-                      <UserIcon className="w-10 h-10 sm:w-14 sm:h-14 text-gray-500" />
+                    <div className="w-14 h-14 sm:w-24 sm:h-24 rounded-full bg-app-gris-claro flex items-center justify-center">
+                      <UserIcon className="w-10 h-10 sm:w-14 sm:h-14 text-app-tenue" />
                     </div>
                   )}
                 </label>
@@ -259,7 +259,7 @@ export default function ViewRegister() {
                 placeholder="Nombre de la iglesia"
                 value={form.churchName}
                 onChange={handleChange}
-                className="p-2 sm:p-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-300 focus:outline-none focus:ring-2 focus:ring-app-main"
+                className="p-2 sm:p-3 bg-app-fondo-2 border border-app-tarjeta-borde rounded-lg text-app-texto-suave focus:outline-none focus:ring-2 focus:ring-app-acento"
               />
 
               {/* Nombre usuario */}
@@ -269,7 +269,7 @@ export default function ViewRegister() {
                 placeholder="Nombre completo"
                 value={form.name}
                 onChange={handleChange}
-                className="p-2 sm:p-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-300 focus:outline-none focus:ring-2 focus:ring-app-main"
+                className="p-2 sm:p-3 bg-app-fondo-2 border border-app-tarjeta-borde rounded-lg text-app-texto-suave focus:outline-none focus:ring-2 focus:ring-app-acento"
               />
 
               {/* Género */}
@@ -277,17 +277,17 @@ export default function ViewRegister() {
                 <button
                   type="button"
                   onClick={() => toggleDropdown("gender")}
-                  className="w-full p-2 sm:p-3 bg-gray-800 border border-gray-700 rounded-lg text-left text-gray-400 focus:ring-2 focus:ring-app-main"
+                  className="w-full p-2 sm:p-3 bg-app-fondo-2 border border-app-tarjeta-borde rounded-lg text-left text-app-muted focus:ring-2 focus:ring-app-acento"
                 >
                   {form.gender || "Selecciona un género"}
                 </button>
 
                 {openDropdown === "gender" && (
-                  <ul className="absolute left-0 right-0 bg-gray-800 border border-gray-700 rounded-lg mt-1 shadow-lg z-20">
+                  <ul className="absolute left-0 right-0 bg-app-fondo-2 border border-app-tarjeta-borde rounded-lg mt-1 shadow-lg z-20">
                     {genderOptions.map((g) => (
                       <li
                         key={g}
-                        className="px-4 py-2 text-gray-300 hover:bg-app-main hover:text-black cursor-pointer"
+                        className="px-4 py-2 text-app-texto-suave hover:bg-app-acento hover:text-app-sobre-color cursor-pointer"
                         onClick={() => {
                           setForm((prev) => ({ ...prev, gender: g }));
                           setOpenDropdown(null);
@@ -307,7 +307,7 @@ export default function ViewRegister() {
                 placeholder="Correo electrónico"
                 value={form.email}
                 onChange={handleChange}
-                className="p-2 sm:p-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-300 focus:outline-none focus:ring-2 focus:ring-app-main"
+                className="p-2 sm:p-3 bg-app-fondo-2 border border-app-tarjeta-borde rounded-lg text-app-texto-suave focus:outline-none focus:ring-2 focus:ring-app-acento"
               />
 
               {/* Password */}
@@ -317,7 +317,7 @@ export default function ViewRegister() {
                 placeholder="Contraseña"
                 value={form.password}
                 onChange={handleChange}
-                className="p-2 sm:p-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-300 focus:outline-none focus:ring-2 focus:ring-app-main"
+                className="p-2 sm:p-3 bg-app-fondo-2 border border-app-tarjeta-borde rounded-lg text-app-texto-suave focus:outline-none focus:ring-2 focus:ring-app-acento"
               />
               <RequisitosClave clave={form.password} />
 
@@ -325,7 +325,7 @@ export default function ViewRegister() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex items-center justify-center gap-2 bg-app-main text-white py-2.5 sm:py-3 rounded-lg font-semibold hover:bg-app-main/90 transition"
+                className="flex items-center justify-center gap-2 bg-app-acento text-app-blanco py-2.5 sm:py-3 rounded-lg font-semibold hover:bg-app-acento/90 transition"
               >
                 <UserPlusIcon className="w-5 h-5" />
                 {loading ? "Creando..." : "Crear iglesia"}
@@ -334,12 +334,12 @@ export default function ViewRegister() {
 
           </div>
           {/* Enlace de inicio */}
-          <div className="w-full max-w-md bg-gray-900/40 backdrop-blur-sm border border-gray-700 shadow-xl p-6 sm:p-8 text-center">
+          <div className="w-full max-w-md bg-app-tarjeta backdrop-blur-sm border border-app-tarjeta-borde shadow-xl p-6 sm:p-8 text-center">
             <p className="text-sm text-app-muted">
               ¿Tienes una cuenta?{" "}
               <button
                 onClick={() => navigate("/ViewLogin")}
-                className="text-app-main font-semibold hover:underline"
+                className="text-app-acento font-semibold hover:underline"
               >
                 Inicia sesión
               </button>

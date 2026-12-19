@@ -18,7 +18,7 @@ export default function BotonesAvance({ alAnterior, alSiguiente, sinAnterior, si
         type="button"
         onClick={alSiguiente}
         disabled={sinSiguiente}
-        className={`flex flex-1 items-center justify-center gap-3 rounded-2xl bg-app-main font-bold text-app-dark shadow-lg disabled:opacity-40 ${alto.siguiente}`}
+        className={`flex flex-1 items-center justify-center gap-3 rounded-2xl bg-app-acento font-bold text-app-sobre-color shadow-lg disabled:opacity-40 ${alto.siguiente}`}
       >
         {empezar ? "Empezar" : "Siguiente"}
         <ChevronRightIcon className="h-6 w-6" aria-hidden="true" />

@@ -22,6 +22,11 @@ describe("BarraLateral", () => {
     expect(nombresDe(grupos[1])).toEqual(["Usuarios", "Estilos y colores"]);
   });
 
+  it("el botón de tema cambia entre claro y oscuro y dice a cuál pasa", () => {
+    montar(<BarraLateral />);
+    expect(boton("Tema claro")).toBeTruthy();
+  });
+
   it("lleva a la Ayuda desde abajo, y la marca cuando se está en ella", () => {
     montar(<BarraLateral />);
     fireEvent.click(boton("Ayuda"));

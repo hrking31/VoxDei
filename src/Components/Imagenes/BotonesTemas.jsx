@@ -14,7 +14,7 @@ export function BotonesTemas({ activo, alElegir, children }) {
           aria-pressed={activo === tema.id}
           onClick={() => alElegir(tema.id)}
           className={`flex cursor-pointer items-center gap-2 rounded border px-3 py-2 text-sm font-bold ${
-            activo === tema.id ? "border-app-main bg-app-main/20 text-app-texto" : "border-app-border text-app-muted hover:border-app-main hover:text-app-main"
+            activo === tema.id ? "border-app-acento bg-app-acento/20 text-app-texto" : "border-app-border text-app-muted hover:border-app-acento hover:text-app-acento"
           }`}
         >
           <span aria-hidden="true">{tema.icono}</span>
@@ -28,7 +28,7 @@ export function BotonesTemas({ activo, alElegir, children }) {
 
 export function VerMas({ texto, onClick }) {
   return (
-    <button type="button" onClick={onClick} className={`${tecla(false)} self-center border-app-main px-6 text-app-main`}>
+    <button type="button" onClick={onClick} className={`${tecla(false)} self-center border-app-acento px-6 text-app-acento`}>
       {texto}
       <ChevronDownIcon className="h-4 w-4" aria-hidden="true" />
     </button>
@@ -43,7 +43,7 @@ export function CreditoPixabay({ de = "Imágenes" }) {
       <span aria-hidden="true" className="h-px flex-1 bg-app-cabina-borde" />
       <span>
         {de} de{" "}
-        <a href="https://pixabay.com" target="_blank" rel="noreferrer" className="font-bold text-app-main hover:underline">
+        <a href="https://pixabay.com" target="_blank" rel="noreferrer" className="font-bold text-app-acento hover:underline">
           Pixabay
         </a>
       </span>

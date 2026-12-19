@@ -19,7 +19,7 @@ export default function GaleriaCanciones({ canciones, primeros, vacio, marcadas,
         {canciones.map((cancion) => {
           const orden = armando ? marcadas.indexOf(cancion.id) + 1 : 0;
           const favorita = favoritas.includes(cancion.id);
-          const borde = orden ? (paraEliminar ? "border-app-error" : "border-app-main") : "border-app-cabina-borde hover:border-app-main";
+          const borde = orden ? (paraEliminar ? "border-app-error" : "border-app-acento") : "border-app-cabina-borde hover:border-app-acento";
 
           return (
             <li key={cancion.id} className="relative min-w-0">
@@ -43,7 +43,7 @@ export default function GaleriaCanciones({ canciones, primeros, vacio, marcadas,
                     aria-label={`${favorita ? "Quitar de favoritas" : "Hacer favorita"}: ${cancion.titulo}`}
                     aria-pressed={favorita}
                     title={favorita ? "Quitar de favoritas" : "Hacer favorita"}
-                    className={`${ICONO} right-1.5 top-1.5 ${favorita ? "text-app-main" : "text-app-muted hover:text-app-main"}`}
+                    className={`${ICONO} right-1.5 top-1.5 ${favorita ? "text-app-acento" : "text-app-muted hover:text-app-acento"}`}
                   >
                     <StarIcon className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -54,7 +54,7 @@ export default function GaleriaCanciones({ canciones, primeros, vacio, marcadas,
                 <span
                   data-orden
                   className={`pointer-events-none absolute inset-0 m-auto flex h-12 w-12 items-center justify-center rounded-full text-xl font-bold text-app-cabina ${
-                    paraEliminar ? "bg-app-error" : "bg-app-main"
+                    paraEliminar ? "bg-app-error" : "bg-app-acento"
                   }`}
                 >
                   {orden}

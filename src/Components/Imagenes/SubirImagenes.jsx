@@ -5,7 +5,7 @@ import { REJILLA, tecla } from "./estilosCabina.js";
 // Un <label> con forma de tecla que abre el selector de archivos.
 function Elegir({ texto, alElegir, ocupado, principal = false, ...entrada }) {
   return (
-    <label className={`${tecla(principal)} focus-within:ring-2 focus-within:ring-app-main ${ocupado ? "pointer-events-none opacity-50" : ""}`}>
+    <label className={`${tecla(principal)} focus-within:ring-2 focus-within:ring-app-acento ${ocupado ? "pointer-events-none opacity-50" : ""}`}>
       {texto}
       <input
         type="file"
@@ -48,9 +48,9 @@ export default function SubirImagenes({ elegidas, alElegir, ocupado, enComputado
         }}
         className={`flex items-center justify-center gap-4 rounded-3xl border-2 border-dashed text-center ${
           hay ? "flex-row flex-wrap p-3" : "min-h-64 flex-col p-6"
-        } ${encima ? "border-app-main bg-app-main/10" : "border-app-main/50 bg-app-cabina-lado"}`}
+        } ${encima ? "border-app-acento bg-app-acento/10" : "border-app-acento/50 bg-app-cabina-lado"}`}
       >
-        <ArrowUpTrayIcon className={`text-app-main ${hay ? "h-6 w-6" : "h-12 w-12"}`} aria-hidden="true" />
+        <ArrowUpTrayIcon className={`text-app-acento ${hay ? "h-6 w-6" : "h-12 w-12"}`} aria-hidden="true" />
         <h2 className={`m-0 font-bold ${hay ? "text-sm" : "text-lg"}`}>{titulo}</h2>
         <div className="flex flex-wrap justify-center gap-3">
           <Elegir texto={enComputador ? "Elegir fotos" : "Elegir de mi galería"} alElegir={alElegir} ocupado={ocupado} multiple principal={!hay} />
@@ -65,10 +65,10 @@ export default function SubirImagenes({ elegidas, alElegir, ocupado, enComputado
       {hay && (
         <ul className={REJILLA}>
           {elegidas.map((foto, i) => (
-            <li key={foto.id} className="relative aspect-video min-w-0 overflow-hidden rounded-xl border-2 border-app-main bg-app-negro">
+            <li key={foto.id} className="relative aspect-video min-w-0 overflow-hidden rounded-xl border-2 border-app-acento bg-app-negro">
               <img src={foto.url} alt={foto.archivo.name} title={foto.archivo.name} className="h-full w-full object-cover" />
               {/* El mismo número que lleva en la barra izquierda */}
-              <span data-orden className="absolute inset-0 m-auto flex h-12 w-12 items-center justify-center rounded-full bg-app-main text-xl font-bold text-app-cabina">
+              <span data-orden className="absolute inset-0 m-auto flex h-12 w-12 items-center justify-center rounded-full bg-app-acento text-xl font-bold text-app-cabina">
                 {i + 1}
               </span>
             </li>

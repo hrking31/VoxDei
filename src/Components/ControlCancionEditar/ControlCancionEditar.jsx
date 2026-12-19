@@ -29,9 +29,9 @@ export default function ControlCancionEditar() {
   return (
     <div className="h-pantalla flex flex-col overflow-hidden bg-linear-to-b from-app-dark/50 to-app-light/50">
       {/* ENCABEZADO, con los botones de guardar y volver */}
-      <div className="shrink-0 border-b border-app-main bg-app-light px-2">
+      <div className="shrink-0 border-b border-app-acento bg-app-light px-2">
         <div className="flex items-center justify-between gap-2 py-1">
-          <h1 className="font-bold text-app-main flex items-center gap-1 truncate">
+          <h1 className="font-bold text-app-acento flex items-center gap-1 truncate">
             <MusicalNoteIcon className="w-5 h-5 shrink-0" />
             <span className="truncate">
               {editando ? "Editar canción" : "Nueva canción"}
@@ -45,7 +45,7 @@ export default function ControlCancionEditar() {
               className={`w-20 h-8 text-xs sm:text-sm font-bold rounded ${
                 guardando
                   ? "bg-app-border text-app-muted cursor-not-allowed"
-                  : "bg-green-500 text-white"
+                  : "bg-app-verde text-app-blanco"
               }`}
             >
               Guardar
@@ -54,7 +54,7 @@ export default function ControlCancionEditar() {
             {/* Vuelve al catálogo sin guardar: hace de cancelar */}
             <button
               onClick={volver}
-              className="w-20 h-8 text-xs sm:text-sm font-bold text-app-muted rounded inset-shadow-sm inset-shadow-app-muted hover:text-app-main"
+              className="w-20 h-8 text-xs sm:text-sm font-bold text-app-muted rounded inset-shadow-sm inset-shadow-app-muted hover:text-app-acento"
             >
               Canciones
             </button>

@@ -31,7 +31,7 @@ export default function PanelEscribir({ editor, alCancelar }) {
       <ol aria-label="Cómo quedará la canción" className="m-0 flex list-none flex-col gap-2 p-0">
         {laminas.map((texto, i) => (
           <li key={i} className="flex items-center gap-2">
-            <span className="w-5 shrink-0 text-center text-sm font-bold text-app-main">{i + 1}</span>
+            <span className="w-5 shrink-0 text-center text-sm font-bold text-app-acento">{i + 1}</span>
             <div className="min-w-0 flex-1 overflow-hidden rounded-lg border-2 border-app-cabina-borde">
               <MiniaturaPantalla texto={texto} medidas={medidas} estilos={estilos} />
             </div>

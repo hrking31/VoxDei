@@ -5,11 +5,11 @@ const BASE =
 export const tecla = (elegida) =>
   `${BASE} shadow-cabina-canto ${
     elegida
-      ? "border-app-main bg-app-main text-app-cabina"
-      : "border-app-cabina-borde bg-app-cabina-tecla text-app-texto hover:border-app-main"
+      ? "border-app-acento bg-app-acento text-app-cabina"
+      : "border-app-cabina-borde bg-app-cabina-tecla text-app-texto hover:border-app-acento"
   }`;
 
-export const TECLA_PROYECTAR = `${BASE} border-app-main bg-app-main text-app-cabina shadow-cabina-dorado`;
+export const TECLA_PROYECTAR = `${BASE} border-app-acento bg-app-acento text-app-cabina shadow-cabina-dorado`;
 
 export const SEGUNDOS_PASE = [3, 5, 10];
 

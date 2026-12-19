@@ -206,7 +206,7 @@ export default function ControlCancionProyectar() {
     const centro = cancion ? (
       <div className="flex h-pantalla flex-col overflow-hidden">
         <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-4">
-          <h2 className="m-0 flex min-w-0 items-center gap-1 text-lg font-bold text-app-main">
+          <h2 className="m-0 flex min-w-0 items-center gap-1 text-lg font-bold text-app-acento">
             <MusicalNoteIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span className="truncate">{cancion.titulo}</span>
           </h2>
@@ -225,11 +225,11 @@ export default function ControlCancionProyectar() {
   return (
     <div className="min-h-pantalla bg-linear-to-b from-app-dark/50 to-app-light/50">
       {/* ENCABEZADO */}
-      <div className="sticky top-0 border-b border-app-main bg-app-light z-10 px-2">
+      <div className="sticky top-0 border-b border-app-acento bg-app-light z-10 px-2">
         <div className="-mx-2">
         </div>
         <div className="flex items-center justify-between gap-2 py-1">
-          <h1 className="font-bold text-app-main flex items-center gap-1 truncate">
+          <h1 className="font-bold text-app-acento flex items-center gap-1 truncate">
             <MusicalNoteIcon className="w-5 h-5 shrink-0" />
             <span className="truncate">{cancion.titulo}</span>
           </h1>
@@ -242,7 +242,7 @@ export default function ControlCancionProyectar() {
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => navigate("/ViewCanciones")}
-              className="w-20 h-8 text-xs sm:text-sm font-bold text-app-muted rounded inset-shadow-sm inset-shadow-app-muted hover:text-app-main"
+              className="w-20 h-8 text-xs sm:text-sm font-bold text-app-muted rounded inset-shadow-sm inset-shadow-app-muted hover:text-app-acento"
             >
               Ver lista
             </button>

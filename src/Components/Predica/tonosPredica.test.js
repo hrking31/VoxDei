@@ -7,7 +7,7 @@ describe("un color por estado de la prédica", () => {
     expect(tonoDe("terminada").borde).toBe("border-app-azul");
     expect(tonoDe("predicada").borde).toBe("border-app-success");
     expect(tonoDe("sin-predicar").borde).toBe("border-app-error");
-    expect(tonoDe("borrador").chip).not.toContain("app-main");
+    expect(tonoDe("borrador").chip).not.toContain("app-acento");
   });
 
   it("lo desconocido se pinta como borrador", () => {

@@ -22,7 +22,7 @@ export default function PanelCarrusel({ carrusel, imagenes, alCambiar, alGuardar
           type="text"
           value={nombre}
           onChange={(e) => cambiar({ nombre: e.target.value })}
-          className="min-h-11 w-full rounded-xl border border-app-cabina-borde bg-app-cabina-tecla px-3 text-sm text-app-texto focus:border-app-main focus:outline-none"
+          className="min-h-11 w-full rounded-xl border border-app-cabina-borde bg-app-cabina-tecla px-3 text-sm text-app-texto focus:border-app-acento focus:outline-none"
         />
       </label>
 

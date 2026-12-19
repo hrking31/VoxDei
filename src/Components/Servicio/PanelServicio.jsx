@@ -4,7 +4,7 @@ import MarcoLateral from "./MarcoLateral.jsx";
 import PanelLista from "./PanelLista.jsx";
 import { nombreDeRespaldo } from "./nombreServicio.js";
 
-const CAMPO = "min-h-11 w-full rounded-xl border border-app-cabina-borde bg-app-cabina-tecla px-3 text-sm text-app-texto focus:border-app-main focus:outline-none";
+const CAMPO = "min-h-11 w-full rounded-xl border border-app-cabina-borde bg-app-cabina-tecla px-3 text-sm text-app-texto focus:border-app-acento focus:outline-none";
 
 // «Preparar servicio»: lo elegido y, al pie, crear el servicio. El nombre
 // propuesto es el próximo servicio del cronograma; se puede elegir otro o

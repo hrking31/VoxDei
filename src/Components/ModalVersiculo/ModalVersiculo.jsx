@@ -24,7 +24,7 @@ export default function VersiculoModal({
         <div className="flex justify-between items-center ">
           <h2
             id="titulo-versiculos"
-            className="text-2xl text-app-main font-bold "
+            className="text-2xl text-app-acento font-bold "
           >
             {selecLibro.nombre} Capitulo {selecLibro.capitulo}:
           </h2>
@@ -32,7 +32,7 @@ export default function VersiculoModal({
           <button
             onClick={onClose}
             aria-label="Cerrar"
-            className=" text-app-accent hover:text-app-error"
+            className=" text-app-coral hover:text-app-error"
           >
             <XMarkIcon className="h-8 w-8 " />
           </button>
@@ -45,7 +45,7 @@ export default function VersiculoModal({
           ).map((capitulo) => (
             <li
               key={capitulo}
-              className="border-b py-2 cursor-pointer hover:bg-app-border hover:text-app-main rounded"
+              className="border-b py-2 cursor-pointer hover:bg-app-border hover:text-app-acento rounded"
               onClick={() => onVersiculo(capitulo)}
             >
               <span className="font-semibold">{capitulo}</span>

@@ -70,14 +70,14 @@ export default function FavoritosTexto({
 
                       return (
                         <li key={item.num} className="flex shrink-0 flex-col gap-1">
-                          <span className={`truncate text-xs font-bold ${enPantalla ? "text-app-success" : "text-app-main"}`}>
+                          <span className={`truncate text-xs font-bold ${enPantalla ? "text-app-success" : "text-app-acento"}`}>
                             {etiqueta} {item.num}
                             {enPantalla && " · en pantalla"}
                           </span>
 
                           <div
                             className={`relative overflow-hidden rounded-lg border-2 transition-colors ${
-                              enPantalla ? "border-app-success" : "border-app-border hover:border-app-main"
+                              enPantalla ? "border-app-success" : "border-app-border hover:border-app-acento"
                             }`}
                           >
                             <MiniaturaPantalla texto={item.text} deTicker={etiqueta === "Ticker"} medidas={medidas} estilos={estilos} />
@@ -99,7 +99,7 @@ export default function FavoritosTexto({
                               className={`flex-1 cursor-pointer rounded-lg border py-1 text-xs font-bold ${
                                 enPantalla
                                   ? "border-app-success text-app-success"
-                                  : "border-app-border text-app-muted hover:border-app-main hover:text-app-main"
+                                  : "border-app-border text-app-muted hover:border-app-acento hover:text-app-acento"
                               }`}
                             >
                               Proyectar

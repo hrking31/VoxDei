@@ -58,7 +58,7 @@ export default function BuscadorLibros({ open, setOpen, onLibroSeleccionado, lib
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="w-full h-full flex items-center justify-center rounded bg-app-main focus:outline-none"
+          className="w-full h-full flex items-center justify-center rounded bg-app-acento focus:outline-none"
         >
           <MagnifyingGlassIcon className="w-5 sm:w-6 h-5 sm:h-6 text-app-light" />
         </button>
@@ -69,7 +69,7 @@ export default function BuscadorLibros({ open, setOpen, onLibroSeleccionado, lib
         <div className="flex items-center w-full bg-app-light border-2 border-app-border rounded-full shadow-md overflow-hidden">
           <button
             onClick={cerrarBuscador}
-            className="flex items-center justify-center p-1.5 bg-app-main focus:outline-none"
+            className="flex items-center justify-center p-1.5 bg-app-acento focus:outline-none"
           >
             <MagnifyingGlassIcon className="w-6 sm:w-7 h-6 sm:h-7 p-1 text-app-light" />
           </button>
@@ -112,7 +112,7 @@ export default function BuscadorLibros({ open, setOpen, onLibroSeleccionado, lib
             <li
               key={idx}
               onClick={() => handleSeleccionarLibro(libro)}
-              className="px-4 py-2 cursor-pointer hover:bg-app-main hover:text-white transition-colors duration-200"
+              className="px-4 py-2 cursor-pointer hover:bg-app-acento hover:text-app-blanco transition-colors duration-200"
             >
               {libro.nombre}
             </li>

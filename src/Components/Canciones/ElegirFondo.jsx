@@ -5,7 +5,7 @@ import { useImagenesIglesia } from "../Imagenes/imagenesIglesia.js";
 import { useFondosVideo } from "../Fondos/useFondosVideo.js";
 import { tecla } from "../Imagenes/estilosCabina.js";
 
-const CUADRO = "block aspect-video w-full cursor-pointer overflow-hidden rounded-lg border-2 bg-app-negro hover:border-app-main";
+const CUADRO = "block aspect-video w-full cursor-pointer overflow-hidden rounded-lg border-2 bg-app-negro hover:border-app-acento";
 
 // La ventana para escoger el fondo de una canción del servicio: los videos de
 // fondo y las imágenes que la iglesia ya guardó, o ninguno. Va en un portal
@@ -33,7 +33,7 @@ export default function ElegirFondo({ nombre, actual, alElegir, alCerrar }) {
                 onClick={() => alElegir({ clase: fondo.clase, url: fondo.url, miniatura: fondo.miniatura })}
                 aria-pressed={actual?.url === fondo.url}
                 aria-label={`Poner de fondo: ${fondo.nombre}`}
-                className={`${CUADRO} ${actual?.url === fondo.url ? "border-app-main" : "border-app-cabina-borde"}`}
+                className={`${CUADRO} ${actual?.url === fondo.url ? "border-app-acento" : "border-app-cabina-borde"}`}
               >
                 <img src={fondo.miniatura} alt="" loading="lazy" className="h-full w-full object-cover" />
               </button>
@@ -55,7 +55,7 @@ export default function ElegirFondo({ nombre, actual, alElegir, alCerrar }) {
         onClick={(evento) => evento.stopPropagation()}
         className="flex max-h-full w-full max-w-3xl flex-col gap-4 rounded-2xl border border-app-cabina-borde bg-app-cabina p-4 text-app-texto"
       >
-        <h2 className="m-0 truncate text-lg font-bold text-app-main">Fondo de «{nombre}»</h2>
+        <h2 className="m-0 truncate text-lg font-bold text-app-acento">Fondo de «{nombre}»</h2>
         <div className="scrollbar-custom flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
           {grupo(
             "Videos de fondo",

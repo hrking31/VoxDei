@@ -333,7 +333,7 @@ export default function ControlMenssage() {
       {!enGuia && (
         <div className="sticky top-0 border-b border-app-cabina-borde bg-app-cabina-lado z-10">
           <div className="flex items-center gap-2 p-2">
-            <h1 className="font-bold text-app-main hidden lg:flex items-center gap-1">
+            <h1 className="font-bold text-app-acento hidden lg:flex items-center gap-1">
               <ChatBubbleLeftRightIcon className="w-5 h-5 shrink-0" />
               Mensajes
             </h1>
@@ -345,7 +345,7 @@ export default function ControlMenssage() {
                 toggleVisibleTexto={toggleVisibleTexto}
                 toggleVisibleImagen={toggleVisibleImagen}
                 setAllVisible={setAllVisible}
-                colorClass={"text-app-main"}
+                colorClass={"text-app-acento"}
               />
             </div>
           </div>
@@ -405,7 +405,7 @@ export default function ControlMenssage() {
           <Consola>
             {!partes && <FilaEmojis onEmoji={añadirEmoji} />}
             {!partes && factor < factorDeParte && (
-              <button type="button" onClick={dividir} className="cursor-pointer rounded-full border border-app-main px-3 py-1 text-xs font-bold text-app-main hover:bg-app-main/10">
+              <button type="button" onClick={dividir} className="cursor-pointer rounded-full border border-app-acento px-3 py-1 text-xs font-bold text-app-acento hover:bg-app-acento/10">
                 Dividir automáticamente
               </button>
             )}
@@ -429,14 +429,14 @@ export default function ControlMenssage() {
                   aria-label="Parte anterior"
                   disabled={partes.indice === 0}
                   onClick={() => proyectarParte(partes.indice - 1)}
-                  className="cursor-pointer rounded-full border border-app-border p-1.5 text-app-muted hover:border-app-main hover:text-app-main disabled:cursor-default disabled:opacity-40"
+                  className="cursor-pointer rounded-full border border-app-border p-1.5 text-app-muted hover:border-app-acento hover:text-app-acento disabled:cursor-default disabled:opacity-40"
                 >
                   <ChevronLeftIcon className="h-5 w-5" />
                 </button>
                 <p className="m-0 text-sm font-bold text-app-texto">
                   Parte {partes.indice + 1} de {partes.lista.length}
                 </p>
-                <button type="button" onClick={unir} className="cursor-pointer text-xs font-bold text-app-muted underline hover:text-app-main">
+                <button type="button" onClick={unir} className="cursor-pointer text-xs font-bold text-app-muted underline hover:text-app-acento">
                   Unir y editar
                 </button>
                 <button
@@ -444,7 +444,7 @@ export default function ControlMenssage() {
                   aria-label="Parte siguiente"
                   disabled={partes.indice === partes.lista.length - 1}
                   onClick={() => proyectarParte(partes.indice + 1)}
-                  className="cursor-pointer rounded-full border border-app-border p-1.5 text-app-muted hover:border-app-main hover:text-app-main disabled:cursor-default disabled:opacity-40"
+                  className="cursor-pointer rounded-full border border-app-border p-1.5 text-app-muted hover:border-app-acento hover:text-app-acento disabled:cursor-default disabled:opacity-40"
                 >
                   <ChevronRightIcon className="h-5 w-5" />
                 </button>
@@ -458,10 +458,10 @@ export default function ControlMenssage() {
                     aria-current={i === partes.indice || undefined}
                     onClick={() => proyectarParte(i)}
                     className={`cursor-pointer rounded-lg border-2 p-2 text-left text-xs text-app-muted ${
-                      parteProyectada === i ? "border-app-success bg-app-success/10" : i === partes.indice ? "border-app-main" : "border-app-border hover:border-app-main"
+                      parteProyectada === i ? "border-app-success bg-app-success/10" : i === partes.indice ? "border-app-acento" : "border-app-border hover:border-app-acento"
                     }`}
                   >
-                    <b className="text-app-main">
+                    <b className="text-app-acento">
                       {i + 1}
                       {parteProyectada === i && " · en pantalla"}
                     </b>

@@ -19,7 +19,7 @@ export function Hueco({ nombre, valor, onChange, linea = "border-b-2" }) {
         size={1}
         maxLength={200}
         onChange={(e) => onChange(e.target.value)}
-        className={`col-start-1 row-start-1 w-full min-w-0 border-0 border-dashed border-app-main bg-transparent px-4 text-center text-app-haz outline-none placeholder:opacity-50 focus:border-solid focus:bg-app-main/10 ${linea}`}
+        className={`col-start-1 row-start-1 w-full min-w-0 border-0 border-dashed border-app-acento bg-transparent px-4 text-center text-app-haz outline-none placeholder:opacity-50 focus:border-solid focus:bg-app-acento/10 ${linea}`}
       />
     </span>
   );
@@ -43,7 +43,7 @@ export function TextoEditable({ etiqueta, texto, onChange }) {
       contentEditable="plaintext-only"
       suppressContentEditableWarning
       onInput={(e) => onChange(e.currentTarget.textContent)}
-      className="min-w-1 cursor-text rounded outline-none focus:bg-app-main/10"
+      className="min-w-1 cursor-text rounded outline-none focus:bg-app-acento/10"
     />
   );
 }

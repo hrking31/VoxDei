@@ -72,19 +72,19 @@ export default function ViewEliminarCuenta() {
   };
 
   return (
-    <div className="min-h-svh flex flex-col bg-linear-to-b from-gray-900 to-gray-800">
+    <div className="min-h-svh flex flex-col bg-linear-to-b from-app-fondo-1 to-app-fondo-2">
       <div className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
         <div className="w-full max-w-md space-y-4">
           <div className="text-center mb-6">
             {/* Página pública que se declara en Google Play: el logo deja
                 claro de qué app es la cuenta. */}
             <LogoHorizontal className="mx-auto mb-4 h-12 w-auto" />
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-app-main tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-app-acento tracking-tight">
               Eliminar cuenta
             </h1>
           </div>
 
-          <div className="w-full bg-gray-900/40 backdrop-blur-sm border border-gray-700 shadow-xl p-6 space-y-4 text-sm text-gray-300">
+          <div className="w-full bg-app-tarjeta backdrop-blur-sm border border-app-tarjeta-borde shadow-xl p-6 space-y-4 text-sm text-app-texto-suave">
             {!user ? (
               <>
                 <p>
@@ -110,7 +110,7 @@ export default function ViewEliminarCuenta() {
                       state: { from: { pathname: "/EliminarCuenta" } },
                     })
                   }
-                  className="w-full bg-app-main text-black py-2.5 rounded-lg font-semibold hover:bg-app-main/90 transition"
+                  className="w-full bg-app-acento text-app-sobre-color py-2.5 rounded-lg font-semibold hover:bg-app-acento/90 transition"
                 >
                   Iniciar sesión
                 </button>
@@ -122,7 +122,7 @@ export default function ViewEliminarCuenta() {
                   {esDueno ? (
                     <p>
                       Registraste la iglesia{" "}
-                      <strong className="text-app-main">
+                      <strong className="text-app-acento">
                         {userData.churchName}
                       </strong>
                       . Al eliminar tu cuenta se borra{" "}
@@ -140,7 +140,7 @@ export default function ViewEliminarCuenta() {
                 </div>
 
                 <p className="text-app-muted">
-                  Cuenta: <span className="text-gray-300">{user.email}</span>
+                  Cuenta: <span className="text-app-texto-suave">{user.email}</span>
                 </p>
 
                 <CampoClave
@@ -148,13 +148,13 @@ export default function ViewEliminarCuenta() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Tu contraseña"
                   autoComplete="current-password"
-                  className="p-2.5 sm:p-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-app-main w-full text-gray-300"
+                  className="p-2.5 sm:p-3 bg-app-fondo-2 border border-app-tarjeta-borde rounded-lg focus:outline-none focus:ring-2 focus:ring-app-acento w-full text-app-texto-suave"
                 />
 
                 <button
                   type="submit"
                   disabled={eliminando || !password}
-                  className="w-full bg-app-error text-white py-2.5 rounded-lg font-semibold hover:bg-app-error/90 transition disabled:opacity-50"
+                  className="w-full bg-app-error text-app-blanco py-2.5 rounded-lg font-semibold hover:bg-app-error/90 transition disabled:opacity-50"
                 >
                   {eliminando
                     ? "Eliminando..."
@@ -167,7 +167,7 @@ export default function ViewEliminarCuenta() {
 
             <button
               onClick={() => navigate(user ? "/ViewUsers" : "/ViewLogin")}
-              className="text-app-main hover:underline text-sm w-full text-center"
+              className="text-app-acento hover:underline text-sm w-full text-center"
             >
               Volver
             </button>
