@@ -12,7 +12,7 @@ const CAMPO = "min-h-11 w-full rounded-xl border border-app-cabina-borde bg-app-
 // propuesto es el próximo servicio del cronograma; se puede elegir otro o
 // escribirlo. `editando` = { id, nombre } cuando se corrige uno ya guardado.
 // Montarlo con `key={editando?.id}` para que el nombre empiece de nuevo.
-export default function PanelServicio({ elementos, alMover, alQuitar, editando, alGuardar, alCancelar, ayuda }) {
+export default function PanelServicio({ elementos, alMover, alQuitar, alFondo, editando, alGuardar, alCancelar, ayuda }) {
   const { servicios = [], desfaseReloj = 0 } = useAppContext();
   const [ahora] = useState(() => Date.now() + desfaseReloj);
   const sugerencias = proximosServicios(servicios, ahora);
@@ -77,7 +77,7 @@ export default function PanelServicio({ elementos, alMover, alQuitar, editando, 
   return (
     <MarcoLateral titulo={editando ? "Editar servicio" : "Preparar servicio"} cuantos={elementos.length} pie={pie}>
       {hay ? (
-        <PanelLista elementos={elementos} alMover={alMover} alQuitar={alQuitar} />
+        <PanelLista elementos={elementos} alMover={alMover} alQuitar={alQuitar} alFondo={alFondo} />
       ) : (
         <p className="m-0 text-sm text-app-muted">{ayuda}</p>
       )}

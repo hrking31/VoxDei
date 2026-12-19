@@ -21,6 +21,9 @@ export const elementoFondo = (ficha) => ({
 // Cuándo se guardó. Los recién creados aún no tienen la hora del servidor.
 const momento = ({ createdAt }) => (createdAt ? createdAt.seconds + (createdAt.nanoseconds ?? 0) / 1e9 : Number.MAX_SAFE_INTEGER);
 
+// En las tarjetas de la barra izquierda solo se lee el nombre de los de YouTube
+export const etiquetaDeVideo = (video) => (video.clase === "youtube" ? video.nombre : "");
+
 // La galería: YouTube y fondos mezclados, en el orden en que se guardaron.
 export const galeriaDeVideos = (videos, fondos) =>
   [...videos.map((v) => [momento(v), elementoYouTube(v)]), ...fondos.map((f) => [momento(f), elementoFondo(f)])]

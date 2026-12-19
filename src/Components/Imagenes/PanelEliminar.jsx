@@ -44,7 +44,7 @@ export default function PanelEliminar({
         <p className="m-0 text-sm text-app-muted">{ayuda}</p>
       ) : (
         <PanelLista
-          elementos={elegidas.map((img) => ({ clave: img.id, nombre: img.name || "imagen", miniatura: img.url }))}
+          elementos={elegidas.map((img) => ({ clave: img.id, nombre: img.name || "imagen", etiqueta: img.etiqueta, miniatura: img.url }))}
           alQuitar={(elemento) => alQuitar(elemento.clave)}
         />
       )}

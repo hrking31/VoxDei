@@ -38,7 +38,7 @@ import {
   useListas,
   useVideosDelServicio,
 } from "../Servicio/listas.js";
-import { claveDe, galeriaDeVideos } from "../Servicio/elementosVideo.js";
+import { claveDe, etiquetaDeVideo, galeriaDeVideos } from "../Servicio/elementosVideo.js";
 import DosColumnas from "../TextoProyectable/DosColumnas.jsx";
 import SelectorFondo from "../Fondos/SelectorFondo.jsx";
 import VideosHoy from "../Fondos/VideosHoy.jsx";
@@ -333,7 +333,7 @@ export default function ControlVideo() {
     opcion === "servicio" ? (
       <PanelServicio
         key={borrador.editando?.id ?? "nuevo"}
-        ayuda="Toca los videos y aparecerán aquí."        elementos={borrador.elementos.map((e) => ({ clave: claveDe(e), nombre: e.nombre, miniatura: e.miniatura }))}
+        ayuda="Toca los videos y aparecerán aquí."        elementos={borrador.elementos.map((e) => ({ clave: claveDe(e), nombre: e.nombre, etiqueta: etiquetaDeVideo(e), miniatura: e.miniatura }))}
         alMover={(e, paso) => preparar(mover(borrador.elementos, borrador.elementos.findIndex((v) => claveDe(v) === e.clave), paso))}
         alQuitar={(e) => preparar(borrador.elementos.filter((v) => claveDe(v) !== e.clave))}
         editando={borrador.editando}
@@ -361,7 +361,7 @@ export default function ControlVideo() {
       <PanelEliminar
         titulo="Eliminar videos"
         ayuda="Toca los videos que quieras eliminar."
-        elegidas={elegidosParaEliminar.map((v) => ({ id: v.clave, name: v.nombre, url: v.miniatura }))}
+        elegidas={elegidosParaEliminar.map((v) => ({ id: v.clave, name: v.nombre, etiqueta: etiquetaDeVideo(v), url: v.miniatura }))}
         progreso={eliminando}
         alQuitar={(clave) => setPorEliminar((previas) => previas.filter((otra) => otra !== clave))}
         alEliminar={eliminarElegidos}
@@ -439,7 +439,7 @@ export default function ControlVideo() {
   const hayServicio = delServicio.length > 0 || fondos.some((f) => f.hoy);
 
   return (
-    <div data-cabina data-sin-espacio-nieve className="flex min-h-pantalla flex-col bg-app-cabina text-app-texto">
+    <div data-cabina className="flex min-h-pantalla flex-col bg-app-cabina text-app-texto">
       {enGuia ? (
         <DosColumnas fija nombre="Opciones" lista={opciones}>
           {centro}

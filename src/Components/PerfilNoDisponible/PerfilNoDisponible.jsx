@@ -5,7 +5,6 @@ import {
   WifiIcon,
 } from "@heroicons/react/24/solid";
 import { useAuth } from "../Context/AuthContext";
-import EspacioNieve from "../Navidad/EspacioNieve.jsx";
 
 // Pantalla para quien tiene sesión pero no tiene ficha cargada.
 //
@@ -77,7 +76,6 @@ export default function PerfilNoDisponible() {
         </div>
       </div>
       </div>
-      <EspacioNieve className="bg-transparent" />
     </div>
   );
 }

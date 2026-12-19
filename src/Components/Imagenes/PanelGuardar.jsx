@@ -29,7 +29,7 @@ export default function PanelGuardar({ elegidas, progreso, alQuitar, alGuardar, 
         <p className="m-0 text-sm text-app-muted">{ayuda}</p>
       ) : (
         <PanelLista
-          elementos={elegidas.map((imagen) => ({ clave: imagen.id, nombre: `de ${imagen.autor}`, miniatura: imagen.miniatura }))}
+          elementos={elegidas.map((imagen) => ({ clave: imagen.id, nombre: `de ${imagen.autor}`, etiqueta: "", miniatura: imagen.miniatura }))}
           alQuitar={(elemento) => alQuitar(elemento.clave)}
         />
       )}

@@ -30,7 +30,7 @@ export default function PanelSubir({ elegidas, progreso, alQuitar, alSubir, alCa
       {!elegidas.length ? (
         <p className="m-0 text-sm text-app-muted">Elige las fotos que quieras subir.</p>
       ) : (
-        <PanelLista elementos={elegidas.map((foto) => ({ clave: foto.id, nombre: foto.archivo.name, miniatura: foto.url }))} alQuitar={(e) => alQuitar(e.clave)} />
+        <PanelLista elementos={elegidas.map((foto) => ({ clave: foto.id, nombre: foto.archivo.name, etiqueta: "", miniatura: foto.url }))} alQuitar={(e) => alQuitar(e.clave)} />
       )}
     </MarcoLateral>
   );

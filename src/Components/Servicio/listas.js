@@ -62,6 +62,9 @@ export const guardarVideosDelServicio = (groupId, videos) => guardarEnRepertorio
 export const useOrdenDeVideos = (groupId) => useDelRepertorio(groupId, "ordenVideos") ?? NINGUNO;
 export const guardarOrdenDeVideos = (groupId, claves) => guardarEnRepertorio(groupId, "ordenVideos", claves);
 
+// El fondo de las canciones del servicio que lo tienen: [{ id, clase, url, miniatura }]
+export const useFondosCanciones = (groupId) => useDelRepertorio(groupId, "fondosCanciones") ?? NINGUNO;
+
 // Lo que se está preparando en la barra izquierda: { elementos, editando }, con
 // `editando` = { id, nombre } cuando se corrige un servicio ya guardado. No toca
 // lo que está en el servicio. `medio`: "imagenes", "videos" o "canciones".

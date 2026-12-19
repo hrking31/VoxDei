@@ -51,7 +51,7 @@ export default function PanelCarrusel({ carrusel, imagenes, alCambiar, alGuardar
         <p className="m-0 text-sm text-app-muted">Toca las fotos en el orden en que quieres que salgan.</p>
       ) : (
         <PanelLista
-          elementos={elegidas.map((img) => ({ clave: img.id, nombre: img.name || "imagen", miniatura: img.url }))}
+          elementos={elegidas.map((img) => ({ clave: img.id, nombre: img.name || "imagen", etiqueta: "", miniatura: img.url }))}
           alMover={(elemento, paso) => cambiar({ ids: mover(elegidas.map((img) => img.id), elegidas.findIndex((img) => img.id === elemento.clave), paso) })}
           alQuitar={(elemento) => cambiar({ ids: ids.filter((id) => id !== elemento.clave) })}
         />

@@ -4,8 +4,9 @@ import { cuantasLaminas } from "./UtilesCanciones";
 // En la columna derecha del computador: las canciones del servicio, en orden.
 // Tocar una la abre; la papelera de arriba las quita todas y la ✕ de cada fila,
 // solo esa. La que está abierta (`actual`) va resaltada y las que ya se enviaron
-// al templo (`proyectadas`), apagadas. Sin ninguna, no ocupa sitio.
-export default function CancionesHoy({ canciones, actual, proyectadas = [], alAbrir, alQuitar, alVaciar }) {
+// al templo (`proyectadas`), apagadas. La que tiene fondo (`fondos`) muestra su
+// miniatura. Sin ninguna, no ocupa sitio.
+export default function CancionesHoy({ canciones, actual, proyectadas = [], fondos = [], alAbrir, alQuitar, alVaciar }) {
   if (!canciones.length) return null;
 
   return (
@@ -31,6 +32,9 @@ export default function CancionesHoy({ canciones, actual, proyectadas = [], alAb
               <span className="block truncate text-sm font-semibold text-app-texto">{cancion.titulo}</span>
               <span className="block text-xs text-app-muted">{cuantasLaminas(cancion)}</span>
             </button>
+            {fondos.some((f) => f.id === cancion.id) && (
+              <img src={fondos.find((f) => f.id === cancion.id).miniatura} alt="Con fondo" title="Con fondo" loading="lazy" className="h-8 w-12 shrink-0 rounded object-cover" />
+            )}
             <button type="button" onClick={() => alQuitar(cancion)} aria-label={`Quitar del servicio: ${cancion.titulo}`} title="Quitar" className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center text-app-muted hover:text-app-error">
               <XMarkIcon className="h-4 w-4" aria-hidden="true" />
             </button>

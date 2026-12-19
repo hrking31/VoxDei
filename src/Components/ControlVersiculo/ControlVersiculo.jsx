@@ -720,7 +720,7 @@ export default function ControlVersiculos() {
   }
 
   return (
-    <div className={`flex flex-col bg-linear-to-b from-app-dark/50 to-app-light/50 ${enGuia ? "h-pantalla overflow-hidden" : "min-h-pantalla"}`}>
+    <div className={`flex flex-col bg-linear-to-b from-app-dark/50 to-app-light/50 ${enGuia ? "h-svh overflow-hidden" : "min-h-dvh"}`}>
       {/* BLOQUE STICKY */}
       {/* En el computador (con guía) no hay encabezado arriba: los botones y los
           libros van a la columna de la derecha (SelectorLibros). */}

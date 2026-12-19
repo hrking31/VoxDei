@@ -57,6 +57,12 @@ describe("PanelServicio", () => {
 describe("la barra izquierda", () => {
   it("la lista va numerada y, sin orden que cambiar, no lleva flechas", () => {
     const alQuitar = vi.fn();
+    // Con `etiqueta` se lee ella en vez del nombre, y vacía no se lee nada
+    const { unmount } = render(
+      <PanelLista elementos={[{ clave: "x", nombre: "foto.jpg", etiqueta: "Pixabay", miniatura: "u" }, { clave: "y", nombre: "otra.jpg", etiqueta: "", miniatura: "u" }]} alQuitar={vi.fn()} />
+    );
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["1Pixabay", "2"]);
+    unmount();
     render(<PanelLista elementos={[{ clave: "a", nombre: "uno", miniatura: "u" }, { clave: "b", nombre: "dos", miniatura: "u" }]} alQuitar={alQuitar} />);
     expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["1uno", "2dos"]);
     expect(screen.queryByRole("button", { name: "Subir uno" })).toBeNull();

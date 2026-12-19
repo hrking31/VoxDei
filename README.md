@@ -10,7 +10,7 @@
 <p align="center"><strong>La pantalla de tu iglesia, controlada desde tu celular.</strong></p>
 
 <p align="center">
-  <a href="https://voxdei-ec499.web.app/"><strong>Abrir la aplicación →</strong></a>
+  <a href="https://voxdei-ec499.web.app/"><strong>Visitar el sitio →</strong></a>
 </p>
 
 VOXDEI es una aplicación web de proyección para iglesias: desde un celular, una tablet o un computador se maneja la pantalla del templo. Los versículos, canciones, anuncios, imágenes, videos y la prédica aparecen al instante.
@@ -96,7 +96,7 @@ La aplicación no usa archivo `.env`. Las funciones del servidor necesitan un se
 
 El código se publica bajo la licencia [MIT](LICENSE). © 2026 Hernando Rey.
 
-La licencia no cubre los textos bíblicos, las letras de canciones ni otro contenido de terceros. El efecto de nieve conserva [su propia licencia](src/Components/Navidad/Nieve/LICENCIA.txt).
+La licencia no cubre los textos bíblicos, las letras de canciones ni otro contenido de terceros.
 
 ---
 

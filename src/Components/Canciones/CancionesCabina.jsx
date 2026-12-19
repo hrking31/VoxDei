@@ -20,6 +20,8 @@ import GaleriaCanciones from "./GaleriaCanciones.jsx";
 import CancionesHoy from "./CancionesHoy.jsx";
 import CamposCancion from "./CamposCancion.jsx";
 import PanelEscribir from "./PanelEscribir.jsx";
+import ElegirFondo from "./ElegirFondo.jsx";
+import { conFondo, fondosDeElementos } from "./fondosCancion.js";
 import { useEditorCancion } from "./useEditorCancion.js";
 import { normalizar } from "./UtilesCanciones";
 
@@ -38,7 +40,7 @@ const elementoCancion = (cancion) => ({ clase: "cancion", id: cancion.id, nombre
 // y lo que escribe en el repertorio los trae `ControlCanciones`. Con `proyeccion`
 // ({ id, centro }, la canción abierta) el centro son sus láminas mientras no se
 // elija nada.
-export default function CancionesCabina({ canciones, cargando, repertorio, proyectadas, favoritas, esMia, alternarFavorita, guardarRepertorio, borrarCancion, olvidar, proyeccion }) {
+export default function CancionesCabina({ canciones, cargando, repertorio, fondos, proyectadas,favoritas, esMia, alternarFavorita, guardarRepertorio, borrarCancion, olvidar, proyeccion }) {
   const navigate = useNavigate();
   const { userData } = useAuth();
   const { showNotif, confirmAction } = useAppContext();
@@ -54,6 +56,9 @@ export default function CancionesCabina({ canciones, cargando, repertorio, proye
   const [eliminando, setEliminando] = useState(null);
   // La canción que se escribe en el centro: null | {} (nueva) | { id }
   const [abierta, setAbierta] = useState(null);
+  // La canción del servicio en preparación a la que se le escoge fondo (su id)
+  const [fondoDe, setFondoDe] = useState(null);
+  const conFondoAbierto = borrador.elementos.find((e) => e.id === fondoDe);
 
   const cerrarEscritura = () => {
     setAbierta(null);
@@ -131,7 +136,7 @@ export default function CancionesCabina({ canciones, cargando, repertorio, proye
     if (repertorio.length && repertorio.join() !== ids.join()) {
       if (!(await confirmAction(`¿Poner «${lista.nombre}» en el servicio? Reemplaza las canciones que están ahora.`))) return;
     }
-    await guardarRepertorio(ids, { reiniciar: true });
+    await guardarRepertorio(ids, { reiniciar: true, fondos: fondosDeElementos(vigentes(lista)) });
     showNotif("success", `«${lista.nombre}» está en el servicio`);
   };
 
@@ -204,7 +209,8 @@ export default function CancionesCabina({ canciones, cargando, repertorio, proye
       <PanelServicio
         key={borrador.editando?.id ?? "nuevo"}
         ayuda="Toca las canciones y aparecerán aquí."
-        elementos={borrador.elementos.map((e) => ({ clave: e.id, nombre: e.nombre, miniatura: e.miniatura }))}
+        elementos={borrador.elementos.map((e) => ({ clave: e.id, nombre: e.nombre, miniatura: e.fondo?.miniatura ?? "" }))}
+        alFondo={(e) => setFondoDe(e.clave)}
         alMover={(e, paso) => preparar(mover(borrador.elementos, borrador.elementos.findIndex((c) => c.id === e.clave), paso))}
         alQuitar={(e) => preparar(borrador.elementos.filter((c) => c.id !== e.clave))}
         editando={borrador.editando}
@@ -291,7 +297,7 @@ export default function CancionesCabina({ canciones, cargando, repertorio, proye
   );
 
   return (
-    <div data-cabina data-sin-espacio-nieve className="flex min-h-pantalla flex-col bg-app-cabina text-app-texto">
+    <div data-cabina className="flex min-h-pantalla flex-col bg-app-cabina text-app-texto">
       <DosColumnas
         fija
         nombre="Opciones"
@@ -303,13 +309,24 @@ export default function CancionesCabina({ canciones, cargando, repertorio, proye
       >
         {centro}
       </DosColumnas>
+      {opcion === "servicio" && conFondoAbierto && (
+        <ElegirFondo
+          nombre={conFondoAbierto.nombre}
+          actual={conFondoAbierto.fondo}
+          alElegir={(fondo) => {
+            preparar(conFondo(borrador.elementos, fondoDe, fondo));
+            setFondoDe(null);
+          }}
+          alCerrar={() => setFondoDe(null)}
+        />
+      )}
       <BarraDeVista
         pestanas={{
           propia: {
             clave: "canciones",
             nombre: "Canciones",
             contenido: repertorio.length ? (
-              <CancionesHoy canciones={porId(repertorio)} actual={proyeccion?.id} proyectadas={proyectadas} alAbrir={abrir} alQuitar={quitar} alVaciar={vaciar} />
+              <CancionesHoy canciones={porId(repertorio)} fondos={fondos} actual={proyeccion?.id} proyectadas={proyectadas} alAbrir={abrir} alQuitar={quitar} alVaciar={vaciar} />
             ) : (
               <SinNada texto="No hay canciones en el servicio." />
             ),

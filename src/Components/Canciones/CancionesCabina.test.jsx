@@ -13,6 +13,8 @@ vi.mock("firebase/firestore", () => ({
   getDoc: vi.fn(),
   deleteDoc: vi.fn(),
   serverTimestamp: () => "ahora",
+  query: (coleccion) => coleccion,
+  where: vi.fn(),
   arrayUnion: (...ids) => ({ sumar: ids }),
   // Varias piezas leen el mismo documento: a todas les llega.
   onSnapshot: vi.fn((ruta, alRecibir) => {
@@ -34,7 +36,7 @@ vi.mock("../PantallaGuia/BarraDeVista.jsx", async () => {
 });
 
 import { addDoc, deleteDoc, getDoc, setDoc } from "firebase/firestore";
-import { set } from "firebase/database";
+import { set, update } from "firebase/database";
 import ControlCanciones from "../ControlCanciones/ControlCanciones.jsx";
 import ControlCancionProyectar from "../ControlCancionProyectar/ControlCancionProyectar.jsx";
 import { Route, Routes } from "react-router-dom";
@@ -326,6 +328,90 @@ describe("Las ya proyectadas se oscurecen en la lista", () => {
     fireEvent.click(screen.getByText("dos"));
     expect(anotadas()).toHaveLength(1);
     expect(anotadas()[0][1].proyectadas).toEqual({ sumar: ["c1"] });
+  });
+});
+
+describe("El fondo de cada canción del servicio", () => {
+  const FOTO = { clase: "imagen", url: "https://fotos/cruz.jpg", miniatura: "https://fotos/cruz.jpg" };
+  const VIDEO = { clase: "video", url: "https://videos/mar.mp4", miniatura: "https://videos/mar.jpg" };
+  const santo = { clase: "cancion", id: "c1", nombre: "Santo", miniatura: "" };
+  const prepararSanto = (elemento = santo) => {
+    abrir({ repertorio: { borradorCanciones: { elementos: [elemento], editando: null } } });
+    pulsar("Crear servicio");
+    pulsar("Fondo de Santo");
+    enviar("imagenes", { forEach: (cada) => cada({ id: "i1", data: () => ({ url: FOTO.url, name: "cruz" }) }) });
+    enviar("iglesias/g1/fondos", { docs: [{ id: "v1", data: () => ({ url: VIDEO.url, miniatura: VIDEO.miniatura, name: "mar" }) }] });
+  };
+
+  it("se escoge una imagen o un video al preparar el servicio", () => {
+    prepararSanto();
+    pulsar("Poner de fondo: cruz");
+    expect(guardado().borradorCanciones.elementos).toEqual([{ ...santo, fondo: FOTO }]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    pulsar("Fondo de Santo");
+    enviar("iglesias/g1/fondos", { docs: [{ id: "v1", data: () => ({ url: VIDEO.url, miniatura: VIDEO.miniatura, name: "mar" }) }] });
+    pulsar("Poner de fondo: mar");
+    expect(guardado().borradorCanciones.elementos).toEqual([{ ...santo, fondo: VIDEO }]);
+    // Escoger no toca el templo
+    expect(set).not.toHaveBeenCalled();
+  });
+
+  it("«Sin fondo» lo quita", () => {
+    prepararSanto({ ...santo, fondo: FOTO });
+    pulsar("Sin fondo");
+    expect(guardado().borradorCanciones.elementos).toEqual([santo]);
+  });
+
+  it("al poner el servicio van sus fondos, y quitar la canción se lleva el suyo", async () => {
+    const elementos = [{ ...santo, fondo: FOTO }];
+    abrir({ listas: [{ id: "s1", data: () => ({ tipo: "servicio", medio: "canciones", nombre: "Domingo", elementos }) }] });
+    pulsar("Servicios");
+    pulsar("Usar servicio: Domingo");
+    await waitFor(() => expect(guardado().fondosCanciones).toEqual([{ id: "c1", ...FOTO }]));
+    enviar("iglesias/g1/repertorio/actual", { data: () => ({ canciones: ["c1"], fondosCanciones: [{ id: "c1", ...FOTO }] }) });
+    expect(screen.getByRole("img", { name: "Con fondo" }).getAttribute("src")).toBe(FOTO.miniatura);
+    pulsar("Quitar del servicio: Santo");
+    expect(guardado().fondosCanciones).toEqual([]);
+  });
+
+  function proyectar(fondosCanciones) {
+    montar(
+      <AccionesGuiaContext.Provider value={document.body}>
+        <Routes>
+          <Route path="/ViewCancion/:id" element={<ControlCancionProyectar />} />
+        </Routes>
+      </AccionesGuiaContext.Provider>,
+      { ruta: "/ViewCancion/c1", auth: { userData: { name: "Ana", role: "Pastor", groupId: "g1" } }, app: { isDesktop: true, estilos: ESTILOS_POR_DEFECTO, setVisibleTitulo: vi.fn(), setVisibleTexto: vi.fn(), setVisibleTicker: vi.fn() } }
+    );
+    enviar("canciones/c1", { exists: () => true, data: () => ({ titulo: "Santo", diapositivas: ["uno", "dos"] }) });
+    enviar("iglesias/g1/repertorio/actual", { data: () => ({ canciones: ["c1"], fondosCanciones }) });
+    set.mockClear();
+    update.mockClear();
+  }
+  const escrito = (ruta) => set.mock.calls.filter(([r]) => r === ruta).map(([, datos]) => datos);
+
+  it("la imagen entra con la primera lámina, como fondo, y no se repite", async () => {
+    proyectar([{ id: "c1", ...FOTO }]);
+    expect(escrito("displayImage/g1")).toHaveLength(0);
+    fireEvent.click(screen.getByText("uno"));
+    await waitFor(() => expect(escrito("displayVisibleImagen/g1").map((d) => d.visibleImagen)).toEqual([true]));
+    expect(escrito("displayImage/g1")).toEqual([expect.objectContaining({ image: FOTO.url, modo: "fondo" })]);
+    fireEvent.click(screen.getByText("dos"));
+    expect(escrito("displayImage/g1")).toHaveLength(1);
+  });
+
+  it("el video entra con la primera lámina y apaga la imagen", () => {
+    proyectar([{ id: "c1", ...VIDEO }]);
+    fireEvent.click(screen.getByText("uno"));
+    expect(update).toHaveBeenCalledWith("displayVideo/g1", expect.objectContaining({ tipo: "fondo", url: VIDEO.url }));
+    expect(escrito("displayVisibleVideo/g1").map((d) => d.visibleVideo)).toEqual([true]);
+    expect(escrito("displayVisibleImagen/g1").map((d) => d.visibleImagen)).toEqual([false]);
+  });
+
+  it("sin fondo, se queda lo que esté en el templo", () => {
+    proyectar([]);
+    fireEvent.click(screen.getByText("uno"));
+    expect(set.mock.calls.map(([ruta]) => ruta).filter((ruta) => /Imag|Video/.test(ruta))).toEqual([]);
   });
 });
 

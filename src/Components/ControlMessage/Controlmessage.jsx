@@ -328,7 +328,7 @@ export default function ControlMenssage() {
     pantallaTemplo !== "apagada";
 
   return (
-    <div data-cabina data-sin-espacio-nieve className="min-h-pantalla bg-app-cabina">
+    <div data-cabina className="min-h-dvh bg-app-cabina">
       {/* En el celular y la tableta, el encabezado con el menú del ojo. En el
           computador la columna derecha ya lo trae y no hay encabezado. */}
       {!enGuia && (

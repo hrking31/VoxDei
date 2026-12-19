@@ -9,7 +9,6 @@ import EncabezadoUsuario from "../../Components/Entrada/EncabezadoUsuario.jsx";
 import FichaPaso from "../../Components/Entrada/FichaPaso.jsx";
 import { IlustracionAdministrar, IlustracionProyectar } from "../../Components/Entrada/Ilustraciones.jsx";
 import { primerNombre, saludoSegunHora } from "../../Components/Entrada/utilesEntrada.js";
-import EspacioNieve from "../../Components/Navidad/EspacioNieve.jsx";
 
 // Pantalla de entrada (rediseñada el 9 de noviembre de 2026). Antes del culto
 // hay dos pasos: Proyectar, en el dispositivo conectado al proyector, y
@@ -83,7 +82,6 @@ export default function ViewSelector() {
       </main>
 
       <Footer />
-      <EspacioNieve className="bg-transparent" />
     </div>
   );
 }

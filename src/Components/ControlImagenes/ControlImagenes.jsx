@@ -366,7 +366,7 @@ export default function ControlImagenes() {
     ) : opcion === "servicio" ? (
       <PanelServicio
         key={borrador.editando?.id ?? "nuevo"}
-        ayuda="Toca las fotos y aparecerán aquí."        elementos={borrador.elementos.map((img) => ({ clave: img.id, nombre: img.name || "imagen", miniatura: img.url }))}
+        ayuda="Toca las fotos y aparecerán aquí."        elementos={borrador.elementos.map((img) => ({ clave: img.id, nombre: img.name || "imagen", etiqueta: "", miniatura: img.url }))}
         alMover={(e, paso) => preparar(mover(borrador.elementos, borrador.elementos.findIndex((img) => img.id === e.clave), paso))}
         alQuitar={(e) => preparar(borrador.elementos.filter((img) => img.id !== e.clave))}
         editando={borrador.editando}
@@ -383,7 +383,7 @@ export default function ControlImagenes() {
       />
     ) : opcion === "eliminar" ? (
       <PanelEliminar
-        elegidas={elegidasParaEliminar}
+        elegidas={elegidasParaEliminar.map((img) => ({ ...img, etiqueta: "" }))}
         progreso={eliminando}
         alQuitar={(id) => setPorEliminar((previas) => previas.filter((otro) => otro !== id))}
         alEliminar={eliminarElegidas}
@@ -446,7 +446,7 @@ export default function ControlImagenes() {
   );
 
   return (
-    <div data-cabina data-sin-espacio-nieve className="flex min-h-pantalla flex-col bg-app-cabina text-app-texto">
+    <div data-cabina className="flex min-h-pantalla flex-col bg-app-cabina text-app-texto">
       {enGuia ? (
         <DosColumnas fija nombre="Opciones" lista={opciones}>
           {centro}

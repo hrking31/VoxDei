@@ -57,6 +57,8 @@ export default function ControlCanciones({ proyeccion }) {
   const [favoritas, setFavoritas] = useState([]);
   // Las del servicio que ya se enviaron al templo
   const [proyectadas, setProyectadas] = useState([]);
+  // El fondo de las del servicio que lo tienen: [{ id, clase, url, miniatura }]
+  const [fondos, setFondos] = useState([]);
   const [busqueda, setBusqueda] = useState("");
 
   const buscadorRef = useRef(null);
@@ -93,6 +95,7 @@ export default function ControlCanciones({ proyeccion }) {
         setRepertorio(snapshot.data()?.canciones || []);
         setFavoritas(snapshot.data()?.favoritas || []);
         setProyectadas(snapshot.data()?.proyectadas || []);
+        setFondos(snapshot.data()?.fondosCanciones || []);
       },
       (error) => {
         console.error("Error al cargar el repertorio:", error);
@@ -161,9 +164,14 @@ export default function ControlCanciones({ proyeccion }) {
     }
   };
 
-  // `reiniciar`: se pone un servicio, así que todas empiezan sin marca
-  const guardarRepertorio = (ids, { reiniciar = false } = {}) =>
-    guardarEnRepertorio({ canciones: ids, proyectadas: reiniciar ? [] : marcasQueSiguen(proyectadas, repertorio, ids) });
+  // `reiniciar`: se pone un servicio, así que todas empiezan sin marca y con sus
+  // fondos. En los demás cambios, la que sale pierde el suyo.
+  const guardarRepertorio = (ids, { reiniciar = false, fondos: delServicio } = {}) =>
+    guardarEnRepertorio({
+      canciones: ids,
+      proyectadas: reiniciar ? [] : marcasQueSiguen(proyectadas, repertorio, ids),
+      fondosCanciones: delServicio ?? fondos.filter((f) => ids.includes(f.id)),
+    });
 
   const alternarFavorita = (cancion) => {
     const nuevas = esFavorita(cancion)
@@ -320,6 +328,7 @@ export default function ControlCanciones({ proyeccion }) {
         canciones={canciones}
         cargando={cargando}
         repertorio={repertorio}
+        fondos={fondos}
         proyectadas={proyectadas}
         favoritas={favoritas}
         esMia={esMia}

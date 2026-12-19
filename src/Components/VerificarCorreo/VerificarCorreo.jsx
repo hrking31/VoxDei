@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { EnvelopeIcon } from "@heroicons/react/24/solid";
 import { useAuth } from "../Context/AuthContext";
 import { useAppContext } from "../Context/AppContext";
-import EspacioNieve from "../Navidad/EspacioNieve.jsx";
 
 // Pantalla para quien aún no verificó su correo: el dueño y todo su equipo.
 //
@@ -130,7 +129,6 @@ export default function VerificarCorreo() {
         </div>
       </div>
       </div>
-      <EspacioNieve className="bg-transparent" />
     </div>
   );
 }

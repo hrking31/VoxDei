@@ -11,6 +11,8 @@ import ModalVisibilidad from "../ModalVisibilidad/ModalVisibilidad.jsx";
 import ControlCanciones from "../ControlCanciones/ControlCanciones.jsx";
 import LaminasCancion from "../Canciones/LaminasCancion.jsx";
 import { marcarProyectada } from "../Canciones/proyectadas.js";
+import { aplicarFondo } from "../Canciones/fondosCancion.js";
+import { useFondosCanciones } from "../Servicio/listas.js";
 import { useEncenderTexto } from "../Hooks/useEncenderTexto.js";
 import { useEnGuia } from "../PantallaGuia/AccionesGuia.js";
 import { useVisibleImagen } from "../Hooks/useVisibleImagen.js";
@@ -39,6 +41,7 @@ export default function ControlCancionProyectar() {
   const { toggleVisibleImagen } = useVisibleImagen(exigirTurno);
   const enGuia = useEnGuia();
   const encenderTexto = useEncenderTexto();
+  const fondos = useFondosCanciones(userData?.groupId);
 
   const [leida, setCancion] = useState(null);
   // Al cambiar de canción, la anterior no vale mientras llega la nueva
@@ -115,6 +118,16 @@ export default function ControlCancionProyectar() {
       if (indice < 0 || indice >= total) return;
       if (!exigirTurno()) return;
 
+      // Su fondo entra con la primera lámina; después se puede cambiar a mano.
+      // Sin fondo, se queda lo que esté en el templo.
+      const fondo = indiceActual === null && fondos.find((f) => f.id === cancion.id);
+      if (fondo) {
+        aplicarFondo(userData.groupId, fondo).catch((error) => {
+          console.error("Error al poner el fondo:", error);
+          showNotif("error", "No se pudo poner el fondo");
+        });
+      }
+
       encenderTexto();
       set(ref(database, `displayMessage/${userData.groupId}`), {
         text: cancion.diapositivas[indice],
@@ -129,7 +142,7 @@ export default function ControlCancionProyectar() {
     // exigirTurno cambia en cada dibujo; lo que importa es si se puede
     // proyectar, que es de lo que depende su respuesta.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [cancion, indiceActual, userData?.groupId, puedoProyectar, visibleTexto]
+    [cancion, indiceActual, fondos, userData?.groupId, puedoProyectar, visibleTexto]
   );
 
   // Visibilidad del texto

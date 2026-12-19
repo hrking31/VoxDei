@@ -10,7 +10,7 @@
 <p align="center"><strong>Your church screen, controlled from your phone.</strong></p>
 
 <p align="center">
-  <a href="https://voxdei-ec499.web.app/"><strong>Open the app →</strong></a>
+  <a href="https://voxdei-ec499.web.app/"><strong>Visit the site →</strong></a>
 </p>
 
 VOXDEI is a web projection app for churches: the sanctuary screen is run from a phone, a tablet or a computer. Verses, songs, announcements, images, videos and the sermon show up instantly (the app itself is in Spanish).
@@ -96,7 +96,7 @@ The app does not use a `.env` file. The server functions need a Firebase secret 
 
 The code is released under the [MIT](LICENSE) license. © 2026 Hernando Rey.
 
-The license does not cover Bible texts, song lyrics or other third-party content. The snow effect keeps [its own license](src/Components/Navidad/Nieve/LICENCIA.txt).
+The license does not cover Bible texts, song lyrics or other third-party content.
 
 ---
 
