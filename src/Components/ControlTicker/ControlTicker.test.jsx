@@ -86,11 +86,11 @@ describe("Ticker", () => {
     expect(screen.getByRole("textbox", { name: "Anuncio" }).value).toBe("📢");
   });
 
-  it("cada favorito es una copia de la pantalla con su franja, y se proyecta o corrige", () => {
+  it("cada favorito es la barra del ticker (no la pantalla), y se proyecta o corrige", () => {
     abrir({ tickerItems: [{ num: 3, text: "Reunión el viernes", timestamp: 9 }] });
     const lista = screen.getByRole("complementary", { name: "Favoritos" });
     fireEvent.click(within(lista).getByRole("button", { name: /^General/ }));
-    expect(lista.querySelector("[data-miniatura] [data-escena-ticker]").textContent).toBe("Reunión el viernes");
+    expect(lista.querySelector("[data-miniatura][data-escena-ticker]").textContent).toBe("Reunión el viernes");
     pulsar("Proyectar ticker 3");
     expect(enviadosA("displayTicker").map((d) => d.text)).toEqual(["Reunión el viernes"]);
     pulsar("Editar ticker 3");

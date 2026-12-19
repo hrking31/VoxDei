@@ -86,7 +86,7 @@ describe("rutaConTema", () => {
 });
 
 describe("zona siempre oscura (vistas previas del templo)", () => {
-  const leer = (ruta) => readFileSync(resolve(process.cwd(), "src", ruta), "utf8");
+  const leer = (ruta) => readFileSync(resolve("src", ruta), "utf8");
   const css = leer("index.css");
   const variables = (texto) => Object.fromEntries([...texto.matchAll(/^\s*(--(?:color|shadow)-[a-z0-9-]+):\s*([^;]+);/gm)].map((m) => [m[1], m[2].trim()]));
   const bloque = (inicio) => css.slice(css.indexOf(inicio), css.indexOf("\n}\n", css.indexOf(inicio)));
