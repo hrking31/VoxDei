@@ -716,3 +716,47 @@ body {
   --color-app-realce: rgb(0 0 0 / 0.08);
   --color-app-rejilla: rgb(0 0 0 / 0.06);
 }
+
+/* Las vistas previas de la pantalla del templo (la mini pantalla de la columna
+   derecha, la escena de las miniaturas y las pantallas de prueba de Prédica)
+   se ven SIEMPRE como el templo: oscuras, sin importar el tema. Repiten los
+   valores oscuros de arriba; `Tema/temaAcento.test.js` vigila que coincidan. */
+[data-pantalla-oscura] {
+  color-scheme: dark;
+  --color-app-acento: var(--acento-elegido, #f2be55);
+  --color-app-dark: #323437;
+  --color-app-light: #2c2e30;
+  --color-app-muted: #9ca3af;
+  --color-app-border: #444749;
+  --color-app-success: #4ade80;
+  --color-app-error: #ef4444;
+  --color-app-azul: #60a5fa;
+  --color-app-texto: #f3f4f6;
+  --color-app-velo: rgb(0 0 0 / 0.45);
+  --shadow-barra: 12px 0 30px rgb(0 0 0 / 0.45);
+  --color-app-cabina: #0e1013;
+  --color-app-cabina-lado: #15181c;
+  --color-app-cabina-panel: #1a1e24;
+  --color-app-cabina-tecla: #232932;
+  --color-app-cabina-borde: #2b313a;
+  --color-app-cabina-canto: #12151a;
+  --color-app-violeta: #b388ff;
+  --color-app-agua: #2ee6c9;
+  --color-app-rojo-neon: #ff5470;
+  --color-app-plata: #c3c7cc;
+  --color-app-naranja: #ff6b1a;
+  --color-app-tapete: #25302c;
+  --color-app-tapete-pieza: rgb(31 40 37 / 0.88);
+  --color-app-tapete-regla: #1f2925;
+  --color-app-pieza-base: #1d2522;
+  --color-app-aviso: #1d1e21;
+  --color-app-escritorio: #1b2a3a;
+  --color-app-fondo-1: #111827;
+  --color-app-fondo-2: #1f2937;
+  --color-app-tarjeta: rgb(17 24 39 / 0.4);
+  --color-app-tarjeta-borde: #374151;
+  --color-app-texto-suave: #d1d5db;
+  --color-app-gris-claro: #e5e7eb;
+  --color-app-realce: rgb(255 255 255 / 0.1);
+  --color-app-rejilla: rgb(255 255 255 / 0.06);
+}

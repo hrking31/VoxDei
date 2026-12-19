@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   ACENTOS,
@@ -80,5 +82,28 @@ describe("rutaConTema", () => {
     expect(rutaConTema("/voxdei")).toBe(false);
     expect(rutaConTema("/ViewVersiculo")).toBe(true);
     expect(rutaConTema("/ViewLogin")).toBe(true);
+  });
+});
+
+describe("zona siempre oscura (vistas previas del templo)", () => {
+  const leer = (ruta) => readFileSync(resolve(process.cwd(), "src", ruta), "utf8");
+  const css = leer("index.css");
+  const variables = (texto) => Object.fromEntries([...texto.matchAll(/^\s*(--(?:color|shadow)-[a-z0-9-]+):\s*([^;]+);/gm)].map((m) => [m[1], m[2].trim()]));
+  const bloque = (inicio) => css.slice(css.indexOf(inicio), css.indexOf("\n}\n", css.indexOf(inicio)));
+
+  it("repite el valor oscuro de cada color que cambia el tema claro", () => {
+    const oscuros = variables(css.slice(0, css.indexOf(":root {\n  --color-app-acento")));
+    const claro = variables(bloque(':root[data-tema="claro"] {'));
+    const fija = variables(bloque("[data-pantalla-oscura] {"));
+    for (const nombre of Object.keys(claro)) {
+      if (nombre === "--color-app-acento") continue;
+      expect(fija[nombre], nombre).toBe(oscuros[nombre]);
+    }
+  });
+
+  it("las escenas y las pantallas de prueba la llevan", () => {
+    for (const ruta of ["Components/PantallaGuia/EscenaGuia.jsx", "Components/Predica/PantallaPrevia.jsx", "Components/ControlMessage/PantallaMensaje.jsx"]) {
+      expect(leer(ruta), ruta).toContain("data-pantalla-oscura");
+    }
   });
 });

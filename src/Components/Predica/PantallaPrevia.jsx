@@ -79,6 +79,7 @@ export default function PantallaPrevia({ pieza, grande = false, etiqueta = "Así
     <figure
       aria-label={etiqueta}
       data-pantalla-previa
+      data-pantalla-oscura
       data-oculta={textoAviso ? true : undefined}
       data-estado={estadoPantalla || undefined}
       data-cabida={enEscena ? cabida : undefined}

@@ -88,6 +88,7 @@ export default function EscenaGuia({ centro, titulo, ticker, estilos, medidas, a
   return (
     <div
       data-escena-guia
+      data-pantalla-oscura
       className="relative overflow-hidden"
       style={{ width: ancho, height: alto, containerType: "size", ...fondoDe(estilos) }}
     >

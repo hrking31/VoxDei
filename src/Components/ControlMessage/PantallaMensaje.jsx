@@ -82,6 +82,7 @@ export default function PantallaMensaje({ texto, onChange, soloLectura = false, 
     <div
       ref={caja}
       data-pantalla-mensaje
+      data-pantalla-oscura
       className="relative w-full overflow-hidden rounded"
       style={{ aspectRatio: `${ancho} / ${alto}` }}
     >
