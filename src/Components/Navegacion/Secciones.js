@@ -7,7 +7,6 @@ import {
   PaintBrushIcon,
   PhotoIcon,
   QuestionMarkCircleIcon,
-  QueueListIcon,
   TagIcon,
   UserGroupIcon,
   VideoCameraIcon,
@@ -25,7 +24,6 @@ import { ROL_OPERADOR, esPastor, tieneRol } from "../Roles/Roles.js";
 // Orden pedido por el usuario (9 de noviembre de 2026): primero se organiza
 // el culto, luego se proyecta y al final se administra la iglesia.
 export const GRUPOS = [
-  { id: "organizar", nombre: "Organizar" },
   { id: "proyectar", nombre: "Proyectar" },
   { id: "administrar", nombre: "Administrar" },
 ];
@@ -48,12 +46,6 @@ export const AYUDA = {
 
 // En el orden en que se muestran, grupo por grupo.
 export const SECCIONES = [
-  {
-    ruta: "/ViewCulto",
-    nombre: "Orden del culto",
-    Icono: QueueListIcon,
-    grupo: "organizar",
-  },
   { ruta: "/ViewVersiculo", nombre: "Biblia", Icono: BookOpenIcon, grupo: "proyectar" },
   {
     ruta: "/ViewCanciones",

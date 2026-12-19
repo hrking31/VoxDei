@@ -26,7 +26,6 @@ VOXDEI is a web projection app for churches: the sanctuary screen is run from a 
 | 💬 **Messages and Ticker** | Large text and announcements scrolling along the bottom |
 | 🖼️ **Images and Video** | Photos, carousels, YouTube and background videos, with online search |
 | 🎤 **Sermon** | Prepare it, rehearse it and step through it |
-| 🗓️ **Service order** | Organize the service step by step |
 | 👥 **Team** | Accounts for pastors and operators |
 | 🎨 **Styles and colors** | Give the screen each church's own look |
 

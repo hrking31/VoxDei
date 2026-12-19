@@ -1,4 +1,4 @@
-import { parsearCita } from "../OrdenCulto/utilesOrden.js";
+import { parsearCita } from "./parsearCita.js";
 import { fondosParaGuardar, fondosValidos } from "./utilesFondosPredica.js";
 
 // Prédicas sin límite (10 de noviembre de 2026; antes, 5 «slots» fijos).

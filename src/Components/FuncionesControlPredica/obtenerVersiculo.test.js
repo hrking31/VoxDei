@@ -24,7 +24,7 @@ describe("obtenerVersiculo según la Biblia elegida", () => {
     fb.leerCapituloDHH.mockReset();
   });
 
-  it("sin versión (Prédica, Orden del culto) lee la RVR1960 de Firestore", async () => {
+  it("sin versión (Prédica) lee la RVR1960 de Firestore", async () => {
     fb.getDoc.mockResolvedValue({ exists: () => true, data: () => ({ ...CAPITULO, libro: "S. Juan" }) });
     const resultado = await obtenerVersiculo("JHN", 3, 16, "versiculo", vi.fn());
     expect(fb.getDoc).toHaveBeenCalledWith("biblia/JHN_3");

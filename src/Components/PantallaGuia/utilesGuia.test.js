@@ -7,7 +7,7 @@ const todoApagado = { titulo: false, texto: false, ticker: false, imagen: false,
 
 describe("rutaConGuia", () => {
   it("las secciones que proyectan la llevan, sin importar mayúsculas", () => {
-    for (const ruta of ["/ViewVersiculo", "/ViewMessage", "/viewTicker", "/ViewImagenes", "/ViewVideo", "/ViewCulto", "/ViewCancion/abc", "/ViewCanciones"]) {
+    for (const ruta of ["/ViewVersiculo", "/ViewMessage", "/viewTicker", "/ViewImagenes", "/ViewVideo", "/ViewCancion/abc", "/ViewCanciones"]) {
       expect(rutaConGuia(ruta), ruta).toBe(true);
     }
   });

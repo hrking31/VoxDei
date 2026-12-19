@@ -42,7 +42,7 @@ describe("rutaDelOperadorLimitado", () => {
     expect(rutaDelOperadorLimitado("/ViewTicker")).toBe(true);
     expect(rutaDelOperadorLimitado("/viewticker")).toBe(true);
     expect(rutaDelOperadorLimitado("/ViewAyuda")).toBe(true);
-    for (const ruta of ["/ViewVersiculo", "/ViewMessage", "/ViewImagenes", "/ViewCanciones", "/ViewUsers", "/ViewCulto"]) {
+    for (const ruta of ["/ViewVersiculo", "/ViewMessage", "/ViewImagenes", "/ViewCanciones", "/ViewUsers"]) {
       expect(rutaDelOperadorLimitado(ruta), ruta).toBe(false);
     }
   });

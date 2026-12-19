@@ -16,7 +16,6 @@ import ViewUsers from "./ViewUsers/ViewUsers.jsx";
 import ViewRegister from "./ViewRegister/ViewRegister.jsx";
 import VistaNoAutorizada from "./VistaNoAutorizada/VistaNoAutorizada.jsx";
 import ViewEliminarCuenta from "./ViewEliminarCuenta/ViewEliminarCuenta.jsx";
-import ViewCulto from "./ViewCulto/ViewCulto.jsx";
 import ViewAyuda from "./ViewAyuda/ViewAyuda.jsx";
 
 export {
@@ -38,6 +37,5 @@ export {
   ViewRegister,
   VistaNoAutorizada,
   ViewEliminarCuenta,
-  ViewCulto,
   ViewAyuda,
 };

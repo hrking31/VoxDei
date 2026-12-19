@@ -18,7 +18,6 @@ import {
   VistaNoAutorizada,
   ViewRegister,
   ViewEliminarCuenta,
-  ViewCulto,
   ViewAyuda,
 } from "./Views/index";
 import { ProtectedRoutes } from "./Components/ProtectedRoutes/ProtectedRoutes.jsx";
@@ -127,16 +126,6 @@ export default function App() {
             element={
               <ProtectedRoutes>
                 <ViewAyuda />
-              </ProtectedRoutes>
-            }
-          />
-
-          {/* Orden del culto: cualquiera del equipo lo prepara y lo pasa */}
-          <Route
-            path="/ViewCulto"
-            element={
-              <ProtectedRoutes rolesPermitidos={ROLES_PROYECCION}>
-                <ViewCulto />
               </ProtectedRoutes>
             }
           />

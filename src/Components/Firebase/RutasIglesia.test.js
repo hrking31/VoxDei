@@ -8,13 +8,13 @@ vi.mock("firebase/firestore", () => ({
   doc: (_db, ...partes) => partes.join("/"),
 }));
 
-const { colIglesia, docIglesia, TICKERS, ORDEN_CULTO, ORDEN_ACTUAL } = await import("./RutasIglesia.js");
+const { colIglesia, docIglesia, TICKERS, PERFIL, PERFIL_DATOS } = await import("./RutasIglesia.js");
 
 describe("RutasIglesia", () => {
   it("todo lo de una iglesia cuelga de iglesias/{groupId}", () => {
     expect(colIglesia("igl1", TICKERS)).toBe("iglesias/igl1/tickers");
     expect(docIglesia("igl1", TICKERS, "ticker1")).toBe("iglesias/igl1/tickers/ticker1");
-    expect(docIglesia("igl1", ORDEN_CULTO, ORDEN_ACTUAL)).toBe("iglesias/igl1/ordenCulto/actual");
+    expect(docIglesia("igl1", PERFIL, PERFIL_DATOS)).toBe("iglesias/igl1/perfil/datos");
   });
 
   it("dos iglesias nunca escriben en el mismo documento", () => {

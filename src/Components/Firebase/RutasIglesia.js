@@ -47,12 +47,6 @@ export const REPERTORIO_ACTUAL = "actual";
 // elementos[], segundos?, creado }. Ver Servicio/.
 export const LISTAS = "listas";
 
-// Orden del culto: los pasos que se proyectan uno tras otro con «Siguiente».
-// Un solo documento con el array `pasos`; lo escribe cualquiera de la iglesia
-// (regla general de iglesias/{groupId}). Ver OrdenCulto/.
-export const ORDEN_CULTO = "ordenCulto";
-export const ORDEN_ACTUAL = "actual";
-
 // Datos de la iglesia: { nombre, sigla, logo }. Los escriben solo pastor y
 // pastora (firestore.rules); los lee toda la iglesia.
 export const PERFIL = "perfil";

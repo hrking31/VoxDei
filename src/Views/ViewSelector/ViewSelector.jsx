@@ -74,7 +74,7 @@ export default function ViewSelector() {
               "Gestiona versículos, canciones, prédicas, mensajes, tickers, imágenes, videos, usuarios y estilos",
               "Desde este dispositivo o desde otro",
             ]}
-            onClick={() => navigate("/ViewCulto")}
+            onClick={() => navigate("/ViewVersiculo")}
           >
             <IlustracionAdministrar />
           </FichaPaso>

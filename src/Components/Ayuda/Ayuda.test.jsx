@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import Ayuda from "./Ayuda.jsx";
 import { montar } from "../Navegacion/pruebas.utils.jsx";
 
@@ -17,9 +17,8 @@ describe("Ayuda", () => {
     ]);
   });
 
-  it("trae qué revisar antes de empezar y qué hacer si algo falla", () => {
+  it("trae qué hacer si algo falla", () => {
     montar(<Ayuda />);
-    expect(screen.getByRole("heading", { name: "Antes de empezar" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Si algo no funciona" })).toBeTruthy();
   });
 
@@ -36,9 +35,4 @@ describe("Ayuda", () => {
     expect(seccion.textContent).toContain("Terminar y marcar como predicada");
   });
 
-  it("los consejos llevan a su sección", () => {
-    montar(<Ayuda />, { ruta: "/ViewAyuda" });
-    fireEvent.click(screen.getByRole("button", { name: "Ir al Orden del culto" }));
-    expect(screen.getByTestId("ruta").textContent).toBe("/ViewCulto");
-  });
 });

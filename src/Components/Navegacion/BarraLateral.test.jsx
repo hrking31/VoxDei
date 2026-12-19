@@ -12,15 +12,14 @@ const ruta = () => screen.getByTestId("ruta").textContent;
 describe("BarraLateral", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("muestra los grupos Organizar, Proyectar y Administrar, en ese orden y con sus secciones", () => {
+  it("muestra los grupos Proyectar y Administrar, en ese orden y con sus secciones", () => {
     montar(<BarraLateral />);
     const grupos = within(barra()).getAllByRole("group");
-    expect(grupos.map((g) => g.getAttribute("aria-label"))).toEqual(["Organizar", "Proyectar", "Administrar"]);
+    expect(grupos.map((g) => g.getAttribute("aria-label"))).toEqual(["Proyectar", "Administrar"]);
     const nombresDe = (grupo) =>
       within(grupo).getAllByRole("button").map((b) => b.getAttribute("aria-label") || b.textContent.trim());
-    expect(nombresDe(grupos[0])).toEqual(["Orden del culto"]);
-    expect(nombresDe(grupos[1])).toEqual(["Biblia", "Canciones", "Mensajes", "Ticker", "Imágenes", "Video", "Prédica"]);
-    expect(nombresDe(grupos[2])).toEqual(["Usuarios", "Estilos y colores"]);
+    expect(nombresDe(grupos[0])).toEqual(["Biblia", "Canciones", "Mensajes", "Ticker", "Imágenes", "Video", "Prédica"]);
+    expect(nombresDe(grupos[1])).toEqual(["Usuarios", "Estilos y colores"]);
   });
 
   it("lleva a la Ayuda desde abajo, y la marca cuando se está en ella", () => {
@@ -153,7 +152,7 @@ describe("BarraLateral en el celular", () => {
     montar(<BarraLateral movil abierta onCerrar={() => {}} />);
     expect(within(barra()).getByText("Biblia")).toBeTruthy();
     const grupos = within(barra()).getAllByRole("group");
-    expect(grupos.map((g) => g.getAttribute("aria-label"))).toEqual(["Organizar", "Proyectar", "Administrar"]);
+    expect(grupos.map((g) => g.getAttribute("aria-label"))).toEqual(["Proyectar", "Administrar"]);
     expect(within(barra()).getByText("Ayuda")).toBeTruthy();
     expect(within(barra()).getByText("Cerrar sesión")).toBeTruthy();
   });

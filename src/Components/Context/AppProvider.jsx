@@ -38,7 +38,7 @@ export function AppProvider({ children }) {
   const [iglesia, setIglesia] = useState(null);
   // Biblia elegida por la iglesia: "RVR1960" | "DHHS94" (TEMPORAL DHH). La
   // llena InicializarEstados desde iglesias/{g}/configuracion/biblia. Solo la
-  // usa la sección Biblia; Prédica y Orden del culto leen siempre la RVR1960.
+  // usa la sección Biblia; Prédica lee siempre la RVR1960.
   const [versionBiblia, setVersionBiblia] = useState(VERSION_POR_DEFECTO);
   // Apariencia de la pantalla de proyección
   const [estilos, setEstilos] = useState(ESTILOS_POR_DEFECTO);

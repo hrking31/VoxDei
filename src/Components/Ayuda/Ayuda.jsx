@@ -39,17 +39,6 @@ const PASOS = [
   },
 ];
 
-const ANTES = [
-  {
-    texto: (
-      <>
-        Arma el <b>Orden del culto</b>: durante el servicio solo tendrás que pulsar «Siguiente».
-      </>
-    ),
-    ir: { texto: "Ir al Orden del culto", ruta: "/ViewCulto" },
-  },
-];
-
 const PROBLEMAS = [
   {
     texto: (
@@ -111,7 +100,6 @@ export default function Ayuda() {
             </ol>
           </section>
 
-          <Consejos titulo="Antes de empezar" id="ayuda-antes" consejos={ANTES} navigate={navigate} />
           <QuienProyecta />
           <Consejos titulo="Si algo no funciona" id="ayuda-problemas" consejos={PROBLEMAS} navigate={navigate} />
         </div>

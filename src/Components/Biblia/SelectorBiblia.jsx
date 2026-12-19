@@ -9,8 +9,7 @@ import { guardarVersionBiblia } from "./elegirBiblia";
 // celular, y nunca salen dos versiones en el mismo culto. Está en la sección
 // Biblia (ControlVersiculo) y, desde el 11-11-2026, en Prédica (ControlPredica:
 // columna de la vista previa en el computador, arriba de «Mis prédicas» en el
-// celular), pedido del usuario. El Orden del culto sigue siempre con la
-// RVR1960. Debajo va el aviso de derechos de la versión elegida.
+// celular), pedido del usuario. Debajo va el aviso de derechos de la versión elegida.
 export default function SelectorBiblia() {
   const { versionBiblia, setVersionBiblia, showNotif } = useAppContext();
   const { userData } = useAuth();
